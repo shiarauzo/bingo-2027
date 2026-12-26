@@ -2,7 +2,7 @@
 
 Arma un bingo de metas 5×5, márcalo durante el año, compártelo y descárgalo de fondo.
 
-[![En vivo](https://img.shields.io/badge/en_vivo-bingo--2027.vercel.app-1C1916?style=flat-square)](https://bingo-2027.vercel.app)
+[![En vivo](https://img.shields.io/badge/en_vivo-bingo--2027--seven.vercel.app-1C1916?style=flat-square)](https://bingo-2027-seven.vercel.app)
 
 La casilla del centro es Libre. Las otras 24 las escribes tú, o las llena Aleatorio.
 
@@ -66,7 +66,7 @@ npm run typecheck
 npm run build
 ```
 
-No hay backend ni secretos. Todo vive en el cliente. La producción está en [bingo-2027.vercel.app](https://bingo-2027.vercel.app).
+No hay backend ni secretos. Todo vive en el cliente. La producción está en [bingo-2027-seven.vercel.app](https://bingo-2027-seven.vercel.app).
 
 ## Stack
 

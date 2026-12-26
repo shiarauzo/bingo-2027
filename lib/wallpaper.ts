@@ -1,4 +1,9 @@
-import { drawBackground, getFluidTime, resolveBackground } from "./backgrounds";
+import {
+  drawBackground,
+  getFluidTime,
+  luminance,
+  resolveBackground,
+} from "./backgrounds";
 import { CELL_COUNT, GRID, isCenter, type BoardState } from "./board";
 import { canvasMeasure, fitText } from "./fit-text";
 import { getFont, getTheme, type Theme } from "./themes";
@@ -228,8 +233,9 @@ export async function renderWallpaper(
     false,
   );
   const inkLight = resolvedBg.ink === "light";
-  const titleColor = inkLight ? "#F6F1EA" : theme.text;
-  const mutedColor = inkLight ? "#C9C0B4" : theme.muted;
+  const textIsLight = luminance(theme.text) > 0.42;
+  const titleColor = theme.text;
+  const mutedColor = theme.muted;
 
   const L = layoutFor(preset);
   const contentW = preset.width - L.padX * 2;
@@ -248,6 +254,26 @@ export async function renderWallpaper(
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+
+  if (resolvedBg.glass) {
+    const plateTop = originY - L.kickerSize * 0.35;
+    const plateH =
+      headerH + (board.name.trim() ? L.nameSize * 0.2 : 0) + L.kickerSize * 0.5;
+    const plateW = Math.min(contentW, boardSize + L.padX * 0.4);
+    ctx.fillStyle = textIsLight
+      ? "rgba(14, 16, 20, 0.78)"
+      : "rgba(255, 251, 244, 0.88)";
+    roundRect(
+      ctx,
+      cx - plateW / 2,
+      plateTop,
+      plateW,
+      plateH,
+      Math.max(24, L.titleSize * 0.45),
+    );
+    ctx.fill();
+  }
+
   ctx.fillStyle = mutedColor;
   ctx.font = `500 ${L.kickerSize}px ${ui}, sans-serif`;
   ctx.fillText("Bingo 2027", cx, originY + L.kickerSize / 2);

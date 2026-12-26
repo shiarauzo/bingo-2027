@@ -11,7 +11,13 @@ import {
   shuffleOneCell,
 } from "./board";
 import { uniqueGoalCount } from "./goals";
-import { decodeBoard, encodeBoard, hashForBoard, boardFromHash } from "./share";
+import {
+  decodeBoard,
+  encodeBoard,
+  hashForBoard,
+  boardFromHash,
+  shareUrl,
+} from "./share";
 
 function rngFrom(seed: number): () => number {
   let s = seed;
@@ -126,6 +132,13 @@ describe("share round-trip", () => {
     board.cells[4] = "Hacer karaoke";
     const hash = hashForBoard(board);
     expect(boardFromHash(hash)?.cells[4]).toBe("Hacer karaoke");
+  });
+
+  it("builds share links from the page origin", () => {
+    const board = defaultBoard();
+    const url = shareUrl(board, "https://bingo-2027-seven.vercel.app");
+    expect(url.startsWith("https://bingo-2027-seven.vercel.app#b=")).toBe(true);
+    expect(url).not.toContain("bingo-2027.vercel.app");
   });
 
   it("round-trips a custom fluid background", () => {

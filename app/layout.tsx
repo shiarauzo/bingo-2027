@@ -9,7 +9,7 @@ import {
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const SITE = "https://bingo-2027.vercel.app";
+const SITE = "https://bingo-2027-seven.vercel.app";
 
 const outfit = Outfit({
   variable: "--font-limpia",

@@ -140,37 +140,43 @@ export function BingoApp() {
       ) : null}
 
       <main className="main">
-        {hydrated && !readOnly ? (
-          <input
-            className="title-input"
-            value={title}
-            maxLength={48}
-            aria-label="Título del bingo"
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => {
-              if (!title.trim()) setTitle("Mi Bingo 2027");
-            }}
-          />
-        ) : (
-          <p className="title-input">{title}</p>
-        )}
-        {hydrated && !readOnly ? (
-          <input
-            className="name-input"
-            value={name}
-            maxLength={40}
-            aria-label="Nombre o handle, opcional"
-            placeholder="tu nombre o @handle"
-            onChange={(e) => setName(e.target.value)}
-          />
-        ) : (
-          <p className="name-input">{name || "\u00a0"}</p>
-        )}
+        <div className="masthead">
+          {hydrated && !readOnly ? (
+            <input
+              className="title-input"
+              value={title}
+              maxLength={48}
+              aria-label="Título del bingo"
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => {
+                if (!title.trim()) setTitle("Mi Bingo 2027");
+              }}
+            />
+          ) : (
+            <p className="title-input">{title}</p>
+          )}
+          {hydrated && !readOnly ? (
+            <input
+              className="name-input"
+              value={name}
+              maxLength={40}
+              aria-label="Nombre o handle, opcional"
+              placeholder="tu nombre o @handle"
+              onChange={(e) => setName(e.target.value)}
+            />
+          ) : (
+            <p className="name-input">{name || "\u00a0"}</p>
+          )}
+        </div>
 
         <BingoGrid />
 
         <p
-          className={`bingo-status ${bingoLines.length ? "" : "muted"}`}
+          className={`bingo-status ${bingoLines.length ? "" : "muted"} ${
+            bingoLines.length === 0 && (readOnly || mode !== "check")
+              ? "is-blank"
+              : ""
+          }`}
           aria-live="polite"
         >
           {bingoLines.length === 1

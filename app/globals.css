@@ -106,11 +106,16 @@ select {
   -webkit-backdrop-filter: blur(16px);
 }
 
+.app[data-glass="true"] {
+  --frost: color-mix(in srgb, var(--surface) 90%, transparent);
+  --frost-edge: var(--line);
+}
+
 .app[data-glass="true"] .btn:not(.btn-primary):not(.btn-danger),
 .app[data-glass="true"] .segment {
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--frost);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .top,
@@ -243,6 +248,24 @@ select {
   align-items: center;
 }
 
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 4px 12px 2px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+}
+
+.masthead .title-input {
+  margin-top: 0;
+}
+
+.masthead .name-input {
+  margin: 6px 0 0;
+}
+
 .title-input,
 .name-input {
   width: 100%;
@@ -260,7 +283,7 @@ select {
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .name-input {
@@ -441,6 +464,8 @@ select {
   min-height: 20px;
   font-size: 14px;
   font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 999px;
 }
 
 .bingo-status.muted {
@@ -528,6 +553,9 @@ select {
   align-items: center;
   gap: 16px;
   margin-top: 28px;
+  width: 100%;
+  padding: 4px 0;
+  border-radius: 20px;
 }
 
 .bg-picker {
@@ -825,6 +853,54 @@ select {
   margin: 16px 0 0;
   font-size: 13px;
   color: var(--muted);
+}
+
+.app[data-glass="true"] .brand,
+.app[data-glass="true"] .masthead,
+.app[data-glass="true"] .look-inline .look,
+.app[data-glass="true"] .banner,
+.app[data-glass="true"] .bingo-status:not(.is-blank) {
+  background: var(--frost);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--frost-edge);
+}
+
+.app[data-glass="true"] .brand {
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+}
+
+.app[data-glass="true"] .masthead {
+  padding: 10px 16px 8px;
+}
+
+.app[data-glass="true"] .look-inline .look {
+  padding: 16px 14px 14px;
+}
+
+.app[data-glass="true"] .banner {
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.app[data-glass="true"] .fonts button {
+  color: color-mix(in srgb, var(--text) 68%, transparent);
+}
+
+.app[data-glass="true"] .fonts button.is-on {
+  color: var(--text);
+}
+
+.bingo-status.is-blank {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.name-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
