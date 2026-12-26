@@ -1,0 +1,494 @@
+export type BgKind = "solid" | "gradient" | "fluid";
+export type Ink = "dark" | "light";
+
+export type BackgroundState = {
+  kind: BgKind;
+  id: string;
+  colors?: string[];
+};
+
+export type BlobSpec = {
+  color: string;
+  x: number;
+  y: number;
+  r: number;
+  speed: number;
+  phase: number;
+  amp: number;
+};
+
+const HEX = /^#([0-9a-fA-F]{6})$/;
+
+export function defaultBackground(): BackgroundState {
+  return { kind: "solid", id: "crema" };
+}
+
+export function isHex(value: string): boolean {
+  return HEX.test(value.trim());
+}
+
+export function parseHex(hex: string): [number, number, number] | null {
+  const match = hex.trim().match(HEX);
+  if (!match) return null;
+  const n = Number.parseInt(match[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+export function rgba(hex: string, alpha: number): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return `rgba(0,0,0,${alpha})`;
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+export function luminance(hex: string): number {
+  const rgb = parseHex(hex);
+  if (!rgb) return 0.5;
+  const [r, g, b] = rgb.map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function pickInk(colors: string[]): Ink {
+  if (!colors.length) return "dark";
+  const avg =
+    colors.reduce((sum, c) => sum + luminance(c), 0) / colors.length;
+  return avg > 0.42 ? "dark" : "light";
+}
+
+export const SOLIDS: {
+  id: string;
+  label: string;
+  color: string;
+  ink: Ink;
+}[] = [
+  { id: "crema", label: "Crema", color: "#F4EFE6", ink: "dark" },
+  { id: "tinta", label: "Tinta", color: "#121110", ink: "light" },
+  { id: "blush", label: "Blush", color: "#F3D5D8", ink: "dark" },
+  { id: "salvia", label: "Salvia", color: "#D7E4D4", ink: "dark" },
+  { id: "arena", label: "Arena", color: "#E8D9C0", ink: "dark" },
+  { id: "hielo", label: "Hielo", color: "#E4EEF4", ink: "dark" },
+  { id: "vino", label: "Vino", color: "#4A1C2A", ink: "light" },
+  { id: "grafito", label: "Grafito", color: "#1C1F24", ink: "light" },
+];
+
+export type GradientPreset = {
+  id: string;
+  label: string;
+  ink: Ink;
+  style: "linear" | "radial" | "mesh";
+  base: string;
+  css: string;
+  angle?: number;
+  stops?: { color: string; pos: number }[];
+  blobs?: { color: string; x: number; y: number; r: number }[];
+};
+
+export const GRADIENTS: GradientPreset[] = [
+  {
+    id: "hora-dorada",
+    label: "Hora dorada",
+    ink: "dark",
+    style: "linear",
+    base: "#F6D5A8",
+    angle: 135,
+    css: "linear-gradient(135deg, #F8E3C0, #E8A87C 55%, #C45C26)",
+    stops: [
+      { color: "#F8E3C0", pos: 0 },
+      { color: "#E8A87C", pos: 0.55 },
+      { color: "#C45C26", pos: 1 },
+    ],
+  },
+  {
+    id: "atardecer",
+    label: "Atardecer",
+    ink: "light",
+    style: "linear",
+    base: "#2B1B4A",
+    angle: 160,
+    css: "linear-gradient(160deg, #1B1233, #E85D4C 58%, #F4C16E)",
+    stops: [
+      { color: "#1B1233", pos: 0 },
+      { color: "#E85D4C", pos: 0.58 },
+      { color: "#F4C16E", pos: 1 },
+    ],
+  },
+  {
+    id: "menta",
+    label: "Menta",
+    ink: "dark",
+    style: "linear",
+    base: "#E8F6EE",
+    angle: 180,
+    css: "linear-gradient(180deg, #F4FBF7, #B8E0D2)",
+    stops: [
+      { color: "#F4FBF7", pos: 0 },
+      { color: "#B8E0D2", pos: 1 },
+    ],
+  },
+  {
+    id: "durazno",
+    label: "Durazno",
+    ink: "dark",
+    style: "linear",
+    base: "#FFE8D6",
+    angle: 120,
+    css: "linear-gradient(120deg, #FFE8D6, #FFC6A8 50%, #E8A0A0)",
+    stops: [
+      { color: "#FFE8D6", pos: 0 },
+      { color: "#FFC6A8", pos: 0.5 },
+      { color: "#E8A0A0", pos: 1 },
+    ],
+  },
+  {
+    id: "papel-lavado",
+    label: "Papel lavado",
+    ink: "dark",
+    style: "linear",
+    base: "#F7F1E6",
+    angle: 200,
+    css: "linear-gradient(200deg, #FBF7F0, #EDE4D4)",
+    stops: [
+      { color: "#FBF7F0", pos: 0 },
+      { color: "#EDE4D4", pos: 1 },
+    ],
+  },
+  {
+    id: "foco",
+    label: "Foco",
+    ink: "dark",
+    style: "radial",
+    base: "#C9BBA6",
+    css: "radial-gradient(circle at 50% 42%, #FFF8EC, #C9BBA6 72%)",
+    stops: [
+      { color: "#FFF8EC", pos: 0 },
+      { color: "#C9BBA6", pos: 1 },
+    ],
+  },
+  {
+    id: "luna",
+    label: "Luna",
+    ink: "light",
+    style: "radial",
+    base: "#0B0D14",
+    css: "radial-gradient(circle at 50% 30%, #2A3348, #0B0D14 70%)",
+    stops: [
+      { color: "#2A3348", pos: 0 },
+      { color: "#0B0D14", pos: 1 },
+    ],
+  },
+  {
+    id: "aurora-fija",
+    label: "Aurora",
+    ink: "light",
+    style: "mesh",
+    base: "#07141C",
+    css: "radial-gradient(at 20% 20%, #3DFFB888, transparent 50%), radial-gradient(at 80% 30%, #7A5CFF88, transparent 50%), radial-gradient(at 40% 80%, #FF5AD988, transparent 55%), #07141C",
+    blobs: [
+      { color: "#3DFFB8", x: 0.2, y: 0.2, r: 0.55 },
+      { color: "#7A5CFF", x: 0.8, y: 0.3, r: 0.5 },
+      { color: "#FF5AD9", x: 0.4, y: 0.8, r: 0.52 },
+    ],
+  },
+  {
+    id: "oceano-fijo",
+    label: "Océano",
+    ink: "light",
+    style: "mesh",
+    base: "#041820",
+    css: "radial-gradient(at 30% 20%, #4FD1C588, transparent 50%), radial-gradient(at 80% 70%, #0B6E8A99, transparent 55%), radial-gradient(at 20% 80%, #1B3A5Faa, transparent 50%), #041820",
+    blobs: [
+      { color: "#4FD1C5", x: 0.3, y: 0.2, r: 0.5 },
+      { color: "#0B6E8A", x: 0.8, y: 0.7, r: 0.55 },
+      { color: "#1B3A5F", x: 0.2, y: 0.8, r: 0.48 },
+    ],
+  },
+  {
+    id: "cielito",
+    label: "Cielito",
+    ink: "dark",
+    style: "mesh",
+    base: "#EEF3F8",
+    css: "radial-gradient(at 15% 20%, #C9DCF5cc, transparent 50%), radial-gradient(at 85% 25%, #F5D5C8cc, transparent 50%), radial-gradient(at 50% 85%, #D9C8F0cc, transparent 50%), #EEF3F8",
+    blobs: [
+      { color: "#C9DCF5", x: 0.15, y: 0.2, r: 0.5 },
+      { color: "#F5D5C8", x: 0.85, y: 0.25, r: 0.48 },
+      { color: "#D9C8F0", x: 0.5, y: 0.85, r: 0.5 },
+    ],
+  },
+];
+
+export type FluidPreset = {
+  id: string;
+  label: string;
+  ink: Ink;
+  base: string;
+  colors: string[];
+  blend: GlobalCompositeOperation;
+};
+
+export const FLUIDS: FluidPreset[] = [
+  {
+    id: "aurora",
+    label: "Aurora",
+    ink: "light",
+    base: "#04151C",
+    colors: ["#3DFFB8", "#7A5CFF", "#FF5AD9", "#4DE0FF"],
+    blend: "screen",
+  },
+  {
+    id: "sunset",
+    label: "Sunset",
+    ink: "light",
+    base: "#2A1020",
+    colors: ["#FF6B4A", "#FFB347", "#FF5E8A", "#6B2D6B"],
+    blend: "lighter",
+  },
+  {
+    id: "ocean",
+    label: "Ocean",
+    ink: "light",
+    base: "#041820",
+    colors: ["#0B6E8A", "#4FD1C5", "#1B3A5F", "#88C0D0"],
+    blend: "screen",
+  },
+  {
+    id: "peach",
+    label: "Peach",
+    ink: "dark",
+    base: "#FDE8D8",
+    colors: ["#FFB38A", "#FFD3C0", "#F5A9B8", "#FFE8A3"],
+    blend: "multiply",
+  },
+  {
+    id: "lavender",
+    label: "Lavender",
+    ink: "dark",
+    base: "#EDE6F7",
+    colors: ["#C5B4EA", "#F0C6E0", "#A8C4F5", "#E4D4F5"],
+    blend: "multiply",
+  },
+  {
+    id: "midnight",
+    label: "Midnight",
+    ink: "light",
+    base: "#07070C",
+    colors: ["#3D2B8A", "#1A4D8F", "#6B1D5C", "#0E7C7B"],
+    blend: "screen",
+  },
+];
+
+const ORIGINS = [
+  { x: 0.22, y: 0.28, r: 0.58, speed: 0.11, phase: 0.2, amp: 0.16 },
+  { x: 0.78, y: 0.32, r: 0.52, speed: 0.09, phase: 1.4, amp: 0.18 },
+  { x: 0.35, y: 0.78, r: 0.56, speed: 0.13, phase: 2.1, amp: 0.14 },
+  { x: 0.82, y: 0.72, r: 0.48, speed: 0.08, phase: 3.3, amp: 0.17 },
+];
+
+export function blobsForColors(colors: string[]): BlobSpec[] {
+  return colors.slice(0, 4).map((color, i) => ({
+    color,
+    ...ORIGINS[i]!,
+  }));
+}
+
+export function customFluid(colors: string[]): FluidPreset {
+  const clean = colors.filter(isHex).slice(0, 4);
+  const ink = pickInk(clean);
+  return {
+    id: "custom",
+    label: "Tuya",
+    ink,
+    base: ink === "light" ? "#0A0A12" : "#F4EFE6",
+    colors: clean.length >= 2 ? clean : ["#FFB38A", "#C5B4EA"],
+    blend: ink === "light" ? "screen" : "multiply",
+  };
+}
+
+export function resolveBackground(bg: BackgroundState): {
+  ink: Ink;
+  glass: boolean;
+  css?: string;
+  color?: string;
+  fluid?: FluidPreset;
+  gradient?: GradientPreset;
+} {
+  if (bg.kind === "solid") {
+    const solid = SOLIDS.find((s) => s.id === bg.id) ?? SOLIDS[0];
+    return {
+      ink: solid.ink,
+      glass: false,
+      color: solid.color,
+    };
+  }
+  if (bg.kind === "gradient") {
+    const gradient = GRADIENTS.find((g) => g.id === bg.id) ?? GRADIENTS[0];
+    return {
+      ink: gradient.ink,
+      glass: true,
+      css: gradient.css,
+      gradient,
+    };
+  }
+  const fluid =
+    bg.id === "custom"
+      ? customFluid(bg.colors ?? [])
+      : (FLUIDS.find((f) => f.id === bg.id) ?? FLUIDS[0]);
+  return {
+    ink: fluid.ink,
+    glass: true,
+    fluid,
+  };
+}
+
+export function sanitizeBackground(raw: unknown): BackgroundState {
+  const fallback = defaultBackground();
+  if (!raw || typeof raw !== "object") return fallback;
+  const data = raw as Partial<BackgroundState>;
+  const kind: BgKind = ["solid", "gradient", "fluid"].includes(data.kind as BgKind)
+    ? (data.kind as BgKind)
+    : "solid";
+  if (kind === "solid") {
+    const id = SOLIDS.some((s) => s.id === data.id) ? data.id! : "crema";
+    return { kind, id };
+  }
+  if (kind === "gradient") {
+    const id = GRADIENTS.some((g) => g.id === data.id)
+      ? data.id!
+      : GRADIENTS[0].id;
+    return { kind, id };
+  }
+  if (data.id === "custom") {
+    const colors = (data.colors ?? []).filter(isHex).slice(0, 4);
+    return {
+      kind: "fluid",
+      id: "custom",
+      colors: colors.length >= 2 ? colors : ["#FFB38A", "#C5B4EA"],
+    };
+  }
+  const id = FLUIDS.some((f) => f.id === data.id) ? data.id! : "aurora";
+  return { kind: "fluid", id };
+}
+
+let fluidClock = 7.2;
+
+export function getFluidTime(): number {
+  return fluidClock;
+}
+
+export function setFluidTime(time: number) {
+  fluidClock = time;
+}
+
+function drawBlobs(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  blobs: BlobSpec[],
+  time: number,
+  blend: GlobalCompositeOperation,
+  animate: boolean,
+) {
+  ctx.save();
+  ctx.globalCompositeOperation = blend;
+  const m = Math.max(width, height);
+  for (const blob of blobs) {
+    const t = animate ? time : 0;
+    const x = (blob.x + Math.cos(t * blob.speed + blob.phase) * blob.amp) * width;
+    const y =
+      (blob.y + Math.sin(t * blob.speed * 0.84 + blob.phase) * blob.amp) *
+      height;
+    const r =
+      blob.r * m * (animate ? 1 + 0.07 * Math.sin(t * 0.35 + blob.phase) : 1);
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const alpha = blend === "multiply" ? 0.42 : 0.7;
+    gradient.addColorStop(0, rgba(blob.color, alpha));
+    gradient.addColorStop(0.55, rgba(blob.color, alpha * 0.35));
+    gradient.addColorStop(1, rgba(blob.color, 0));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.restore();
+}
+
+export function drawBackground(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  bg: BackgroundState,
+  time = getFluidTime(),
+  animate = bg.kind === "fluid",
+) {
+  const resolved = resolveBackground(bg);
+  if (resolved.color) {
+    ctx.fillStyle = resolved.color;
+    ctx.fillRect(0, 0, width, height);
+    return;
+  }
+  if (resolved.gradient) {
+    const g = resolved.gradient;
+    ctx.fillStyle = g.base;
+    ctx.fillRect(0, 0, width, height);
+    if (g.style === "linear" && g.stops) {
+      const rad = ((g.angle ?? 180) * Math.PI) / 180;
+      const x = Math.cos(rad);
+      const y = Math.sin(rad);
+      const grd = ctx.createLinearGradient(
+        width * (0.5 - x / 2),
+        height * (0.5 - y / 2),
+        width * (0.5 + x / 2),
+        height * (0.5 + y / 2),
+      );
+      for (const stop of g.stops) grd.addColorStop(stop.pos, stop.color);
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, width, height);
+      return;
+    }
+    if (g.style === "radial" && g.stops) {
+      const grd = ctx.createRadialGradient(
+        width * 0.5,
+        height * 0.38,
+        0,
+        width * 0.5,
+        height * 0.38,
+        Math.max(width, height) * 0.72,
+      );
+      for (const stop of g.stops) grd.addColorStop(stop.pos, stop.color);
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, width, height);
+      return;
+    }
+    if (g.blobs) {
+      drawBlobs(
+        ctx,
+        width,
+        height,
+        blobsForColors(g.blobs.map((b) => b.color)).map((blob, i) => ({
+          ...blob,
+          x: g.blobs![i]!.x,
+          y: g.blobs![i]!.y,
+          r: g.blobs![i]!.r,
+          amp: 0,
+        })),
+        0,
+        g.ink === "light" ? "screen" : "multiply",
+        false,
+      );
+    }
+    return;
+  }
+  if (resolved.fluid) {
+    ctx.fillStyle = resolved.fluid.base;
+    ctx.fillRect(0, 0, width, height);
+    drawBlobs(
+      ctx,
+      width,
+      height,
+      blobsForColors(resolved.fluid.colors),
+      time,
+      resolved.fluid.blend,
+      animate,
+    );
+  }
+}

@@ -1,0 +1,238 @@
+import {
+  type BackgroundState,
+  defaultBackground,
+  sanitizeBackground,
+} from "./backgrounds";
+import { GOALS } from "./goals";
+
+export const GRID = 5;
+export const CELL_COUNT = GRID * GRID;
+export const CENTER_INDEX = 12;
+export const MAX_CHARS = 60;
+export const STORAGE_KEY = "bingo-2027";
+
+export type ThemeId =
+  | "papel"
+  | "noche"
+  | "pastel"
+  | "y2k"
+  | "lima"
+  | "oceano";
+
+export type FontId = "editorial" | "limpia" | "poster" | "maquina";
+
+export type BoardState = {
+  v: 1;
+  title: string;
+  name: string;
+  cells: string[];
+  done: boolean[];
+  locked: boolean[];
+  theme: ThemeId;
+  font: FontId;
+  background: BackgroundState;
+};
+
+export type Rng = () => number;
+
+export function defaultBoard(): BoardState {
+  return {
+    v: 1,
+    title: "Mi Bingo 2027",
+    name: "",
+    cells: Array.from({ length: CELL_COUNT }, () => ""),
+    done: Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX),
+    locked: Array.from({ length: CELL_COUNT }, () => false),
+    theme: "papel",
+    font: "editorial",
+    background: defaultBackground(),
+  };
+}
+
+export function isCenter(index: number): boolean {
+  return index === CENTER_INDEX;
+}
+
+export function editableIndexes(): number[] {
+  return Array.from({ length: CELL_COUNT }, (_, i) => i).filter(
+    (i) => i !== CENTER_INDEX,
+  );
+}
+
+export function normalizeCell(value: string): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
+}
+
+export function usedGoals(cells: string[], skipIndex?: number): Set<string> {
+  const used = new Set<string>();
+  cells.forEach((cell, i) => {
+    if (i === skipIndex || i === CENTER_INDEX) return;
+    const text = cell.trim();
+    if (text) used.add(text);
+  });
+  return used;
+}
+
+function pickUnused(used: Set<string>, rng: Rng): string | null {
+  const pool = GOALS.filter((goal) => !used.has(goal));
+  if (pool.length === 0) return null;
+  const index = Math.floor(rng() * pool.length);
+  return pool[index] ?? null;
+}
+
+export function fillEmptyCells(
+  cells: string[],
+  locked: boolean[],
+  rng: Rng = Math.random,
+): { cells: string[]; filled: number } {
+  const next = [...cells];
+  const used = usedGoals(next);
+  let filled = 0;
+  for (const i of editableIndexes()) {
+    if (locked[i]) continue;
+    if (next[i]?.trim()) continue;
+    const goal = pickUnused(used, rng);
+    if (!goal) break;
+    next[i] = goal;
+    used.add(goal);
+    filled += 1;
+  }
+  next[CENTER_INDEX] = "";
+  return { cells: next, filled };
+}
+
+export function rerollUnlockedCells(
+  cells: string[],
+  locked: boolean[],
+  rng: Rng = Math.random,
+): { cells: string[]; changed: number } {
+  const next = [...cells];
+  const used = new Set<string>();
+  for (const i of editableIndexes()) {
+    if (locked[i] && next[i]?.trim()) used.add(next[i].trim());
+  }
+  let changed = 0;
+  for (const i of editableIndexes()) {
+    if (locked[i]) continue;
+    const goal = pickUnused(used, rng);
+    if (!goal) break;
+    if (next[i] !== goal) changed += 1;
+    next[i] = goal;
+    used.add(goal);
+  }
+  next[CENTER_INDEX] = "";
+  return { cells: next, changed };
+}
+
+export function shuffleOneCell(
+  cells: string[],
+  index: number,
+  rng: Rng = Math.random,
+): string[] {
+  if (isCenter(index)) return cells;
+  const next = [...cells];
+  const used = usedGoals(next, index);
+  const current = next[index]?.trim();
+  if (current) used.add(current);
+  const goal = pickUnused(used, rng);
+  if (goal) next[index] = goal;
+  next[CENTER_INDEX] = "";
+  return next;
+}
+
+export function clearBoard(board: BoardState): BoardState {
+  return {
+    ...board,
+    cells: Array.from({ length: CELL_COUNT }, () => ""),
+    done: Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX),
+    locked: Array.from({ length: CELL_COUNT }, () => false),
+  };
+}
+
+export function emptyCount(cells: string[]): number {
+  return editableIndexes().filter((i) => !cells[i]?.trim()).length;
+}
+
+export type Line = { kind: "row" | "col" | "diag"; index: number; cells: number[] };
+
+export function allLines(): Line[] {
+  const lines: Line[] = [];
+  for (let r = 0; r < GRID; r++) {
+    lines.push({
+      kind: "row",
+      index: r,
+      cells: Array.from({ length: GRID }, (_, c) => r * GRID + c),
+    });
+  }
+  for (let c = 0; c < GRID; c++) {
+    lines.push({
+      kind: "col",
+      index: c,
+      cells: Array.from({ length: GRID }, (_, r) => r * GRID + c),
+    });
+  }
+  lines.push({
+    kind: "diag",
+    index: 0,
+    cells: [0, 6, 12, 18, 24],
+  });
+  lines.push({
+    kind: "diag",
+    index: 1,
+    cells: [4, 8, 12, 16, 20],
+  });
+  return lines;
+}
+
+export function completedLines(done: boolean[]): Line[] {
+  return allLines().filter((line) => line.cells.every((i) => done[i]));
+}
+
+export function cellsInCompletedLines(done: boolean[]): Set<number> {
+  const set = new Set<number>();
+  for (const line of completedLines(done)) {
+    for (const i of line.cells) set.add(i);
+  }
+  return set;
+}
+
+export function sanitizeBoard(raw: unknown): BoardState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const data = raw as Partial<BoardState>;
+  const base = defaultBoard();
+  const cells = Array.from({ length: CELL_COUNT }, (_, i) =>
+    i === CENTER_INDEX ? "" : normalizeCell(String(data.cells?.[i] ?? "")),
+  );
+  const done = Array.from({ length: CELL_COUNT }, (_, i) =>
+    i === CENTER_INDEX ? true : Boolean(data.done?.[i]),
+  );
+  const locked = Array.from({ length: CELL_COUNT }, (_, i) =>
+    i === CENTER_INDEX ? false : Boolean(data.locked?.[i]),
+  );
+  const theme: ThemeId = [
+    "papel",
+    "noche",
+    "pastel",
+    "y2k",
+    "lima",
+    "oceano",
+  ].includes(data.theme as ThemeId)
+    ? (data.theme as ThemeId)
+    : base.theme;
+  const font: FontId = ["editorial", "limpia", "poster", "maquina"].includes(
+    data.font as FontId,
+  )
+    ? (data.font as FontId)
+    : base.font;
+  return {
+    v: 1,
+    title: normalizeCell(String(data.title ?? base.title)) || base.title,
+    name: String(data.name ?? "").slice(0, 40),
+    cells,
+    done,
+    locked,
+    theme,
+    font,
+    background: sanitizeBackground(data.background),
+  };
+}

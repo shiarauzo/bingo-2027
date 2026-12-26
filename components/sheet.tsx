@@ -1,0 +1,77 @@
+"use client";
+
+import { useSyncExternalStore, type ReactNode } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Drawer } from "@base-ui/react/drawer";
+import { IconX } from "./icons";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  label?: string;
+  children: ReactNode;
+};
+
+function useNarrow() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(max-width: 640px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 640px)").matches,
+    () => false,
+  );
+}
+
+export function Sheet({ open, onOpenChange, title, label, children }: Props) {
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const narrow = useNarrow();
+  const aria = label ?? title;
+
+  if (!mounted) return null;
+
+  if (narrow) {
+    return (
+      <Drawer.Root open={open} onOpenChange={onOpenChange}>
+        <Drawer.Portal>
+          <Drawer.Backdrop className="sheet-backdrop" />
+          <Drawer.Viewport className="sheet-viewport">
+            <Drawer.Popup className="sheet-popup" aria-label={aria}>
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="dialog-head">
+                <Drawer.Title className="dialog-title">{title}</Drawer.Title>
+                <Drawer.Close className="icon-btn" aria-label="Cerrar">
+                  <IconX />
+                </Drawer.Close>
+              </div>
+              <Drawer.Content>{children}</Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    );
+  }
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="dialog-backdrop" />
+        <Dialog.Popup className="dialog-popup" aria-label={aria}>
+          <div className="dialog-head">
+            <Dialog.Title className="dialog-title">{title}</Dialog.Title>
+            <Dialog.Close className="icon-btn" aria-label="Cerrar">
+              <IconX />
+            </Dialog.Close>
+          </div>
+          {children}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+import {
+  CENTER_INDEX,
+  CELL_COUNT,
+  completedLines,
+  defaultBoard,
+  emptyCount,
+  fillEmptyCells,
+  rerollUnlockedCells,
+  sanitizeBoard,
+  shuffleOneCell,
+} from "./board";
+import { uniqueGoalCount } from "./goals";
+import { decodeBoard, encodeBoard, hashForBoard, boardFromHash } from "./share";
+
+function rngFrom(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+describe("goals", () => {
+  it("has at least 150 unique ideas", () => {
+    expect(uniqueGoalCount()).toBeGreaterThanOrEqual(150);
+  });
+});
+
+describe("fillEmptyCells", () => {
+  it("fills only empty cells, skips center, no duplicates", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Correr 10K";
+    board.locked[1] = true;
+    const { cells, filled } = fillEmptyCells(
+      board.cells,
+      board.locked,
+      rngFrom(42),
+    );
+
+    expect(cells[CENTER_INDEX]).toBe("");
+    expect(cells[0]).toBe("Correr 10K");
+    expect(cells[1]).toBe("");
+    expect(filled).toBe(22);
+
+    const texts = cells
+      .map((c, i) => (i === CENTER_INDEX ? null : c))
+      .filter((c): c is string => Boolean(c));
+    expect(new Set(texts).size).toBe(texts.length);
+    expect(emptyCount(cells)).toBe(1);
+  });
+});
+
+describe("rerollUnlockedCells", () => {
+  it("keeps locked cells and the free center", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Leer 12 libros";
+    board.locked[0] = true;
+    const { cells } = rerollUnlockedCells(
+      board.cells,
+      board.locked,
+      rngFrom(7),
+    );
+    expect(cells[0]).toBe("Leer 12 libros");
+    expect(cells[CENTER_INDEX]).toBe("");
+    expect(cells.filter((c) => c).length).toBe(24);
+  });
+});
+
+describe("shuffleOneCell", () => {
+  it("changes one cell without duplicating or touching center", () => {
+    const filled = fillEmptyCells(
+      defaultBoard().cells,
+      defaultBoard().locked,
+      rngFrom(3),
+    ).cells;
+    const next = shuffleOneCell(filled, 0, rngFrom(99));
+    expect(next[CENTER_INDEX]).toBe("");
+    expect(next[0]).not.toBe(filled[0]);
+    const texts = next.filter((c, i) => i !== CENTER_INDEX && c);
+    expect(new Set(texts).size).toBe(texts.length);
+  });
+});
+
+describe("bingo lines", () => {
+  it("counts a full row including the free center", () => {
+    const done = Array.from({ length: CELL_COUNT }, () => false);
+    done[CENTER_INDEX] = true;
+    done[10] = true;
+    done[11] = true;
+    done[13] = true;
+    done[14] = true;
+    const lines = completedLines(done);
+    expect(lines.some((l) => l.kind === "row" && l.index === 2)).toBe(true);
+  });
+});
+
+describe("share round-trip", () => {
+  it("encodes and restores board state", () => {
+    const board = defaultBoard();
+    board.title = "Metas de Vale";
+    board.name = "@vale";
+    board.cells[0] = "Aprender a hacer pan";
+    board.done[0] = true;
+    board.locked[3] = true;
+    board.theme = "noche";
+    board.font = "poster";
+    board.background = { kind: "fluid", id: "aurora" };
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored).toMatchObject({
+      title: "Metas de Vale",
+      name: "@vale",
+      theme: "noche",
+      font: "poster",
+      background: { kind: "fluid", id: "aurora" },
+    });
+    expect(restored?.cells[0]).toBe("Aprender a hacer pan");
+    expect(restored?.done[0]).toBe(true);
+    expect(restored?.locked[3]).toBe(true);
+    expect(restored?.cells[CENTER_INDEX]).toBe("");
+    expect(restored?.done[CENTER_INDEX]).toBe(true);
+  });
+
+  it("survives the URL hash", () => {
+    const board = defaultBoard();
+    board.cells[4] = "Hacer karaoke";
+    const hash = hashForBoard(board);
+    expect(boardFromHash(hash)?.cells[4]).toBe("Hacer karaoke");
+  });
+
+  it("round-trips a custom fluid background", () => {
+    const board = defaultBoard();
+    board.background = {
+      kind: "fluid",
+      id: "custom",
+      colors: ["#FF6B4A", "#4DE0FF", "#7A5CFF"],
+    };
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored?.background).toEqual(board.background);
+  });
+});
+
+describe("sanitizeBoard", () => {
+  it("rejects garbage and keeps center free", () => {
+    expect(sanitizeBoard(null)).toBeNull();
+    const board = sanitizeBoard({
+      title: "x".repeat(80),
+      cells: { 12: "no" },
+    });
+    expect(board?.cells[CENTER_INDEX]).toBe("");
+    expect(board?.done[CENTER_INDEX]).toBe(true);
+  });
+});

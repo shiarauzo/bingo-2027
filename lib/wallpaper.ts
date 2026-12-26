@@ -1,0 +1,401 @@
+import { drawBackground, getFluidTime, resolveBackground } from "./backgrounds";
+import { CELL_COUNT, GRID, isCenter, type BoardState } from "./board";
+import { canvasMeasure, fitText } from "./fit-text";
+import { getFont, getTheme, type Theme } from "./themes";
+
+export type WallpaperPresetId = "phone" | "desktop" | "square" | "story";
+
+export type WallpaperPreset = {
+  id: WallpaperPresetId;
+  label: string;
+  width: number;
+  height: number;
+  filename: string;
+};
+
+export const WALLPAPER_PRESETS: WallpaperPreset[] = [
+  {
+    id: "phone",
+    label: "Celular",
+    width: 1179,
+    height: 2556,
+    filename: "bingo-2027-celular.png",
+  },
+  {
+    id: "desktop",
+    label: "Escritorio",
+    width: 2560,
+    height: 1440,
+    filename: "bingo-2027-escritorio.png",
+  },
+  {
+    id: "square",
+    label: "Post",
+    width: 1080,
+    height: 1080,
+    filename: "bingo-2027-post.png",
+  },
+  {
+    id: "story",
+    label: "Historia",
+    width: 1080,
+    height: 1920,
+    filename: "bingo-2027-historia.png",
+  },
+];
+
+export function getPreset(id: WallpaperPresetId): WallpaperPreset {
+  return WALLPAPER_PRESETS.find((p) => p.id === id) ?? WALLPAPER_PRESETS[0];
+}
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function drawStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+) {
+  const spikes = 5;
+  const inner = r * 0.42;
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const radius = i % 2 === 0 ? r : inner;
+    const angle = -Math.PI / 2 + (i * Math.PI) / spikes;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function resolvedFamily(cssVar: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(cssVar)
+    .trim();
+  return value || fallback;
+}
+
+async function ensureFonts(familyStack: string) {
+  if (typeof document === "undefined") return;
+  await document.fonts.ready;
+  const family = familyStack.split(",")[0]?.trim() || familyStack;
+  const sizes = [24, 48, 72];
+  await Promise.race([
+    Promise.all(
+      sizes.map((size) => document.fonts.load(`500 ${size}px ${family}`)),
+    ),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 800)),
+  ]);
+}
+
+type Layout = {
+  padX: number;
+  safeTop: number;
+  safeBottom: number;
+  board: number;
+  gap: number;
+  titleSize: number;
+  nameSize: number;
+  kickerSize: number;
+};
+
+function layoutFor(preset: WallpaperPreset): Layout {
+  switch (preset.id) {
+    case "phone":
+      return {
+        padX: 72,
+        safeTop: 340,
+        safeBottom: 200,
+        board: 980,
+        gap: 10,
+        titleSize: 72,
+        nameSize: 28,
+        kickerSize: 22,
+      };
+    case "story":
+      return {
+        padX: 64,
+        safeTop: 220,
+        safeBottom: 160,
+        board: 920,
+        gap: 10,
+        titleSize: 64,
+        nameSize: 26,
+        kickerSize: 20,
+      };
+    case "desktop":
+      return {
+        padX: 160,
+        safeTop: 80,
+        safeBottom: 80,
+        board: 920,
+        gap: 12,
+        titleSize: 84,
+        nameSize: 28,
+        kickerSize: 22,
+      };
+    case "square":
+      return {
+        padX: 56,
+        safeTop: 48,
+        safeBottom: 48,
+        board: 760,
+        gap: 8,
+        titleSize: 52,
+        nameSize: 22,
+        kickerSize: 18,
+      };
+  }
+}
+
+function drawCenteredText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  font: string,
+  color: string,
+) {
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const measure = (t: string) => ctx.measureText(t).width;
+  const sizeMatch = font.match(/(\d+(?:\.\d+)?)px/);
+  const size = sizeMatch ? Number(sizeMatch[1]) : 24;
+  const lines = fitText({
+    text,
+    maxWidth,
+    maxHeight: size * 1.15 * 3,
+    measureAt: (_, t) => measure(t),
+    minSize: size * 0.55,
+    maxSize: size,
+    lineHeight: 1.1,
+  });
+  ctx.font = font.replace(/(\d+(?:\.\d+)?)px/, `${lines.fontSize}px`);
+  const lineH = lines.fontSize * 1.1;
+  const start = y - ((lines.lines.length - 1) * lineH) / 2;
+  lines.lines.forEach((line, i) => {
+    ctx.fillText(line, x, start + i * lineH);
+  });
+}
+
+export async function renderWallpaper(
+  board: BoardState,
+  presetId: WallpaperPresetId,
+): Promise<Blob> {
+  const preset = getPreset(presetId);
+  const theme = getTheme(board.theme);
+  const font = getFont(board.font);
+  const family = resolvedFamily(font.cssVar, font.family);
+  const ui = resolvedFamily("--font-limpia", "Outfit");
+  await ensureFonts(family);
+  await ensureFonts(ui);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = preset.width;
+  canvas.height = preset.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No se pudo crear el lienzo");
+
+  const resolvedBg = resolveBackground(board.background);
+  drawBackground(
+    ctx,
+    preset.width,
+    preset.height,
+    board.background,
+    getFluidTime(),
+    false,
+  );
+  const inkLight = resolvedBg.ink === "light";
+  const titleColor = inkLight ? "#F6F1EA" : theme.text;
+  const mutedColor = inkLight ? "#C9C0B4" : theme.muted;
+
+  const L = layoutFor(preset);
+  const contentW = preset.width - L.padX * 2;
+  const boardSize = Math.min(L.board, contentW);
+  const cx = preset.width / 2;
+
+  const availableH = preset.height - L.safeTop - L.safeBottom;
+  const headerH = L.kickerSize + 16 + L.titleSize * 2.2 + (board.name ? L.nameSize + 18 : 8);
+  const stackH = headerH + 28 + boardSize;
+  let originY: number;
+  if (preset.id === "phone" || preset.id === "story") {
+    originY = Math.max(L.safeTop, preset.height - L.safeBottom - stackH);
+  } else {
+    originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
+  }
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = mutedColor;
+  ctx.font = `500 ${L.kickerSize}px ${ui}, sans-serif`;
+  ctx.fillText("Bingo 2027", cx, originY + L.kickerSize / 2);
+
+  const titleY = originY + L.kickerSize + 16 + L.titleSize * 0.85;
+  drawCenteredText(
+    ctx,
+    board.title || "Mi Bingo 2027",
+    cx,
+    titleY,
+    contentW,
+    `500 ${L.titleSize}px ${family}`,
+    titleColor,
+  );
+
+  let boardY = titleY + L.titleSize * 1.15;
+  if (board.name.trim()) {
+    const nameY = boardY + L.nameSize * 0.4;
+    ctx.fillStyle = mutedColor;
+    ctx.font = `400 ${L.nameSize}px ${ui}, sans-serif`;
+    ctx.fillText(board.name.trim().slice(0, 40), cx, nameY);
+    boardY = nameY + L.nameSize + 28;
+  } else {
+    boardY += 28;
+  }
+
+  const boardX = (preset.width - boardSize) / 2;
+  drawBoard(
+    ctx,
+    board,
+    theme,
+    family,
+    ui,
+    boardX,
+    boardY,
+    boardSize,
+    L.gap,
+    resolvedBg.glass,
+    inkLight,
+  );
+
+  return await new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("No se pudo exportar la imagen"));
+    }, "image/png");
+  });
+}
+
+function drawBoard(
+  ctx: CanvasRenderingContext2D,
+  board: BoardState,
+  theme: Theme,
+  family: string,
+  ui: string,
+  x: number,
+  y: number,
+  size: number,
+  gap: number,
+  glass: boolean,
+  inkLight: boolean,
+) {
+  const cell = (size - gap * (GRID - 1)) / GRID;
+  const radius = Math.max(10, cell * 0.08);
+  const measureAt = canvasMeasure(ctx, family, 500);
+
+  for (let i = 0; i < CELL_COUNT; i++) {
+    const col = i % GRID;
+    const row = Math.floor(i / GRID);
+    const cx = x + col * (cell + gap);
+    const cy = y + row * (cell + gap);
+    const done = board.done[i];
+    const free = isCenter(i);
+
+    if (free) {
+      ctx.fillStyle = theme.free;
+    } else if (done) {
+      ctx.fillStyle = theme.done;
+    } else if (glass) {
+      ctx.fillStyle = inkLight
+        ? "rgba(255,255,255,0.16)"
+        : "rgba(255,251,244,0.7)";
+    } else {
+      ctx.fillStyle = theme.surface;
+    }
+    roundRect(ctx, cx, cy, cell, cell, radius);
+    ctx.fill();
+
+    if (!free && !done) {
+      ctx.strokeStyle = glass
+        ? inkLight
+          ? "rgba(255,255,255,0.28)"
+          : "rgba(28,25,22,0.16)"
+        : theme.line;
+      ctx.lineWidth = Math.max(2, cell * 0.012);
+      roundRect(ctx, cx, cy, cell, cell, radius);
+      ctx.stroke();
+    }
+
+    const pad = cell * 0.1;
+    if (free) {
+      ctx.fillStyle = theme.freeText;
+      const starR = cell * 0.16;
+      drawStar(ctx, cx + cell / 2, cy + cell * 0.42, starR);
+      ctx.fill();
+      ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Libre", cx + cell / 2, cy + cell * 0.7);
+    } else {
+      const text = board.cells[i] ?? "";
+      const fitted = fitText({
+        text,
+        maxWidth: cell - pad * 2,
+        maxHeight: cell - pad * 2,
+        measureAt,
+        minSize: Math.max(10, cell * 0.08),
+        maxSize: cell * 0.2,
+        lineHeight: 1.15,
+      });
+      ctx.fillStyle = done
+        ? theme.doneText
+        : inkLight
+          ? "#F6F1EA"
+          : theme.text;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `500 ${fitted.fontSize}px ${family}`;
+      const lineH = fitted.fontSize * 1.15;
+      const start = cy + cell / 2 - ((fitted.lines.length - 1) * lineH) / 2;
+      fitted.lines.forEach((line, li) => {
+        ctx.fillText(line, cx + cell / 2, start + li * lineH, cell - pad * 2);
+      });
+    }
+  }
+}
+
+export async function downloadWallpaper(
+  board: BoardState,
+  presetId: WallpaperPresetId,
+) {
+  const blob = await renderWallpaper(board, presetId);
+  const preset = getPreset(presetId);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = preset.filename;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return blob;
+}

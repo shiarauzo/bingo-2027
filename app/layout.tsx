@@ -1,0 +1,101 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import {
+  Big_Shoulders,
+  IBM_Plex_Mono,
+  Newsreader,
+  Outfit,
+} from "next/font/google";
+import { Toaster } from "sonner";
+import "./globals.css";
+
+const SITE = "https://bingo-2027.vercel.app";
+
+const outfit = Outfit({
+  variable: "--font-limpia",
+  subsets: ["latin", "latin-ext"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-editorial",
+  subsets: ["latin", "latin-ext"],
+});
+
+const poster = Big_Shoulders({
+  variable: "--font-poster",
+  subsets: ["latin", "latin-ext"],
+});
+
+const mono = IBM_Plex_Mono({
+  variable: "--font-maquina",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: "Bingo 2027",
+  description: "Arma tu bingo de metas 5×5, compártelo y descárgalo de fondo.",
+  applicationName: "Bingo 2027",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Bingo 2027",
+    description: "Arma tu bingo de metas 5×5, compártelo y descárgalo de fondo.",
+    url: SITE,
+    siteName: "Bingo 2027",
+    locale: "es_PE",
+    type: "website",
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Bingo 2027",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bingo 2027",
+    description: "Arma tu bingo de metas 5×5, compártelo y descárgalo de fondo.",
+    images: ["/og.jpg"],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Bingo 2027",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#F4EFE6",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html
+      lang="es"
+      className={`${outfit.variable} ${newsreader.variable} ${poster.variable} ${mono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full">
+        {children}
+        <Toaster
+          position="bottom-center"
+          duration={2400}
+          toastOptions={{
+            style: {
+              fontFamily: "var(--font-limpia), sans-serif",
+              background: "var(--surface)",
+              color: "var(--text)",
+              border: "1px solid var(--line)",
+            },
+          }}
+        />
+      </body>
+    </html>
+  );
+}

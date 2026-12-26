@@ -1,0 +1,204 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { CENTER_INDEX, MAX_CHARS, isCenter } from "@/lib/board";
+import { canvasMeasure, fitText } from "@/lib/fit-text";
+import { getFont } from "@/lib/themes";
+import { useBoardStore } from "@/store/use-board";
+import { IconDice, IconLock, IconStar } from "./icons";
+
+type Props = {
+  index: number;
+  inLine: boolean;
+  stagger: string;
+};
+
+export function BingoCell({ index, inLine, stagger }: Props) {
+  const text = useBoardStore((s) => s.cells[index]);
+  const done = useBoardStore((s) => s.done[index]);
+  const locked = useBoardStore((s) => s.locked[index]);
+  const font = useBoardStore((s) => s.font);
+  const mode = useBoardStore((s) => s.mode);
+  const readOnly = useBoardStore((s) => s.readOnly);
+  const setCell = useBoardStore((s) => s.setCell);
+  const toggleDone = useBoardStore((s) => s.toggleDone);
+  const toggleLock = useBoardStore((s) => s.toggleLock);
+  const shuffleCell = useBoardStore((s) => s.shuffleCell);
+
+  const free = isCenter(index);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const longPress = useRef<number | null>(null);
+  const pressed = useRef(false);
+
+  const family = getFont(font).family;
+  const editing = !readOnly && mode === "edit" && !free;
+
+  useLayoutEffect(() => {
+    const box = areaRef.current;
+    const field = inputRef.current;
+    if (!box) return;
+
+    const apply = () => {
+      const w = box.clientWidth - 8;
+      const h = box.clientHeight - 8;
+      if (w < 8 || h < 8) return;
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const quote =
+        getComputedStyle(box).fontFamily ||
+        (family.includes(" ") ? `"${family}"` : family);
+      const raw = canvasMeasure(ctx, quote, 500);
+      const measureAt = (size: number, value: string) => {
+        const width = raw(size, value);
+        const guess = value.length * size * 0.52;
+        return Math.max(width, guess) * 1.12;
+      };
+      const fitted = fitText({
+        text: text || "",
+        maxWidth: w,
+        maxHeight: h,
+        measureAt,
+        minSize: 8,
+        maxSize: Math.min(18, h * 0.3),
+      });
+      box.style.setProperty("--cell-size", `${fitted.fontSize}px`);
+      if (field) field.style.fontSize = `${fitted.fontSize}px`;
+      const label = box.querySelector(".cell-text") as HTMLElement | null;
+      if (label) label.style.fontSize = `${fitted.fontSize}px`;
+    };
+
+    apply();
+    const later = window.setTimeout(apply, 420);
+    const ro = new ResizeObserver(apply);
+    ro.observe(box);
+    return () => {
+      window.clearTimeout(later);
+      ro.disconnect();
+    };
+  }, [text, family, done, mode]);
+
+  useEffect(() => {
+    return () => {
+      if (longPress.current) window.clearTimeout(longPress.current);
+    };
+  }, []);
+
+  const label = free
+    ? "Libre, casilla del centro"
+    : text
+      ? `Casilla ${index < CENTER_INDEX ? index + 1 : index}: ${text}`
+      : `Casilla ${index < CENTER_INDEX ? index + 1 : index}, vacía`;
+
+  const startPress = () => {
+    if (readOnly || free || mode === "check") return;
+    pressed.current = false;
+    longPress.current = window.setTimeout(() => {
+      pressed.current = true;
+      toggleDone(index);
+    }, 550);
+  };
+
+  const endPress = () => {
+    if (longPress.current) window.clearTimeout(longPress.current);
+  };
+
+  const delay = { "--stagger": stagger } as CSSProperties;
+
+  if (free) {
+    return (
+      <div
+        className="cell cell-free"
+        role="gridcell"
+        aria-label={label}
+        aria-disabled="true"
+        style={delay}
+      >
+        <IconStar size={22} />
+        <span>Libre</span>
+      </div>
+    );
+  }
+
+  if (readOnly || mode === "check") {
+    return (
+      <button
+        type="button"
+        className={`cell ${done ? "is-done" : ""} ${inLine ? "in-line" : ""}`}
+        aria-label={label}
+        aria-pressed={done}
+        disabled={readOnly}
+        style={delay}
+        onClick={() => toggleDone(index)}
+      >
+        <div ref={areaRef} className="cell-area">
+          <span className="cell-text">{text}</span>
+        </div>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className={`cell cell-edit ${done ? "is-done" : ""} ${inLine ? "in-line" : ""} ${locked ? "is-locked" : ""}`}
+      role="gridcell"
+      aria-label={label}
+      style={delay}
+      onPointerDown={startPress}
+      onPointerUp={endPress}
+      onPointerLeave={endPress}
+      onPointerCancel={endPress}
+    >
+      <div ref={areaRef} className="cell-area">
+        <textarea
+          ref={inputRef}
+          className="cell-input"
+          value={text}
+          maxLength={MAX_CHARS}
+          rows={3}
+          spellCheck
+          aria-label={label}
+          placeholder=""
+          onChange={(e) => {
+            if (pressed.current) return;
+            setCell(index, e.target.value);
+          }}
+          onClick={(e) => {
+            if (pressed.current) {
+              e.preventDefault();
+              pressed.current = false;
+            }
+          }}
+        />
+      </div>
+      {editing ? (
+        <div className="cell-tools">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Cambiar esta meta"
+            onClick={(e) => {
+              e.stopPropagation();
+              shuffleCell(index);
+            }}
+          >
+            <IconDice size={14} />
+          </button>
+          <button
+            type="button"
+            className={`icon-btn ${locked ? "is-on" : ""}`}
+            aria-label={locked ? "Quitar fijo" : "Fijar casilla"}
+            aria-pressed={locked}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleLock(index);
+            }}
+          >
+            <IconLock size={14} />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
