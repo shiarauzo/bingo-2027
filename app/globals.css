@@ -138,6 +138,8 @@ select {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
 .brand-name {
@@ -626,24 +628,106 @@ select {
   }
 }
 
-.dock {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 22px;
-  padding: 8px;
-  border-radius: 16px;
+.more-btn {
+  width: 36px;
+  padding: 0;
 }
 
-.dock-actions {
+.mode-pill {
+  font-variant-numeric: tabular-nums;
+}
+
+.more-pos {
+  z-index: 70;
+}
+
+.more-pop {
+  width: min(320px, calc(100vw - 24px));
+  padding: 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
+    0 18px 48px color-mix(in srgb, #000 16%, transparent);
+  color: var(--text);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.more-pop[data-starting-style],
+.more-pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.more-pop[data-ending-style] {
+  pointer-events: none;
+}
+
+.more {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.more-mode {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.more-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more-row.is-on,
+.more-row:active {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.more-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.more-danger {
+  color: color-mix(in srgb, var(--text) 72%, #b42318);
+}
+
+.more-look {
+  padding: 8px 4px 10px;
+}
+
+.more-look .look {
+  margin: 0;
 }
 
 .segment {
@@ -1003,42 +1087,6 @@ select {
   min-height: 36px;
 }
 
-.look-pos {
-  z-index: 70;
-}
-
-.look-pop {
-  width: min(360px, calc(100vw - 24px));
-  padding: 16px 14px 14px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
-    0 18px 48px color-mix(in srgb, #000 16%, transparent);
-  color: var(--text);
-  transform-origin: var(--transform-origin);
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
-}
-
-.look-pop[data-starting-style],
-.look-pop[data-ending-style] {
-  opacity: 0;
-  transform: scale(0.96);
-}
-
-.look-pop[data-ending-style] {
-  pointer-events: none;
-}
-
-.look-pop .look {
-  margin: 0;
-}
-
 .bingo-status.is-blank {
   padding: 0;
   border: 0;
@@ -1051,6 +1099,10 @@ select {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .more-row:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+
   .btn:hover {
     background: color-mix(in srgb, var(--surface) 70%, var(--text) 12%);
   }
@@ -1074,6 +1126,14 @@ select {
   .btn,
   .segment {
     height: 44px;
+    min-height: 44px;
+  }
+
+  .more-btn {
+    width: 44px;
+  }
+
+  .more-row {
     min-height: 44px;
   }
 
@@ -1111,16 +1171,6 @@ select {
     padding: 4px;
   }
 
-  .dock {
-    position: sticky;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    z-index: 20;
-    margin-top: 18px;
-  }
-
-  .dock-actions .btn {
-    flex: 1 1 auto;
-  }
 }
 
 @media (max-width: 420px) {
@@ -1143,7 +1193,7 @@ select {
   .dialog-backdrop,
   .sheet-popup,
   .sheet-backdrop,
-  .look-pop {
+  .more-pop {
     transition: none;
   }
 

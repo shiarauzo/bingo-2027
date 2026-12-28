@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import {
@@ -23,8 +24,8 @@ import { ClearDialog } from "./clear-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
 import { IconDownload, IconShare } from "./icons";
-import { LookTrigger } from "./look-trigger";
 import { Mark } from "./mark";
+import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
 
 export function BingoApp() {
@@ -56,6 +57,7 @@ export function BingoApp() {
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [cellIndex, setCellIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -108,7 +110,7 @@ export function BingoApp() {
     else toast("Nada que cambiar");
   };
 
-  const lookProps = {
+  const look = {
     theme,
     font,
     background,
@@ -145,11 +147,20 @@ export function BingoApp() {
     >
       <AppBackground background={background} />
       <header className="top">
-        <div className="brand glass">
+        <Link href="/" className="brand glass">
           <Mark />
           <span className="brand-name">Bingo 2027</span>
-        </div>
+        </Link>
         <div className="top-actions">
+          {mode === "check" && !readOnly ? (
+            <button
+              type="button"
+              className="btn mode-pill"
+              onClick={() => setMode("edit")}
+            >
+              Marcar {marked}/24
+            </button>
+          ) : null}
           <button
             type="button"
             className="btn"
@@ -166,6 +177,34 @@ export function BingoApp() {
             <IconDownload size={16} />
             Descargar
           </button>
+          {readOnly ? null : (
+            <MoreMenu
+              open={moreOpen}
+              onOpenChange={(next) => {
+                setMoreOpen(next);
+                if (!next) setLookOpen(false);
+              }}
+              mode={mode}
+              filled={filled}
+              marked={marked}
+              lookOpen={lookOpen}
+              onLookOpenChange={setLookOpen}
+              onMode={setMode}
+              onRandom={() => {
+                onRandom();
+                setMoreOpen(false);
+              }}
+              onReroll={() => {
+                onReroll();
+                setMoreOpen(false);
+              }}
+              onClear={() => {
+                setMoreOpen(false);
+                setClearOpen(true);
+              }}
+              look={look}
+            />
+          )}
         </div>
       </header>
 
@@ -245,64 +284,6 @@ export function BingoApp() {
                 ? "Toca una casilla cuando la cumplas"
                 : "\u00a0"}
         </p>
-
-        {readOnly ? null : (
-          <div className="dock glass">
-            <span
-              className="stat"
-              aria-live="polite"
-              aria-label={
-                mode === "check"
-                  ? `${marked} de 24 casillas marcadas`
-                  : `${filled} de 24 casillas con meta`
-              }
-            >
-              {mode === "check" ? `${marked}/24` : `${filled}/24`}
-            </span>
-            <div className="segment" role="group" aria-label="Modo">
-              <button
-                type="button"
-                className={mode === "edit" ? "is-on" : ""}
-                aria-pressed={mode === "edit"}
-                onClick={() => setMode("edit")}
-              >
-                Editar
-              </button>
-              <button
-                type="button"
-                className={mode === "check" ? "is-on" : ""}
-                aria-pressed={mode === "check"}
-                onClick={() => setMode("check")}
-              >
-                Marcar
-              </button>
-            </div>
-            <div className="dock-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={onRandom}
-              >
-                Aleatorio
-              </button>
-              <button type="button" className="btn" onClick={onReroll}>
-                Rellenar todo
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setClearOpen(true)}
-              >
-                Limpiar
-              </button>
-              <LookTrigger
-                open={lookOpen}
-                onOpenChange={setLookOpen}
-                {...lookProps}
-              />
-            </div>
-          </div>
-        )}
       </main>
 
       <BingoBurst lines={bingoLines.length} ready={hydrated} />
