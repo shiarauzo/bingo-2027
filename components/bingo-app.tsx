@@ -3,7 +3,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { resolveBackground } from "@/lib/backgrounds";
-import { completedLines, emptyCount } from "@/lib/board";
+import {
+  completedLines,
+  emptyCount,
+  filledCount,
+  markedCount,
+} from "@/lib/board";
+import { toastUndo } from "@/lib/undo-toast";
 import { THEMES, getFont, themeVars } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
 import { BingoBurst } from "./bingo-burst";
@@ -36,6 +42,9 @@ export function BingoApp() {
   const fillEmpty = useBoardStore((s) => s.fillEmpty);
   const rerollAll = useBoardStore((s) => s.rerollAll);
   const startMine = useBoardStore((s) => s.startMine);
+  const shareError = useBoardStore((s) => s.shareError);
+  const dismissShareError = useBoardStore((s) => s.dismissShareError);
+  const undo = useBoardStore((s) => s.undo);
 
   const [shareOpen, setShareOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
@@ -49,24 +58,42 @@ export function BingoApp() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") {
+        return;
+      }
+      if (event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      event.preventDefault();
+      if (undo()) toast("Deshecho");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo]);
+
   const themeDef = THEMES.find((t) => t.id === theme) ?? THEMES[0];
   const fontDef = getFont(font);
   const resolvedBg = resolveBackground(background);
   const bingoLines = completedLines(done);
   const vacancies = emptyCount(cells);
+  const filled = filledCount(cells);
+  const marked = markedCount(done);
 
   const onRandom = () => {
     if (vacancies === 0) {
       toast("No hay casillas vacías");
       return;
     }
-    const filled = fillEmpty();
-    toast(filled === 1 ? "Llené 1 casilla" : `Llené ${filled} casillas`);
+    const added = fillEmpty();
+    toastUndo(added === 1 ? "Llené 1 casilla" : `Llené ${added} casillas`);
   };
 
   const onReroll = () => {
     const changed = rerollAll();
-    toast(changed ? "Nuevas metas" : "Nada que cambiar");
+    if (changed) toastUndo("Nuevas metas");
+    else toast("Nada que cambiar");
   };
 
   const lookProps = {
@@ -129,6 +156,19 @@ export function BingoApp() {
         </div>
       </header>
 
+      {shareError ? (
+        <div className="banner glass" role="alert">
+          <p>Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={dismissShareError}
+          >
+            Quitar el enlace
+          </button>
+        </div>
+      ) : null}
+
       {readOnly ? (
         <div className="banner glass">
           <p>Estás viendo un bingo compartido.</p>
@@ -141,28 +181,34 @@ export function BingoApp() {
       <main className="main">
         <div className="masthead glass">
           {hydrated && !readOnly ? (
-            <input
-              className="title-input"
-              value={title}
-              maxLength={48}
-              aria-label="Título del bingo"
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={() => {
-                if (!title.trim()) setTitle("Mi Bingo 2027");
-              }}
-            />
+            <label className="field">
+              <input
+                className="title-input"
+                value={title}
+                maxLength={48}
+                aria-label="Título del bingo"
+                onChange={(e) => setTitle(e.target.value)}
+                onBlur={() => {
+                  if (!title.trim()) setTitle("Mi Bingo 2027");
+                }}
+              />
+              <span className="char-count">{title.length}/48</span>
+            </label>
           ) : (
             <p className="title-input">{title}</p>
           )}
           {hydrated && !readOnly ? (
-            <input
-              className="name-input"
-              value={name}
-              maxLength={40}
-              aria-label="Nombre o handle, opcional"
-              placeholder="tu nombre o @handle"
-              onChange={(e) => setName(e.target.value)}
-            />
+            <label className="field">
+              <input
+                className="name-input"
+                value={name}
+                maxLength={40}
+                aria-label="Nombre o handle, opcional"
+                placeholder="tu nombre o @handle"
+                onChange={(e) => setName(e.target.value)}
+              />
+              <span className="char-count">{name.length}/40</span>
+            </label>
           ) : (
             <p className="name-input">{name || "\u00a0"}</p>
           )}
@@ -189,6 +235,17 @@ export function BingoApp() {
 
         {readOnly ? null : (
           <div className="dock glass">
+            <span
+              className="stat"
+              aria-live="polite"
+              aria-label={
+                mode === "check"
+                  ? `${marked} de 24 casillas marcadas`
+                  : `${filled} de 24 casillas con meta`
+              }
+            >
+              {mode === "check" ? `${marked}/24` : `${filled}/24`}
+            </span>
             <div className="segment" role="group" aria-label="Modo">
               <button
                 type="button"

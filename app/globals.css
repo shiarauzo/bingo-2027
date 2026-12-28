@@ -269,6 +269,57 @@ select {
   margin: 6px 0 0;
 }
 
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.char-count {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 160ms var(--ease-out);
+}
+
+.field:focus-within .char-count {
+  opacity: 1;
+}
+
+.stat {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  min-width: 3.2em;
+  text-align: center;
+  padding: 0 6px;
+}
+
+.share-link {
+  display: block;
+  margin-top: 14px;
+}
+
+.share-link-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text);
+  font-size: 13px;
+}
+
 .title-input,
 .name-input {
   width: 100%;
@@ -425,6 +476,10 @@ select {
   height: 100%;
   padding: 2px;
   field-sizing: fixed;
+}
+
+.cell-input::placeholder {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 
 .cell-text {

@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { toastUndo } from "@/lib/undo-toast";
 import { useBoardStore } from "@/store/use-board";
 
 type Props = {
@@ -26,7 +27,10 @@ export function ClearDialog({ open, onOpenChange }: Props) {
             <AlertDialog.Close className="btn">Cancelar</AlertDialog.Close>
             <AlertDialog.Close
               className="btn btn-danger"
-              onClick={() => clear()}
+              onClick={() => {
+                clear();
+                toastUndo("Bingo vacío");
+              }}
             >
               Borrar
             </AlertDialog.Close>

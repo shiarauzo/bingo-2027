@@ -5,11 +5,15 @@ import {
   completedLines,
   defaultBoard,
   emptyCount,
+  filledCount,
   fillEmptyCells,
+  markedCount,
+  pushHistory,
   rerollUnlockedCells,
   sanitizeBoard,
   sanitizeFont,
   shuffleOneCell,
+  snapshotBoard,
 } from "./board";
 import { uniqueGoalCount } from "./goals";
 import { FONTS } from "./themes";
@@ -18,6 +22,7 @@ import {
   encodeBoard,
   hashForBoard,
   boardFromHash,
+  readShareHash,
   shareUrl,
 } from "./share";
 
@@ -178,5 +183,41 @@ describe("sanitizeBoard", () => {
     expect(sanitizeFont("maquina")).toBe("mono");
     expect(sanitizeFont("clara")).toBe("clara");
     expect(sanitizeBoard({ font: "editorial" })?.font).toBe("clara");
+  });
+});
+
+describe("progress counts", () => {
+  it("counts filled and marked cells without the center", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Correr";
+    board.cells[1] = "Leer";
+    board.done[0] = true;
+    expect(filledCount(board.cells)).toBe(2);
+    expect(markedCount(board.done)).toBe(1);
+  });
+});
+
+describe("undo history", () => {
+  it("restores the previous snapshot", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Antes";
+    const history = pushHistory([], snapshotBoard(board));
+    board.cells[0] = "Después";
+    const past = history[0];
+    expect(past.cells[0]).toBe("Antes");
+    expect(board.cells[0]).toBe("Después");
+  });
+});
+
+describe("share hash recovery", () => {
+  it("flags a broken share payload", () => {
+    expect(readShareHash("")).toEqual({ kind: "none" });
+    expect(readShareHash("#b=")).toEqual({ kind: "bad" });
+    expect(readShareHash("#b=%%%not-a-board")).toEqual({ kind: "bad" });
+    const board = defaultBoard();
+    board.cells[2] = "Bailar";
+    const read = readShareHash(hashForBoard(board));
+    expect(read.kind).toBe("board");
+    if (read.kind === "board") expect(read.board.cells[2]).toBe("Bailar");
   });
 });

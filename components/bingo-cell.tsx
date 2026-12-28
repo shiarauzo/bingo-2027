@@ -111,6 +111,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
       <div
         className="cell cell-free"
         role="gridcell"
+        data-index={index}
         aria-label={label}
         aria-disabled="true"
         style={delay}
@@ -126,6 +127,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
       <button
         type="button"
         className={`cell ${done ? "is-done" : ""} ${inLine ? "in-line" : ""}`}
+        data-index={index}
         aria-label={label}
         aria-pressed={done}
         disabled={readOnly}
@@ -143,6 +145,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
     <div
       className={`cell cell-edit ${done ? "is-done" : ""} ${inLine ? "in-line" : ""} ${locked ? "is-locked" : ""}`}
       role="gridcell"
+      data-index={index}
       aria-label={label}
       style={delay}
       onPointerDown={startPress}
@@ -159,7 +162,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
           rows={3}
           spellCheck
           aria-label={label}
-          placeholder=""
+          placeholder="meta"
           onChange={(e) => {
             if (pressed.current) return;
             setCell(index, e.target.value);

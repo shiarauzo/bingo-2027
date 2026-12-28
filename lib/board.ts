@@ -168,6 +168,40 @@ export function emptyCount(cells: string[]): number {
   return editableIndexes().filter((i) => !cells[i]?.trim()).length;
 }
 
+export function filledCount(cells: string[]): number {
+  return editableIndexes().filter((i) => Boolean(cells[i]?.trim())).length;
+}
+
+export function markedCount(done: boolean[]): number {
+  return editableIndexes().filter((i) => done[i]).length;
+}
+
+export type BoardSnapshot = {
+  cells: string[];
+  done: boolean[];
+  locked: boolean[];
+  title: string;
+  name: string;
+};
+
+export function snapshotBoard(board: BoardSnapshot): BoardSnapshot {
+  return {
+    cells: [...board.cells],
+    done: [...board.done],
+    locked: [...board.locked],
+    title: board.title,
+    name: board.name,
+  };
+}
+
+export function pushHistory(
+  history: BoardSnapshot[],
+  snap: BoardSnapshot,
+  max = 20,
+): BoardSnapshot[] {
+  return [...history, snap].slice(-max);
+}
+
 export type Line = { kind: "row" | "col" | "diag"; index: number; cells: number[] };
 
 export function allLines(): Line[] {
