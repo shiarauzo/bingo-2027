@@ -8,9 +8,11 @@ import {
   fillEmptyCells,
   rerollUnlockedCells,
   sanitizeBoard,
+  sanitizeFont,
   shuffleOneCell,
 } from "./board";
 import { uniqueGoalCount } from "./goals";
+import { FONTS } from "./themes";
 import {
   decodeBoard,
   encodeBoard,
@@ -110,14 +112,14 @@ describe("share round-trip", () => {
     board.done[0] = true;
     board.locked[3] = true;
     board.theme = "noche";
-    board.font = "poster";
+    board.font = "grotesk";
     board.background = { kind: "fluid", id: "aurora" };
     const restored = decodeBoard(encodeBoard(board));
     expect(restored).toMatchObject({
       title: "Metas de Vale",
       name: "@vale",
       theme: "noche",
-      font: "poster",
+      font: "grotesk",
       background: { kind: "fluid", id: "aurora" },
     });
     expect(restored?.cells[0]).toBe("Aprender a hacer pan");
@@ -162,5 +164,19 @@ describe("sanitizeBoard", () => {
     });
     expect(board?.cells[CENTER_INDEX]).toBe("");
     expect(board?.done[CENTER_INDEX]).toBe(true);
+  });
+
+  it("ships only sans and mono typefaces", () => {
+    expect(FONTS.every((font) => !/serif|newsreader|times|georgia/i.test(`${font.family} ${font.id}`))).toBe(true);
+    expect(FONTS.map((font) => font.id)).toEqual(["clara", "jakarta", "grotesk", "mono"]);
+  });
+
+  it("maps old serif presets onto sans fonts", () => {
+    expect(sanitizeFont("editorial")).toBe("clara");
+    expect(sanitizeFont("limpia")).toBe("clara");
+    expect(sanitizeFont("poster")).toBe("grotesk");
+    expect(sanitizeFont("maquina")).toBe("mono");
+    expect(sanitizeFont("clara")).toBe("clara");
+    expect(sanitizeBoard({ font: "editorial" })?.font).toBe("clara");
   });
 });

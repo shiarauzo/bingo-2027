@@ -15,13 +15,13 @@
   --done-text: #f4efe6;
   --free: #c45c26;
   --free-text: #fffbf4;
-  --board-font: var(--font-editorial);
-  --ui: var(--font-limpia), sans-serif;
+  --board-font: var(--font-clara);
+  --ui: var(--font-clara), ui-sans-serif, system-ui, sans-serif;
   --sheet: #fffbf4;
 }
 
 @theme inline {
-  --font-sans: var(--font-limpia);
+  --font-sans: var(--font-clara);
 }
 
 * {

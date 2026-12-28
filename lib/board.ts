@@ -19,7 +19,22 @@ export type ThemeId =
   | "lima"
   | "oceano";
 
-export type FontId = "editorial" | "limpia" | "poster" | "maquina";
+export type FontId = "clara" | "jakarta" | "grotesk" | "mono";
+
+const FONT_IDS: FontId[] = ["clara", "jakarta", "grotesk", "mono"];
+
+const FONT_ALIASES: Record<string, FontId> = {
+  editorial: "clara",
+  limpia: "clara",
+  poster: "grotesk",
+  maquina: "mono",
+};
+
+export function sanitizeFont(raw: unknown): FontId {
+  const key = String(raw ?? "");
+  if (FONT_IDS.includes(key as FontId)) return key as FontId;
+  return FONT_ALIASES[key] ?? "clara";
+}
 
 export type BoardState = {
   v: 1;
@@ -44,7 +59,7 @@ export function defaultBoard(): BoardState {
     done: Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX),
     locked: Array.from({ length: CELL_COUNT }, () => false),
     theme: "papel",
-    font: "editorial",
+    font: "clara",
     background: defaultBackground(),
   };
 }
@@ -219,11 +234,7 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
   ].includes(data.theme as ThemeId)
     ? (data.theme as ThemeId)
     : base.theme;
-  const font: FontId = ["editorial", "limpia", "poster", "maquina"].includes(
-    data.font as FontId,
-  )
-    ? (data.font as FontId)
-    : base.font;
+  const font = sanitizeFont(data.font);
   return {
     v: 1,
     title: normalizeCell(String(data.title ?? base.title)) || base.title,
