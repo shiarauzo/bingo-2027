@@ -20,6 +20,8 @@ const TYPE_INDEX = 6;
 function EdgeGlow() {
   return (
     <div className="lp-aura" aria-hidden="true">
+      <span className="lp-silk is-right" />
+      <span className="lp-silk is-left" />
       <span className="lp-bloom is-tl" />
       <span className="lp-bloom is-tr" />
       <span className="lp-bloom is-r" />
@@ -30,9 +32,11 @@ function EdgeGlow() {
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
       >
-        <path d="M 93 -4 C 102 18 86 42 96 64 C 102 78 90 92 98 108" />
-        <path d="M 96 -6 C 108 22 88 48 97 76 C 102 90 94 102 99 112" />
-        <path d="M 90 8 C 98 32 84 54 93 82" />
+        <path d="M 94 -6 C 104 16 88 38 97 58 C 104 74 90 90 98 112" />
+        <path d="M 97 -8 C 108 20 90 44 98 70 C 104 88 94 100 99 114" />
+        <path d="M 91 4 C 100 28 84 52 94 78 C 98 90 92 102 96 110" />
+        <path d="M 99 -4 C 110 24 96 50 100 78" />
+        <path d="M 6 18 C -2 40 10 62 4 86" />
       </svg>
     </div>
   );
