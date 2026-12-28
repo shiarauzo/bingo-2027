@@ -6,7 +6,7 @@ Arma un bingo de metas 4×4 o 5×5, márcalo durante el año, compártelo y desc
 
 En 5×5 la casilla del centro es Libre. En 4×4 las 16 son tuyas. Las escribes tú, o las llena Aleatorio.
 
-La portada está en [/](https://bingo-2027-seven.vercel.app). El editor está en [/crear](https://bingo-2027-seven.vercel.app/crear). Un enlace compartido (`#b=` o `?b=`) abre el bingo directo, sin pasar por la portada.
+La portada está en [/](https://bingo-2027-seven.vercel.app). El editor está en [/crear](https://bingo-2027-seven.vercel.app/crear). Un enlace corto (`/b/ab3dk2p`) abre el bingo. Los viejos `#b=` y `?b=` siguen abriendo.
 
 English and Spanish. If the browser starts with `es`, you get Spanish. Everyone else gets English, ready for Product Hunt. Switch with **EN / ES** in the nav or the `⋯` menu. Random fills goals in the language you are using.
 
@@ -55,7 +55,7 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 - Modo Marcar para ir tachando el año, y resalta las líneas de bingo
 - Paletas pastel (Rosa, Celeste, Lavanda, Durazno) más Aurora, Midnight y Océano. Cinco letras sans, Bricolage por defecto
 - Se guarda en este navegador
-- Enlace para compartir: el otro ve el bingo, no lo edita
+- Enlace corto `/b/…` para compartir. X y WhatsApp mandan solo el link. Los viejos `#b=` y `?b=` siguen.
 - Wallpaper en PNG: celular, escritorio, post e historia
 
 ## Cómo correrlo
@@ -74,7 +74,7 @@ npm run typecheck
 npm run build
 ```
 
-No hay backend ni secretos. Todo vive en el cliente. La producción está en [bingo-2027-seven.vercel.app](https://bingo-2027-seven.vercel.app).
+Los tableros compartidos viven en Vercel Blob, con un id corto. La producción está en [bingo-2027-seven.vercel.app](https://bingo-2027-seven.vercel.app).
 
 ## Stack
 
