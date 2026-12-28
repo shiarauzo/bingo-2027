@@ -10,7 +10,9 @@ import {
   resolvedAccent,
 } from "@/lib/backgrounds";
 import {
+  asGrid,
   completedLines,
+  editableCount,
   emptyCount,
   filledCount,
   markedCount,
@@ -43,11 +45,13 @@ export function BingoApp() {
   const readOnly = useBoardStore((s) => s.readOnly);
   const done = useBoardStore((s) => s.done);
   const cells = useBoardStore((s) => s.cells);
+  const grid = asGrid(useBoardStore((s) => s.grid));
   const setTitle = useBoardStore((s) => s.setTitle);
   const setName = useBoardStore((s) => s.setName);
   const setTheme = useBoardStore((s) => s.setTheme);
   const setFont = useBoardStore((s) => s.setFont);
   const setBackground = useBoardStore((s) => s.setBackground);
+  const setGrid = useBoardStore((s) => s.setGrid);
   const setMode = useBoardStore((s) => s.setMode);
   const fillEmpty = useBoardStore((s) => s.fillEmpty);
   const rerollAll = useBoardStore((s) => s.rerollAll);
@@ -103,6 +107,7 @@ export function BingoApp() {
   const vacancies = emptyCount(cells);
   const filled = filledCount(cells);
   const marked = markedCount(done);
+  const total = editableCount(grid);
 
   const onRandom = () => {
     if (vacancies === 0) {
@@ -123,9 +128,11 @@ export function BingoApp() {
     theme,
     font,
     background,
+    grid,
     onTheme: setTheme,
     onFont: setFont,
     onBackground: setBackground,
+    onGrid: setGrid,
   };
 
   return (
@@ -167,7 +174,7 @@ export function BingoApp() {
               className="btn mode-pill"
               onClick={() => setMode("edit")}
             >
-              {copy.mark} {marked}/24
+              {copy.mark} {marked}/{total}
             </button>
           ) : null}
           <button

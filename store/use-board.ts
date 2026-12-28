@@ -2,19 +2,23 @@
 
 import { create } from "zustand";
 import {
-  CENTER_INDEX,
   STORAGE_KEY,
   type BoardSnapshot,
   type BoardState,
+  type GridSize,
   MAX_CHARS,
   type FontId,
   type ThemeId,
+  asGrid,
+  centerIndex,
   clearBoard,
   defaultBoard,
   fillEmptyCells,
+  gridOf,
   isCenter,
   pushHistory,
   rerollUnlockedCells,
+  resizeGrid,
   sanitizeBoard,
   shuffleOneCell,
   snapshotBoard,
@@ -48,6 +52,7 @@ type Store = BoardState & {
   setTheme: (theme: ThemeId) => void;
   setFont: (font: FontId) => void;
   setBackground: (background: BackgroundState) => void;
+  setGrid: (grid: GridSize) => void;
   setMode: (mode: Mode) => void;
   startMine: () => void;
 };
@@ -56,6 +61,7 @@ function persist(board: BoardState, readOnly: boolean) {
   if (readOnly || typeof window === "undefined") return;
   const payload: BoardState = {
     v: 1,
+    grid: asGrid(board.grid),
     title: board.title,
     name: board.name,
     cells: board.cells,
@@ -81,6 +87,11 @@ function loadLocal(): BoardState {
 
 function remember(get: () => Store, set: (partial: Partial<Store>) => void) {
   set({ history: pushHistory(get().history, snapshotBoard(get())) });
+}
+
+function freezeDone(done: boolean[], grid: GridSize) {
+  const center = centerIndex(grid);
+  if (center != null) done[center] = true;
 }
 
 export const useBoardStore = create<Store>((set, get) => ({
@@ -144,6 +155,7 @@ export const useBoardStore = create<Store>((set, get) => ({
       locked: past.locked,
       title: past.title,
       name: past.name,
+      grid: asGrid(past.grid ?? gridOf(past.cells)),
       history: history.slice(0, -1),
     });
     persist({ ...get() }, false);
@@ -161,35 +173,40 @@ export const useBoardStore = create<Store>((set, get) => ({
     persist({ ...get() }, false);
   },
   setCell: (index, value) => {
-    if (get().readOnly || isCenter(index)) return;
+    const grid = asGrid(get().grid);
+    if (get().readOnly || isCenter(index, grid)) return;
     const cells = [...get().cells];
     cells[index] = value.slice(0, MAX_CHARS);
-    cells[CENTER_INDEX] = "";
+    const center = centerIndex(grid);
+    if (center != null) cells[center] = "";
     set({ cells });
     persist({ ...get() }, false);
   },
   clearCell: (index) => {
-    if (get().readOnly || isCenter(index)) return;
+    const grid = asGrid(get().grid);
+    if (get().readOnly || isCenter(index, grid)) return;
     if (!get().cells[index]) return;
     remember(get, set);
     const cells = [...get().cells];
     cells[index] = "";
-    cells[CENTER_INDEX] = "";
+    const center = centerIndex(grid);
+    if (center != null) cells[center] = "";
     set({ cells });
     persist({ ...get() }, false);
   },
   toggleDone: (index) => {
-    if (isCenter(index)) return;
+    const grid = asGrid(get().grid);
+    if (isCenter(index, grid)) return;
     if (get().readOnly) return;
     remember(get, set);
     const done = [...get().done];
     done[index] = !done[index];
-    done[CENTER_INDEX] = true;
+    freezeDone(done, grid);
     set({ done });
     persist({ ...get() }, false);
   },
   toggleLock: (index) => {
-    if (get().readOnly || isCenter(index)) return;
+    if (get().readOnly || isCenter(index, asGrid(get().grid))) return;
     const locked = [...get().locked];
     locked[index] = !locked[index];
     set({ locked });
@@ -224,7 +241,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     return changed;
   },
   shuffleCell: (index) => {
-    if (get().readOnly || isCenter(index)) return;
+    if (get().readOnly || isCenter(index, asGrid(get().grid))) return;
     remember(get, set);
     const pool = goalsFor(useLocaleStore.getState().locale);
     const cells = shuffleOneCell(get().cells, index, Math.random, pool);
@@ -252,6 +269,14 @@ export const useBoardStore = create<Store>((set, get) => ({
     if (get().readOnly) return;
     set({ background, accentLocked: false });
     persist({ ...get() }, false);
+  },
+  setGrid: (grid) => {
+    if (get().readOnly) return;
+    if (asGrid(get().grid) === grid) return;
+    remember(get, set);
+    const next = resizeGrid(get(), grid);
+    set({ ...next });
+    persist(next, false);
   },
   setMode: (mode) => set({ mode }),
   startMine: () => {

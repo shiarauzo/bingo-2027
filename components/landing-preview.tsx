@@ -59,14 +59,19 @@ const PREVIEW = {
   ],
 } as const;
 
-export function LandingPreview({ compact = false }: { compact?: boolean }) {
+type Props = {
+  compact?: boolean;
+  tone?: "light" | "navy";
+};
+
+export function LandingPreview({ compact = false, tone = "light" }: Props) {
   const copy = useCopy();
   const locale = useLocaleStore((s) => s.locale);
   const cells = PREVIEW[locale];
 
   return (
     <div
-      className={`board landing-board ${compact ? "is-compact" : ""}`}
+      className={`board landing-board ${compact ? "is-compact" : ""} ${tone === "navy" ? "is-navy" : ""}`}
       role="img"
       aria-label={copy.previewAria}
     >

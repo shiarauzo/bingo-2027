@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CENTER_INDEX,
   CELL_COUNT,
+  allLines,
   completedLines,
   defaultBoard,
   emptyCount,
@@ -10,6 +11,7 @@ import {
   markedCount,
   pushHistory,
   rerollUnlockedCells,
+  resizeGrid,
   sanitizeBoard,
   sanitizeFont,
   shuffleOneCell,
@@ -314,6 +316,79 @@ describe("adaptive accents", () => {
     expect(restored?.accentLocked).toBe(true);
     const unlocked = defaultBoard();
     expect(decodeBoard(encodeBoard(unlocked))?.accentLocked).toBe(false);
+  });
+});
+
+describe("grid size", () => {
+  it("keeps 4×4 without a free center and 5×5 with one", () => {
+    const four = resizeGrid(defaultBoard(), 4);
+    expect(four.grid).toBe(4);
+    expect(four.cells).toHaveLength(16);
+    expect(four.done.every((flag) => flag === false)).toBe(true);
+    expect(four.cells.every((cell) => cell === "")).toBe(true);
+
+    const five = defaultBoard();
+    expect(five.grid).toBe(5);
+    expect(five.cells).toHaveLength(CELL_COUNT);
+    expect(five.done[CENTER_INDEX]).toBe(true);
+    expect(five.cells[CENTER_INDEX]).toBe("");
+  });
+
+  it("preserves written goals when switching sizes", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Correr 10K";
+    board.cells[1] = "Leer";
+    board.cells[13] = "Viajar";
+    board.done[0] = true;
+    board.locked[1] = true;
+    const four = resizeGrid(board, 4);
+    expect(four.cells[0]).toBe("Correr 10K");
+    expect(four.cells[1]).toBe("Leer");
+    expect(four.cells[12]).toBe("Viajar");
+    expect(four.done[0]).toBe(true);
+    expect(four.locked[1]).toBe(true);
+    const back = resizeGrid(four, 5);
+    expect(back.cells[0]).toBe("Correr 10K");
+    expect(back.cells[1]).toBe("Leer");
+    expect(back.cells[13]).toBe("Viajar");
+    expect(back.cells[CENTER_INDEX]).toBe("");
+    expect(back.done[CENTER_INDEX]).toBe(true);
+  });
+
+  it("fills, counts, and scores bingo on 4×4", () => {
+    const four = resizeGrid(defaultBoard(), 4);
+    const { cells, filled } = fillEmptyCells(four.cells, four.locked, rngFrom(11));
+    expect(filled).toBe(16);
+    expect(cells).toHaveLength(16);
+    expect(filledCount(cells)).toBe(16);
+    expect(emptyCount(cells)).toBe(0);
+
+    const done = Array.from({ length: 16 }, () => false);
+    done[0] = done[5] = done[10] = done[15] = true;
+    const lines = completedLines(done);
+    expect(lines.some((line) => line.kind === "diag" && line.index === 0)).toBe(
+      true,
+    );
+    expect(allLines(4)).toHaveLength(10);
+  });
+
+  it("round-trips 4×4 through a share link without breaking old 5×5 links", () => {
+    const four = resizeGrid(defaultBoard(), 4);
+    four.cells[2] = "Un concierto";
+    four.done[2] = true;
+    const restored = decodeBoard(encodeBoard(four));
+    expect(restored?.grid).toBe(4);
+    expect(restored?.cells).toHaveLength(16);
+    expect(restored?.cells[2]).toBe("Un concierto");
+    expect(restored?.done[2]).toBe(true);
+
+    const five = defaultBoard();
+    five.cells[4] = "Hacer karaoke";
+    const old = decodeBoard(encodeBoard(five));
+    expect(old?.grid).toBe(5);
+    expect(old?.cells).toHaveLength(25);
+    expect(old?.cells[4]).toBe("Hacer karaoke");
+    expect(old?.cells[CENTER_INDEX]).toBe("");
   });
 });
 

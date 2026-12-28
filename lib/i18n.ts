@@ -44,7 +44,16 @@ export type Copy = {
   seeExample: string;
   github: string;
   heroTitle: string;
+  heroLine1: string;
+  heroLine2: string;
   heroSub: string;
+  pills: string[];
+  marks: string[];
+  navHow: string;
+  navWalls: string;
+  statement: string[];
+  splitTitle: string;
+  splitRows: { title: string; body: string }[];
   bentoLabel: string;
   bento: { title: string; body: string }[];
   bottomCta: string;
@@ -59,10 +68,11 @@ export type Copy = {
   randomHint: string;
   fillAll: string;
   look: string;
+  grid: string;
   clear: string;
   language: string;
-  markedOf: (n: number) => string;
-  filledOf: (n: number) => string;
+  markedOf: (n: number, total?: number) => string;
+  filledOf: (n: number, total?: number) => string;
   markHint: string;
   bingo: string;
   lines: (n: number) => string;
@@ -139,8 +149,48 @@ export const COPY: Record<Locale, Copy> = {
     seeExample: "Ver ejemplo",
     github: "GitHub",
     heroTitle: "Tu 2027 en un tablero de bingo",
+    heroLine1: "Tu 2027 en un",
+    heroLine2: "tablero de bingo",
     heroSub:
-      "5×5 con centro libre, fondos fluidos tipo iPhone y wallpaper listo para descargar — gratis y sin registro.",
+      "Una grilla 4×4 o 5×5 de tu año, fondos fluidos y un wallpaper para la pantalla.",
+    pills: ["4×4 o 5×5", "Fondos fluidos", "Wallpapers", "Sin registro"],
+    marks: [
+      "4×4 y 5×5",
+      "150+ ideas",
+      "Degradados fluidos",
+      "Wallpaper de celular",
+      "Wallpaper de escritorio",
+      "Historia 9:16",
+      "Link para compartir",
+      "Open source",
+    ],
+    navHow: "Cómo funciona",
+    navWalls: "Wallpapers",
+    statement: [
+      "Elige una grilla 4×4 o 5×5,",
+      "escribe tus metas o dale a aleatorio,",
+      "vístela con un fondo fluido,",
+      "y lleva tu 2027 en la pantalla.",
+    ],
+    splitTitle: "Tu año, ya en la pantalla.",
+    splitRows: [
+      {
+        title: "4×4 o 5×5",
+        body: "Tú eliges. El 4×4 respira más. El 5×5 guarda el centro Libre.",
+      },
+      {
+        title: "Aleatorio",
+        body: "Las casillas vacías reciben una meta. Sin repetir.",
+      },
+      {
+        title: "Fondos fluidos",
+        body: "Aurora, Midnight, Océano. El acento se acomoda solo.",
+      },
+      {
+        title: "Wallpapers",
+        body: "Celular, escritorio, historia y post. Un PNG nítido.",
+      },
+    ],
     bentoLabel: "Qué incluye",
     bento: [
       {
@@ -172,10 +222,11 @@ export const COPY: Record<Locale, Copy> = {
     randomHint: "llenar vacías",
     fillAll: "Rellenar todo",
     look: "Apariencia",
+    grid: "Grilla",
     clear: "Limpiar",
     language: "Idioma",
-    markedOf: (n) => `${n} de 24 casillas marcadas`,
-    filledOf: (n) => `${n} de 24 casillas con meta`,
+    markedOf: (n, total = 24) => `${n} de ${total} casillas marcadas`,
+    filledOf: (n, total = 24) => `${n} de ${total} casillas con meta`,
     markHint: "Toca una casilla cuando la cumplas",
     bingo: "Bingo",
     lines: (n) => `${n} líneas`,
@@ -238,7 +289,7 @@ export const COPY: Record<Locale, Copy> = {
     anotherColor: "Otro color",
     removeColor: "Quitar",
     colorN: (n) => `Color ${n}`,
-    gridAria: "Bingo de metas, cinco por cinco",
+    gridAria: "Bingo de metas",
     emptyHint: "vacía",
     previewAria: "Ejemplo de Bingo 2027",
   },
@@ -250,8 +301,48 @@ export const COPY: Record<Locale, Copy> = {
     seeExample: "See an example",
     github: "GitHub",
     heroTitle: "Your 2027 on a bingo board",
+    heroLine1: "Your 2027 on a",
+    heroLine2: "bingo board",
     heroSub:
-      "A 5×5 with a free center, iPhone-style fluid backgrounds, and a wallpaper ready to download. Free, no sign-up.",
+      "A 4×4 or 5×5 of your year, fluid backgrounds, and a wallpaper for your lock screen.",
+    pills: ["4×4 or 5×5", "Fluid backgrounds", "Wallpapers", "No sign-up"],
+    marks: [
+      "4×4 & 5×5",
+      "150+ Ideas",
+      "Fluid Gradients",
+      "Phone Wallpaper",
+      "Desktop Wallpaper",
+      "Story 9:16",
+      "Shareable Link",
+      "Open Source",
+    ],
+    navHow: "How it works",
+    navWalls: "Wallpapers",
+    statement: [
+      "Pick a 4×4 or 5×5 grid,",
+      "drop in your goals or hit random,",
+      "wrap it in a fluid gradient,",
+      "and keep 2027 on your lock screen.",
+    ],
+    splitTitle: "Your year, already on the lock screen.",
+    splitRows: [
+      {
+        title: "4×4 or 5×5",
+        body: "You choose. 4×4 is airier. 5×5 keeps a free center.",
+      },
+      {
+        title: "Random fill",
+        body: "Empty squares get a goal. No repeats.",
+      },
+      {
+        title: "Fluid backgrounds",
+        body: "Aurora, Midnight, Ocean. The accent follows the scene.",
+      },
+      {
+        title: "Wallpapers",
+        body: "Phone, desktop, story, post. One sharp PNG.",
+      },
+    ],
     bentoLabel: "What’s in it",
     bento: [
       {
@@ -283,10 +374,11 @@ export const COPY: Record<Locale, Copy> = {
     randomHint: "fill empty",
     fillAll: "Fill all",
     look: "Appearance",
+    grid: "Grid",
     clear: "Clear",
     language: "Language",
-    markedOf: (n) => `${n} of 24 squares marked`,
-    filledOf: (n) => `${n} of 24 squares with a goal`,
+    markedOf: (n, total = 24) => `${n} of ${total} squares marked`,
+    filledOf: (n, total = 24) => `${n} of ${total} squares with a goal`,
     markHint: "Tap a square when you do it",
     bingo: "Bingo",
     lines: (n) => `${n} lines`,
@@ -349,7 +441,7 @@ export const COPY: Record<Locale, Copy> = {
     anotherColor: "Another color",
     removeColor: "Remove",
     colorN: (n) => `Color ${n}`,
-    gridAria: "Goals bingo, five by five",
+    gridAria: "Goals bingo",
     emptyHint: "empty",
     previewAria: "Bingo 2027 example",
   },
