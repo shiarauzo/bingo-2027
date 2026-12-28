@@ -1,5 +1,5 @@
 import { asGrid, isCenter, type BoardState } from "./board";
-import { resolveBackground } from "./backgrounds";
+import { resolveBackground, rgba } from "./backgrounds";
 import { SITE } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
@@ -68,6 +68,34 @@ export async function ogFonts() {
     });
   }
   return fonts;
+}
+
+function OgGlow({
+  color,
+  x,
+  y,
+  size,
+  peak,
+}: {
+  color: string;
+  x: number;
+  y: number;
+  size: number;
+  peak: number;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "absolute",
+        left: x,
+        top: y,
+        width: size,
+        height: size,
+        background: `radial-gradient(circle, ${rgba(color, peak)} 0%, ${rgba(color, peak * 0.45)} 22%, ${rgba(color, peak * 0.18)} 48%, ${rgba(color, peak * 0.05)} 70%, transparent 92%)`,
+      }}
+    />
+  );
 }
 
 function CheckSvg({ color, size = 12 }: { color: string; size?: number }) {
@@ -280,45 +308,9 @@ export function SiteOg() {
         overflow: "hidden",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: -80,
-          right: -40,
-          width: 520,
-          height: 520,
-          borderRadius: 999,
-          background: "radial-gradient(circle, #fef08a 0%, transparent 68%)",
-          opacity: 0.7,
-        }}
-      />
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          top: 40,
-          right: -120,
-          width: 480,
-          height: 620,
-          borderRadius: 999,
-          background: "radial-gradient(circle, #a7f3d0 0%, transparent 70%)",
-          opacity: 0.55,
-        }}
-      />
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          bottom: -140,
-          left: -80,
-          width: 380,
-          height: 380,
-          borderRadius: 999,
-          background: "radial-gradient(circle, #fde68a 0%, transparent 68%)",
-          opacity: 0.35,
-        }}
-      />
+      <OgGlow color="#fef08a" x={360} y={-420} size={1400} peak={0.16} />
+      <OgGlow color="#a7f3d0" x={520} y={-180} size={1500} peak={0.1} />
+      <OgGlow color="#fde68a" x={-560} y={80} size={1260} peak={0.08} />
       <div
         style={{
           display: "flex",
@@ -459,50 +451,27 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
     >
       {dark ? (
         <>
-          <div
-            style={{
-              display: "flex",
-              position: "absolute",
-              top: -120,
-              right: -40,
-              width: 480,
-              height: 480,
-              borderRadius: 999,
-              background: "radial-gradient(circle, #fef08a 0%, transparent 70%)",
-              opacity: 0.18,
-            }}
-          />
-          <div
-            style={{
-              display: "flex",
-              position: "absolute",
-              bottom: -160,
-              left: 80,
-              width: 420,
-              height: 420,
-              borderRadius: 999,
-              background: "radial-gradient(circle, #a7f3d0 0%, transparent 70%)",
-              opacity: 0.14,
-            }}
-          />
+          <OgGlow color="#fef08a" x={280} y={-520} size={1600} peak={0.05} />
+          <OgGlow color="#a7f3d0" x={-560} y={40} size={1500} peak={0.04} />
         </>
       ) : (
-        pastelBlobs.slice(0, 3).map((color, i) => (
-          <div
-            key={color + i}
-            style={{
-              display: "flex",
-              position: "absolute",
-              width: 380,
-              height: 380,
-              borderRadius: 999,
-              background: `radial-gradient(circle, ${color} 0%, transparent 70%)`,
-              top: i === 0 ? -90 : i === 1 ? 40 : 360,
-              left: i === 0 ? -70 : i === 1 ? 860 : 180,
-              opacity: 0.42,
-            }}
+        <>
+          <OgGlow
+            color={pastelBlobs[0] ?? "#fef08a"}
+            x={-460}
+            y={-380}
+            size={1400}
+            peak={0.11}
           />
-        ))
+          <OgGlow
+            color={pastelBlobs[2] ?? pastelBlobs[1] ?? "#a7f3d0"}
+            x={480}
+            y={-400}
+            size={1360}
+            peak={0.08}
+          />
+          <OgGlow color="#fef08a" x={-280} y={120} size={1240} peak={0.05} />
+        </>
       )}
       <div
         style={{
