@@ -284,6 +284,7 @@ body:has(.lp) {
 }
 
 .lp-slot.is-left {
+  width: min(348px, 42vw);
   transform: rotate(-4deg);
 }
 
@@ -366,7 +367,7 @@ body:has(.lp) {
 .lp-board {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
+  gap: 6px;
   aspect-ratio: 1;
 }
 
@@ -396,7 +397,8 @@ body:has(.lp) {
   min-width: 0;
   min-height: 0;
   aspect-ratio: 1;
-  padding: 8px 7px;
+  padding: 10px 8px;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.84);
@@ -423,21 +425,30 @@ button.lp-cell:active {
 }
 
 .lp-cell span {
-  font-size: clamp(9px, 1.15vw, 12px);
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-  word-break: normal;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
   white-space: normal;
 }
 
+.lp-board[data-grid="5"] .lp-cell span {
+  font-size: 10px;
+}
+
 .lp-board[data-grid="4"] .lp-cell span {
-  font-size: clamp(10px, 1.3vw, 13px);
+  font-size: 12px;
 }
 
 .lp-cell.is-done {
-  padding: 16px 7px 8px;
+  padding: 16px 8px 8px;
   background: #d4785a;
   color: #fff6ee;
   border-color: rgba(255, 255, 255, 0.45);
@@ -559,24 +570,35 @@ button.lp-cell:active {
     display: grid;
     grid-template-columns: 1fr;
     justify-items: center;
-    min-height: 210px;
-    margin-top: 22px;
+    min-height: 250px;
+    margin-top: 18px;
     gap: 0;
   }
 
-  .lp-slot {
-    width: min(196px, 54vw);
+  .lp-slot,
+  .lp-slot.is-left {
+    width: min(300px, 80vw);
     grid-area: 1 / 1;
   }
 
   .lp-slot.is-left {
     z-index: 2;
-    transform: rotate(-6deg) translate(-16%, 0);
+    transform: rotate(-5deg) translate(-10%, 0);
   }
 
   .lp-slot.is-right {
     z-index: 1;
-    transform: rotate(7deg) translate(18%, 12%);
+    width: min(228px, 62vw);
+    transform: rotate(8deg) translate(22%, 18%);
+  }
+
+  .lp-cell {
+    padding: 11px 8px;
+  }
+
+  .lp-cell span,
+  .lp-board[data-grid="4"] .lp-cell span {
+    font-size: 12px;
   }
 }
 

@@ -42,6 +42,18 @@ function usePrefersReducedMotion() {
   return reduce;
 }
 
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 860px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
 function useCheckOff(reduce: boolean) {
   const [count, setCount] = useState(reduce ? 3 : 0);
   const [pop, setPop] = useState<number | null>(null);
@@ -112,8 +124,11 @@ export function Landing() {
   const copy = useCopy();
   const locale = useLocaleStore((s) => s.locale);
   const reduce = usePrefersReducedMotion();
+  const narrow = useNarrow();
   const marks = useCheckOff(reduce);
-  const seed = PREVIEW_5[locale][TYPE_INDEX] ?? "";
+  const frontGrid = narrow ? 4 : 5;
+  const frontCells = narrow ? PREVIEW_4[locale] : PREVIEW_5[locale];
+  const seed = frontCells[TYPE_INDEX] ?? "";
   const typed = useTypewriter(seed, !reduce);
   const title = defaultTitle(locale);
 
@@ -139,10 +154,10 @@ export function Landing() {
         <div className="lp-pair">
           <div className="lp-slot is-left">
             <LandingCard
-              grid={5}
+              grid={frontGrid}
               theme="lavanda"
               title={title}
-              cells={[...PREVIEW_5[locale]]}
+              cells={[...frontCells]}
               live
               typingIndex={!reduce ? TYPE_INDEX : null}
               typingText={!reduce ? typed : undefined}

@@ -1,5 +1,6 @@
-import { asGrid, cellCount, isCenter, type BoardState } from "./board";
+import { asGrid, isCenter, type BoardState } from "./board";
 import { resolveBackground } from "./backgrounds";
+import { SITE } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
 
@@ -129,6 +130,7 @@ function Lockup({
       style={{
         display: "flex",
         alignItems: "center",
+        flexWrap: "wrap",
         gap: 12,
       }}
     >
@@ -406,31 +408,48 @@ export function SiteOg() {
   );
 }
 
-export function BoardOg({ board }: { board: BoardState }) {
+function ogCellFont(text: string, cell: number) {
+  const n = text.length;
+  if (n > 32) return Math.max(11, Math.round(cell * 0.11));
+  if (n > 18) return Math.max(12, Math.round(cell * 0.125));
+  return Math.max(13, Math.round(cell * 0.14));
+}
+
+function shareHost(id?: string) {
+  const host = SITE.replace(/^https?:\/\//, "");
+  return id ? `${host}/b/${id}` : host;
+}
+
+export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
   const theme = getTheme(board.theme);
   const resolved = resolveBackground(board.background);
+  const dark = resolved.ink === "light";
   const bg =
     resolved.color ??
     resolved.fluid?.base ??
     resolved.gradient?.base ??
     theme.bg;
-  const ink = resolved.ink === "light" ? "#F4EFE6" : theme.text;
-  const muted = resolved.ink === "light" ? "#C8C2B8" : theme.muted;
+  const ink = dark ? "#F4EFE6" : theme.text;
+  const muted = dark ? "#C4BEB4" : theme.muted;
   const grid = asGrid(board.grid);
-  const n = cellCount(grid);
-  const cellW = grid === 4 ? 118 : 94;
-  const cellH = grid === 4 ? 118 : 94;
-  const blobs = resolved.fluid?.colors ?? resolved.gradient?.blobs?.map((b) => b.color) ?? [];
+  const gap = grid === 4 ? 10 : 8;
+  const cell = grid === 4 ? 122 : 96;
+  const boardSize = cell * grid + gap * (grid - 1);
+  const emptyFill = dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.9)";
+  const emptyLine = dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.95)";
+  const pastelBlobs =
+    resolved.fluid?.colors ?? resolved.gradient?.blobs?.map((b) => b.color) ?? [];
+  const href = shareHost(id);
+  const rows = Array.from({ length: grid }, (_, r) =>
+    Array.from({ length: grid }, (_, c) => r * grid + c),
+  );
 
   return (
     <div
       style={{
-        width: "100%",
-        height: "100%",
+        width: 1200,
+        height: 630,
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
         background: bg,
         color: ink,
         fontFamily: "Inter Tight",
@@ -438,36 +457,99 @@ export function BoardOg({ board }: { board: BoardState }) {
         overflow: "hidden",
       }}
     >
-      {blobs.slice(0, 3).map((color, i) => (
-        <div
-          key={color + i}
-          style={{
-            display: "flex",
-            position: "absolute",
-            width: 420,
-            height: 420,
-            borderRadius: 999,
-            background: `radial-gradient(circle, ${color} 0%, transparent 68%)`,
-            top: i === 0 ? -80 : i === 1 ? 80 : 280,
-            left: i === 0 ? -60 : i === 1 ? 820 : 200,
-            opacity: 0.7,
-          }}
-        />
-      ))}
+      {dark ? (
+        <>
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              top: -120,
+              right: -40,
+              width: 480,
+              height: 480,
+              borderRadius: 999,
+              background: "radial-gradient(circle, #fef08a 0%, transparent 70%)",
+              opacity: 0.18,
+            }}
+          />
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              bottom: -160,
+              left: 80,
+              width: 420,
+              height: 420,
+              borderRadius: 999,
+              background: "radial-gradient(circle, #a7f3d0 0%, transparent 70%)",
+              opacity: 0.14,
+            }}
+          />
+        </>
+      ) : (
+        pastelBlobs.slice(0, 3).map((color, i) => (
+          <div
+            key={color + i}
+            style={{
+              display: "flex",
+              position: "absolute",
+              width: 380,
+              height: 380,
+              borderRadius: 999,
+              background: `radial-gradient(circle, ${color} 0%, transparent 70%)`,
+              top: i === 0 ? -90 : i === 1 ? 40 : 360,
+              left: i === 0 ? -70 : i === 1 ? 860 : 180,
+              opacity: 0.42,
+            }}
+          />
+        ))
+      )}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          gap: 14,
-          marginBottom: 22,
+          justifyContent: "center",
+          width: 560,
+          height: 630,
+          padding: "48px 28px 48px 64px",
+          gap: 20,
         }}
       >
-        <Lockup title={board.title} color={ink} size={48} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <MarkSvg size={40} ink={ink} check={bg} />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 22,
+              fontWeight: 600,
+              letterSpacing: "-0.04em",
+            }}
+          >
+            Bingo
+            <div
+              style={{
+                display: "flex",
+                padding: "1px 8px",
+                border: `1.5px solid ${ink}`,
+                borderRadius: 999,
+                fontSize: 14,
+                fontWeight: 700,
+                transform: "rotate(-6deg)",
+                letterSpacing: "-0.06em",
+              }}
+            >
+              27
+            </div>
+          </div>
+        </div>
+        <Lockup title={board.title} color={ink} size={44} />
         {board.name.trim() ? (
           <div
             style={{
               display: "flex",
+              alignSelf: "flex-start",
               padding: "4px 14px",
               border: `1.5px dashed ${muted}`,
               borderRadius: 999,
@@ -480,75 +562,113 @@ export function BoardOg({ board }: { board: BoardState }) {
             {board.name.trim()}
           </div>
         ) : null}
+        <div
+          style={{
+            display: "flex",
+            marginTop: 8,
+            fontSize: 16,
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
+            color: muted,
+          }}
+        >
+          {href}
+        </div>
       </div>
       <div
         style={{
           display: "flex",
-          flexWrap: "wrap",
-          width: grid * (cellW + 8) - 8,
-          gap: 8,
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          height: 630,
+          padding: "48px 56px 48px 0",
         }}
       >
-        {Array.from({ length: n }, (_, i) => {
-          const free = isCenter(i, grid);
-          const done = Boolean(board.done[i] && !free);
-          const text = free ? "Free" : (board.cells[i] ?? "");
-          return (
-            <div
-              key={i}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: cellW,
-                height: cellH,
-                borderRadius: 12,
-                background: free
-                  ? theme.free
-                  : done
-                    ? theme.done
-                    : resolved.ink === "light"
-                      ? "rgba(255,255,255,0.16)"
-                      : "rgba(255,255,255,0.86)",
-                color: free
-                  ? theme.freeText
-                  : done
-                    ? theme.doneText
-                    : ink,
-                fontSize: grid === 4 ? 16 : 14,
-                fontWeight: 700,
-                fontFamily: "Bricolage Grotesque",
-                letterSpacing: "-0.03em",
-                textAlign: "center",
-                padding: done ? "18px 8px 10px" : "10px 8px",
-                flexDirection: "column",
-                gap: free ? 4 : 0,
-                position: "relative",
-              }}
-            >
-              {done ? (
-                <div
-                  style={{
-                    display: "flex",
-                    position: "absolute",
-                    top: 6,
-                    right: 7,
-                    width: 18,
-                    height: 18,
-                    borderRadius: 99,
-                    background: theme.doneText,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <CheckSvg color={theme.done} size={11} />
-                </div>
-              ) : null}
-              {free ? <StarSvg color={theme.freeText} size={16} /> : null}
-              {text}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            width: boardSize,
+            height: boardSize,
+            gap,
+          }}
+        >
+          {rows.map((row, r) => (
+            <div key={r} style={{ display: "flex", gap }}>
+              {row.map((i) => {
+                const free = isCenter(i, grid);
+                const done = Boolean(board.done[i] && !free);
+                const text = free ? "Free" : (board.cells[i] ?? "");
+                const fontSize = ogCellFont(text, cell);
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: cell,
+                      height: cell,
+                      borderRadius: 12,
+                      background: free
+                        ? theme.free
+                        : done
+                          ? theme.done
+                          : emptyFill,
+                      border: free || done ? "0px solid transparent" : `1px solid ${emptyLine}`,
+                      color: free
+                        ? theme.freeText
+                        : done
+                          ? theme.doneText
+                          : ink,
+                      fontSize,
+                      fontWeight: 700,
+                      fontFamily: "Bricolage Grotesque",
+                      letterSpacing: "-0.03em",
+                      textAlign: "center",
+                      padding: done ? "16px 6px 8px" : "8px 6px",
+                      flexDirection: "column",
+                      gap: free ? 2 : 0,
+                      position: "relative",
+                    }}
+                  >
+                    {done ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          position: "absolute",
+                          top: 5,
+                          right: 6,
+                          width: 16,
+                          height: 16,
+                          borderRadius: 99,
+                          background: theme.doneText,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <CheckSvg color={theme.done} size={10} />
+                      </div>
+                    ) : null}
+                    {free ? <StarSvg color={theme.freeText} size={14} /> : null}
+                    <div
+                      style={{
+                        display: "flex",
+                        width: cell - 14,
+                        justifyContent: "center",
+                        textAlign: "center",
+                        lineHeight: 1.15,
+                      }}
+                    >
+                      {text}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </div>
   );

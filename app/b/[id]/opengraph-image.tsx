@@ -16,7 +16,7 @@ export default async function SharedOpenGraphImage({
   const { id } = await params;
   const board = await loadBoard(id);
   const fonts = await ogFonts();
-  return new ImageResponse(board ? <BoardOg board={board} /> : <SiteOg />, {
+  return new ImageResponse(board ? <BoardOg board={board} id={id} /> : <SiteOg />, {
     ...OG_SIZE,
     fonts,
   });
