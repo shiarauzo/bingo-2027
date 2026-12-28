@@ -4,6 +4,7 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { CELL_COUNT, cellsInCompletedLines, isCenter } from "@/lib/board";
 import { useBoardStore } from "@/store/use-board";
 import { BingoCell } from "./bingo-cell";
+import { useSheetEdit } from "./sheet";
 
 function staggerFor(index: number) {
   const row = Math.floor(index / 5);
@@ -41,9 +42,14 @@ function focusCell(index: number) {
   (field ?? root)?.focus();
 }
 
-export function BingoGrid() {
+type Props = {
+  onEditCell?: (index: number) => void;
+};
+
+export function BingoGrid({ onEditCell }: Props) {
   const done = useBoardStore((s) => s.done);
   const inLine = cellsInCompletedLines(done);
+  const sheetEdit = useSheetEdit();
   const [enter, setEnter] = useState(true);
 
   useEffect(() => {
@@ -80,6 +86,8 @@ export function BingoGrid() {
           index={i}
           inLine={inLine.has(i)}
           stagger={staggerFor(i)}
+          sheetEdit={sheetEdit}
+          onEditCell={onEditCell}
         />
       ))}
     </div>

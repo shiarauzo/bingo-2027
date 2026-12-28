@@ -11,9 +11,17 @@ type Props = {
   index: number;
   inLine: boolean;
   stagger: string;
+  sheetEdit?: boolean;
+  onEditCell?: (index: number) => void;
 };
 
-export function BingoCell({ index, inLine, stagger }: Props) {
+export function BingoCell({
+  index,
+  inLine,
+  stagger,
+  sheetEdit = false,
+  onEditCell,
+}: Props) {
   const text = useBoardStore((s) => s.cells[index]);
   const done = useBoardStore((s) => s.done[index]);
   const locked = useBoardStore((s) => s.locked[index]);
@@ -105,6 +113,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
   };
 
   const delay = { "--stagger": stagger } as CSSProperties;
+  const openSheet = () => onEditCell?.(index);
 
   if (free) {
     return (
@@ -136,6 +145,27 @@ export function BingoCell({ index, inLine, stagger }: Props) {
       >
         <div ref={areaRef} className="cell-area">
           <span className="cell-text">{text}</span>
+        </div>
+      </button>
+    );
+  }
+
+  if (sheetEdit) {
+    return (
+      <button
+        type="button"
+        className={`cell cell-edit ${done ? "is-done" : ""} ${inLine ? "in-line" : ""} ${locked ? "is-locked" : ""}`}
+        data-index={index}
+        aria-label={label}
+        style={delay}
+        onClick={openSheet}
+      >
+        <div ref={areaRef} className="cell-area">
+          {text ? (
+            <span className="cell-text">{text}</span>
+          ) : (
+            <span className="cell-empty">meta</span>
+          )}
         </div>
       </button>
     );

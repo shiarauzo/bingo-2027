@@ -14,6 +14,7 @@ import { THEMES, getFont, themeVars } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
 import { BingoBurst } from "./bingo-burst";
 import { BingoGrid } from "./bingo-grid";
+import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
@@ -50,6 +51,7 @@ export function BingoApp() {
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
+  const [cellIndex, setCellIndex] = useState<number | null>(null);
 
   useEffect(() => {
     useBoardStore.getState().hydrate();
@@ -214,7 +216,7 @@ export function BingoApp() {
           )}
         </div>
 
-        <BingoGrid />
+        <BingoGrid onEditCell={setCellIndex} />
 
         <p
           className={`bingo-status ${bingoLines.length ? "glass" : "muted"} ${
@@ -296,6 +298,7 @@ export function BingoApp() {
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
       <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
       <ClearDialog open={clearOpen} onOpenChange={setClearOpen} />
+      <CellEditor index={cellIndex} onIndexChange={setCellIndex} />
     </div>
   );
 }

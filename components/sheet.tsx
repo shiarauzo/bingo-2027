@@ -25,6 +25,18 @@ export function useNarrow() {
   );
 }
 
+export function useSheetEdit() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(max-width: 640px), (pointer: coarse)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 640px), (pointer: coarse)").matches,
+    () => false,
+  );
+}
+
 export function Sheet({ open, onOpenChange, title, label, children }: Props) {
   const mounted = useSyncExternalStore(
     () => () => {},
