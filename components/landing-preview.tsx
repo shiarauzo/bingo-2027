@@ -107,7 +107,7 @@ export const PREVIEW_4 = {
   ],
 } as const;
 
-export type CardTheme = "rosa" | "celeste";
+export type CardTheme = "lavanda" | "durazno";
 
 type CardProps = {
   grid: 4 | 5;

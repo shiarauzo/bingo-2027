@@ -27,17 +27,6 @@ function EdgeGlow() {
       <span className="lp-bloom is-r" />
       <span className="lp-bloom is-br" />
       <span className="lp-bloom is-bl" />
-      <svg
-        className="lp-rays"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-      >
-        <path d="M 94 -6 C 104 16 88 38 97 58 C 104 74 90 90 98 112" />
-        <path d="M 97 -8 C 108 20 90 44 98 70 C 104 88 94 100 99 114" />
-        <path d="M 91 4 C 100 28 84 52 94 78 C 98 90 92 102 96 110" />
-        <path d="M 99 -4 C 110 24 96 50 100 78" />
-        <path d="M 6 18 C -2 40 10 62 4 86" />
-      </svg>
     </div>
   );
 }
@@ -190,7 +179,7 @@ export function Landing() {
   const fiveCard = (
     <LandingCard
       grid={5}
-      theme="rosa"
+      theme="lavanda"
       title={title}
       cells={cells5}
       live
@@ -228,7 +217,7 @@ export function Landing() {
           <div className="lp-slot is-right">
             <LandingCard
               grid={4}
-              theme="celeste"
+              theme="durazno"
               title={title}
               cells={[...PREVIEW_4[locale]]}
               live
@@ -242,7 +231,7 @@ export function Landing() {
           {reduce ? (
             <LandingCard
               grid={5}
-              theme="rosa"
+              theme="lavanda"
               title={title}
               cells={cells5}
               live
