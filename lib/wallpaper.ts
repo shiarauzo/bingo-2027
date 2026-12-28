@@ -394,11 +394,7 @@ function drawBoard(
         maxSize: cell * 0.2,
         lineHeight: 1.15,
       });
-      ctx.fillStyle = done
-        ? theme.doneText
-        : inkLight
-          ? "#F6F1EA"
-          : theme.text;
+      ctx.fillStyle = done ? theme.doneText : theme.text;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `500 ${fitted.fontSize}px ${family}`;

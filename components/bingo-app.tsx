@@ -12,10 +12,9 @@ import { ClearDialog } from "./clear-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
 import { IconDownload, IconShare } from "./icons";
-import { LookPanel } from "./look-panel";
+import { LookTrigger } from "./look-trigger";
 import { Mark } from "./mark";
 import { ShareDialog } from "./share-dialog";
-import { Sheet } from "./sheet";
 
 export function BingoApp() {
   const hydrated = useBoardStore((s) => s.hydrated);
@@ -106,7 +105,7 @@ export function BingoApp() {
     >
       <AppBackground background={background} />
       <header className="top">
-        <div className="brand">
+        <div className="brand glass">
           <Mark />
           <span className="brand-name">Bingo 2027</span>
         </div>
@@ -131,7 +130,7 @@ export function BingoApp() {
       </header>
 
       {readOnly ? (
-        <div className="banner">
+        <div className="banner glass">
           <p>Estás viendo un bingo compartido.</p>
           <button type="button" className="btn btn-primary" onClick={startMine}>
             Haz el tuyo
@@ -140,7 +139,7 @@ export function BingoApp() {
       ) : null}
 
       <main className="main">
-        <div className="masthead">
+        <div className="masthead glass">
           {hydrated && !readOnly ? (
             <input
               className="title-input"
@@ -172,7 +171,7 @@ export function BingoApp() {
         <BingoGrid />
 
         <p
-          className={`bingo-status ${bingoLines.length ? "" : "muted"} ${
+          className={`bingo-status ${bingoLines.length ? "glass" : "muted"} ${
             bingoLines.length === 0 && (readOnly || mode !== "check")
               ? "is-blank"
               : ""
@@ -189,26 +188,26 @@ export function BingoApp() {
         </p>
 
         {readOnly ? null : (
-          <>
-            <div className="toolbar">
-              <div className="segment" role="group" aria-label="Modo">
-                <button
-                  type="button"
-                  className={mode === "edit" ? "is-on" : ""}
-                  aria-pressed={mode === "edit"}
-                  onClick={() => setMode("edit")}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className={mode === "check" ? "is-on" : ""}
-                  aria-pressed={mode === "check"}
-                  onClick={() => setMode("check")}
-                >
-                  Marcar
-                </button>
-              </div>
+          <div className="dock glass">
+            <div className="segment" role="group" aria-label="Modo">
+              <button
+                type="button"
+                className={mode === "edit" ? "is-on" : ""}
+                aria-pressed={mode === "edit"}
+                onClick={() => setMode("edit")}
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                className={mode === "check" ? "is-on" : ""}
+                aria-pressed={mode === "check"}
+                onClick={() => setMode("check")}
+              >
+                Marcar
+              </button>
+            </div>
+            <div className="dock-actions">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -226,19 +225,13 @@ export function BingoApp() {
               >
                 Limpiar
               </button>
-              <button
-                type="button"
-                className="btn look-trigger"
-                onClick={() => setLookOpen(true)}
-              >
-                Apariencia
-              </button>
+              <LookTrigger
+                open={lookOpen}
+                onOpenChange={setLookOpen}
+                {...lookProps}
+              />
             </div>
-
-            <div className="look-inline">
-              <LookPanel {...lookProps} />
-            </div>
-          </>
+          </div>
         )}
       </main>
 
@@ -246,13 +239,6 @@ export function BingoApp() {
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
       <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
       <ClearDialog open={clearOpen} onOpenChange={setClearOpen} />
-      <Sheet
-        open={lookOpen}
-        onOpenChange={setLookOpen}
-        title="Apariencia"
-      >
-        <LookPanel {...lookProps} />
-      </Sheet>
     </div>
   );
 }

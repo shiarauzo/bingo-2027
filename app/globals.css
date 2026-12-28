@@ -2,9 +2,10 @@
 
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --radius: 12px;
-  --radius-lg: 16px;
+  --radius: 10px;
+  --radius-lg: 14px;
   --bg: #f4efe6;
   --surface: #fffbf4;
   --text: #1c1916;
@@ -45,6 +46,7 @@ body {
 
 body {
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -88,32 +90,28 @@ select {
 }
 
 .app[data-ink="light"] {
-  --text: #f6f1ea;
-  --muted: #c9c0b4;
-  --line: rgba(255, 255, 255, 0.22);
-  --surface: rgba(255, 255, 255, 0.16);
-  --bg: #121110;
   --sheet: #1b1a17;
 }
 
-.app[data-ink="dark"][data-glass="true"] {
-  --surface: rgba(255, 251, 244, 0.72);
-  --line: rgba(28, 25, 22, 0.14);
+.glass {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(1.45);
+  -webkit-backdrop-filter: blur(22px) saturate(1.45);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent),
+    0 10px 32px color-mix(in srgb, #000 10%, transparent);
 }
 
 .app[data-glass="true"] .cell:not(.cell-free):not(.is-done) {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-.app[data-glass="true"] {
-  --frost: color-mix(in srgb, var(--surface) 90%, transparent);
-  --frost-edge: var(--line);
-}
-
-.app[data-glass="true"] .btn:not(.btn-primary):not(.btn-danger),
-.app[data-glass="true"] .segment {
-  background: var(--frost);
+.btn:not(.btn-primary):not(.btn-danger),
+.segment {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -160,19 +158,22 @@ select {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 36px;
   height: 36px;
   padding: 0 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   color: var(--text);
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
+  letter-spacing: -0.01em;
   cursor: pointer;
   text-decoration: none;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
   transition:
-    transform 80ms var(--ease-out),
+    transform 120ms var(--ease-out),
     background-color 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
     color 160ms var(--ease-out);
@@ -199,8 +200,8 @@ select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -230,7 +231,8 @@ select {
   gap: 12px;
   max-width: 560px;
   margin: 8px auto 0;
-  padding: 12px 20px;
+  padding: 10px 14px 10px 16px;
+  border-radius: 14px;
 }
 
 .banner p {
@@ -242,7 +244,7 @@ select {
 .main {
   max-width: 560px;
   margin: 0 auto;
-  padding: 12px 20px max(64px, calc(28px + env(safe-area-inset-bottom)));
+  padding: 8px 16px max(88px, calc(36px + env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -252,10 +254,11 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  padding: 4px 12px 2px;
-  margin-bottom: 16px;
-  border-radius: 20px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 22px 6px;
+  margin: 4px 0 18px;
+  border-radius: 16px;
 }
 
 .masthead .title-input {
@@ -279,18 +282,18 @@ select {
 
 .title-input {
   font-family: var(--board-font);
-  font-size: clamp(28px, 7vw, 44px);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  margin-top: 8px;
+  font-size: clamp(26px, 6.4vw, 40px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  margin-top: 0;
 }
 
 .name-input {
-  font-size: 16px;
+  font-size: 14px;
   color: var(--muted);
-  margin: 8px 0 24px;
-  min-height: 24px;
+  margin: 4px 0 0;
+  min-height: 22px;
 }
 
 .title-input:read-only,
@@ -321,19 +324,19 @@ select {
   min-width: 0;
   min-height: 0;
   aspect-ratio: 1;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--text);
   border-radius: var(--radius);
   padding: 6px;
   text-align: center;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 26%, transparent);
   transition:
     background-color 160ms var(--ease-out),
     color 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
-    transform 80ms var(--ease-out),
-    filter 160ms var(--ease-out);
+    transform 120ms var(--ease-out);
 }
 
 .cell:active {
@@ -506,22 +509,35 @@ select {
   }
 }
 
-.toolbar {
+.dock {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 8px;
   width: 100%;
-  margin-top: 28px;
+  margin-top: 22px;
+  padding: 8px;
+  border-radius: 16px;
+}
+
+.dock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
 }
 
 .segment {
   display: flex;
   height: 36px;
+  min-height: 36px;
   padding: 3px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   border-radius: 999px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
 }
 
 .segment button {
@@ -543,19 +559,13 @@ select {
   color: var(--bg);
 }
 
-.look-trigger {
-  display: none;
-}
-
 .look {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  margin-top: 28px;
+  gap: 14px;
   width: 100%;
   padding: 4px 0;
-  border-radius: 20px;
 }
 
 .bg-picker {
@@ -696,15 +706,20 @@ select {
   max-width: 420px;
   max-height: min(86dvh, 640px);
   overflow: auto;
-  background: var(--sheet);
+  background: color-mix(in srgb, var(--sheet) 92%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   border-radius: var(--radius-lg);
   padding: 20px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent),
+    0 24px 60px color-mix(in srgb, #000 18%, transparent);
   transform-origin: center;
   transition:
-    opacity 250ms var(--ease-out),
-    transform 250ms var(--ease-out);
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
 }
 
 .dialog-popup[data-starting-style],
@@ -733,14 +748,17 @@ select {
   overflow: auto;
   overscroll-behavior: contain;
   z-index: 81;
-  background: var(--sheet);
+  background: color-mix(in srgb, var(--sheet) 94%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  padding: 8px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent);
   transform: translateY(var(--drawer-swipe-movement-y, 0px));
-  transition: transform 450ms var(--ease-drawer);
+  transition: transform 420ms var(--ease-drawer);
 }
 
 .sheet-popup[data-starting-style],
@@ -855,41 +873,53 @@ select {
   color: var(--muted);
 }
 
-.app[data-glass="true"] .brand,
-.app[data-glass="true"] .masthead,
-.app[data-glass="true"] .look-inline .look,
-.app[data-glass="true"] .banner,
-.app[data-glass="true"] .bingo-status:not(.is-blank) {
-  background: var(--frost);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--frost-edge);
-}
-
-.app[data-glass="true"] .brand {
+.brand {
   padding: 4px 12px 4px 4px;
   border-radius: 999px;
 }
 
-.app[data-glass="true"] .masthead {
-  padding: 10px 16px 8px;
+.bingo-status:not(.is-blank) {
+  padding: 4px 12px;
 }
 
-.app[data-glass="true"] .look-inline .look {
+.fonts button {
+  min-height: 36px;
+}
+
+.look-pos {
+  z-index: 70;
+}
+
+.look-pop {
+  width: min(360px, calc(100vw - 24px));
   padding: 16px 14px 14px;
-}
-
-.app[data-glass="true"] .banner {
   border-radius: 16px;
-  padding: 12px 16px;
-}
-
-.app[data-glass="true"] .fonts button {
-  color: color-mix(in srgb, var(--text) 68%, transparent);
-}
-
-.app[data-glass="true"] .fonts button.is-on {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
+    0 18px 48px color-mix(in srgb, #000 16%, transparent);
   color: var(--text);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.look-pop[data-starting-style],
+.look-pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.look-pop[data-ending-style] {
+  pointer-events: none;
+}
+
+.look-pop .look {
+  margin: 0;
 }
 
 .bingo-status.is-blank {
@@ -905,7 +935,7 @@ select {
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    background: color-mix(in srgb, var(--surface) 80%, var(--text));
+    background: color-mix(in srgb, var(--surface) 70%, var(--text) 12%);
   }
 
   .btn-primary:hover,
@@ -917,11 +947,21 @@ select {
     opacity: 1;
     pointer-events: auto;
   }
+
+  .segment button:hover:not(.is-on) {
+    color: var(--text);
+  }
 }
 
 @media (pointer: coarse) {
   .btn,
   .segment {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .icon-btn {
+    width: 44px;
     height: 44px;
   }
 
@@ -935,18 +975,26 @@ select {
   }
 
   .cell-tools .icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .fonts button {
+    min-height: 44px;
+    padding: 8px 12px;
   }
 }
 
 @media (max-width: 640px) {
-  .look-inline {
-    display: none;
+  .dock {
+    position: sticky;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    margin-top: 18px;
   }
 
-  .look-trigger {
-    display: inline-flex;
+  .dock-actions .btn {
+    flex: 1 1 auto;
   }
 }
 
@@ -957,10 +1005,6 @@ select {
 
   .top-actions .btn {
     padding: 0 12px;
-  }
-
-  .toolbar .btn {
-    flex: 1 1 auto;
   }
 }
 
@@ -973,7 +1017,8 @@ select {
   .dialog-popup,
   .dialog-backdrop,
   .sheet-popup,
-  .sheet-backdrop {
+  .sheet-backdrop,
+  .look-pop {
     transition: none;
   }
 

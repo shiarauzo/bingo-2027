@@ -13,7 +13,7 @@ type Props = {
   children: ReactNode;
 };
 
-function useNarrow() {
+export function useNarrow() {
   return useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(max-width: 640px)");
