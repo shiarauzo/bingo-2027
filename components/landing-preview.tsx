@@ -107,7 +107,7 @@ export const PREVIEW_4 = {
   ],
 } as const;
 
-export type CardTheme = "aurora" | "ocean";
+export type CardTheme = "rosa" | "celeste";
 
 type CardProps = {
   grid: 4 | 5;
@@ -289,7 +289,7 @@ export function LandingCard({
       className="lp-card"
       data-theme={theme}
       data-grid={grid}
-      data-ink="light"
+      data-ink="dark"
       aria-label={copy.previewAria}
     >
       {live ? <CardFluid id={theme} live={live} /> : <div className="lp-card-fill" />}
