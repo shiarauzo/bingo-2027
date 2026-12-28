@@ -116,23 +116,28 @@ export const FONTS: {
   cssVar: string;
 }[] = [
   {
-    id: "editorial",
-    label: "Editorial",
-    family: "Newsreader",
-    cssVar: "--font-editorial",
-  },
-  { id: "limpia", label: "Limpia", family: "Outfit", cssVar: "--font-limpia" },
-  {
-    id: "poster",
-    label: "Poster",
-    family: "Big Shoulders",
-    cssVar: "--font-poster",
+    id: "clara",
+    label: "Clara",
+    family: "Inter",
+    cssVar: "--font-clara",
   },
   {
-    id: "maquina",
-    label: "Máquina",
-    family: "IBM Plex Mono",
-    cssVar: "--font-maquina",
+    id: "jakarta",
+    label: "Jakarta",
+    family: "Plus Jakarta Sans",
+    cssVar: "--font-jakarta",
+  },
+  {
+    id: "grotesk",
+    label: "Grotesk",
+    family: "Space Grotesk",
+    cssVar: "--font-grotesk",
+  },
+  {
+    id: "mono",
+    label: "Mono",
+    family: "JetBrains Mono",
+    cssVar: "--font-mono",
   },
 ];
 

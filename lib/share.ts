@@ -80,12 +80,47 @@ export function decodeBoard(encoded: string): BoardState | null {
   }
 }
 
+export type ShareRead =
+  | { kind: "none" }
+  | { kind: "board"; board: BoardState }
+  | { kind: "bad" };
+
+export function readShareHash(hash: string): ShareRead {
+  const value = hash.replace(/^#/, "").trim();
+  if (!value) return { kind: "none" };
+  const params = new URLSearchParams(value.includes("=") ? value : `b=${value}`);
+  if (!params.has("b")) return { kind: "none" };
+  const encoded = params.get("b") ?? "";
+  if (!encoded.trim()) return { kind: "bad" };
+  const board = decodeBoard(encoded);
+  return board ? { kind: "board", board } : { kind: "bad" };
+}
+
 export function boardFromHash(hash: string): BoardState | null {
-  const value = hash.replace(/^#/, "");
-  const params = new URLSearchParams(value);
-  const encoded = params.get("b");
-  if (!encoded) return null;
-  return decodeBoard(encoded);
+  const read = readShareHash(hash);
+  return read.kind === "board" ? read.board : null;
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.left = "-9999px";
+      document.body.appendChild(field);
+      field.select();
+      const ok = document.execCommand("copy");
+      field.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
 }
 
 export function hashForBoard(board: BoardState): string {

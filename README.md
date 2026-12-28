@@ -13,7 +13,7 @@ La casilla del centro es Libre. Las otras 24 las escribes tú, o las llena Aleat
 <p align="center">
   <img src="docs/mobile.jpg" alt="Bingo 2027 en el celular" width="280">
   &nbsp;
-  <img src="docs/shared.jpg" alt="Vista compartida, solo lectura" width="280">
+  <img src="docs/shared.jpg" alt="Editor de casilla en el celular" width="280">
 </p>
 
 ## Fondos
@@ -23,7 +23,7 @@ Sólidos, degradados y fluidos. Van en el tablero, en el enlace y en el wallpape
 <p align="center">
   <img src="docs/bg-aurora.jpg" alt="Fondo fluido aurora" width="440">
   &nbsp;
-  <img src="docs/bg-noche.jpg" alt="Tema noche con fluido midnight" width="440">
+  <img src="docs/bg-noche.jpg" alt="Fondo fluido midnight" width="440">
 </p>
 
 ## Wallpaper
@@ -41,11 +41,11 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 - Grilla 5×5, centro fijo con estrella y Libre
 - Título (por defecto “Mi Bingo 2027”) y nombre o handle opcional
 - Aleatorio llena solo las casillas vacías, sin repetir, con ~150 metas en español
-- Dado por casilla para cambiar una sola meta
+- En el celular, cada casilla se edita en una hoja, sin tapar el tablero
 - Rellenar todo vuelve a sortear las casillas que no están fijas
-- Limpiar, con confirmación
+- Limpiar, con confirmación y deshacer
 - Modo Marcar para ir tachando el año, y resalta las líneas de bingo
-- Seis paletas, cuatro letras, fondos sólidos, degradados y fluidos
+- Seis paletas, cuatro letras sans (Clara, Jakarta, Grotesk, Mono)
 - Se guarda en este navegador
 - Enlace para compartir: el otro ve el bingo, no lo edita
 - Wallpaper en PNG: celular, escritorio, post e historia

@@ -1,33 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import {
-  Big_Shoulders,
-  IBM_Plex_Mono,
-  Newsreader,
-  Outfit,
+  Inter,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
 } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
 const SITE = "https://bingo-2027-seven.vercel.app";
 
-const outfit = Outfit({
-  variable: "--font-limpia",
+const inter = Inter({
+  variable: "--font-clara",
   subsets: ["latin", "latin-ext"],
 });
 
-const newsreader = Newsreader({
-  variable: "--font-editorial",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin", "latin-ext"],
 });
 
-const poster = Big_Shoulders({
-  variable: "--font-poster",
+const grotesk = Space_Grotesk({
+  variable: "--font-grotesk",
   subsets: ["latin", "latin-ext"],
 });
 
-const mono = IBM_Plex_Mono({
-  variable: "--font-maquina",
+const mono = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500"],
 });
@@ -72,23 +72,27 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F4EFE6",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4EFE6" },
+    { media: "(prefers-color-scheme: dark)", color: "#11100E" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="es"
-      className={`${outfit.variable} ${newsreader.variable} ${poster.variable} ${mono.variable} h-full antialiased`}
+      className={`${inter.variable} ${jakarta.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         {children}
         <Toaster
-          position="bottom-center"
+          position="top-center"
           duration={2400}
           toastOptions={{
             style: {
-              fontFamily: "var(--font-limpia), sans-serif",
+              fontFamily: "var(--font-clara), ui-sans-serif, system-ui, sans-serif",
               background: "var(--surface)",
               color: "var(--text)",
               border: "1px solid var(--line)",

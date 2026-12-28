@@ -13,7 +13,7 @@ type Props = {
   children: ReactNode;
 };
 
-function useNarrow() {
+export function useNarrow() {
   return useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(max-width: 640px)");
@@ -21,6 +21,18 @@ function useNarrow() {
       return () => mq.removeEventListener("change", onChange);
     },
     () => window.matchMedia("(max-width: 640px)").matches,
+    () => false,
+  );
+}
+
+export function useSheetEdit() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(max-width: 640px), (pointer: coarse)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 640px), (pointer: coarse)").matches,
     () => false,
   );
 }

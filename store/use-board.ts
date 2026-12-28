@@ -4,6 +4,7 @@ import { create } from "zustand";
 import {
   CENTER_INDEX,
   STORAGE_KEY,
+  type BoardSnapshot,
   type BoardState,
   MAX_CHARS,
   type FontId,
@@ -12,12 +13,14 @@ import {
   defaultBoard,
   fillEmptyCells,
   isCenter,
+  pushHistory,
   rerollUnlockedCells,
   sanitizeBoard,
   shuffleOneCell,
+  snapshotBoard,
 } from "@/lib/board";
 import type { BackgroundState } from "@/lib/backgrounds";
-import { boardFromHash } from "@/lib/share";
+import { readShareHash } from "@/lib/share";
 
 export type Mode = "edit" | "check";
 
@@ -25,10 +28,15 @@ type Store = BoardState & {
   readOnly: boolean;
   hydrated: boolean;
   mode: Mode;
+  history: BoardSnapshot[];
+  shareError: boolean;
   hydrate: () => void;
+  dismissShareError: () => void;
+  undo: () => boolean;
   setTitle: (title: string) => void;
   setName: (name: string) => void;
   setCell: (index: number, value: string) => void;
+  clearCell: (index: number) => void;
   toggleDone: (index: number) => void;
   toggleLock: (index: number) => void;
   fillEmpty: () => number;
@@ -68,21 +76,75 @@ function loadLocal(): BoardState {
   }
 }
 
+function remember(get: () => Store, set: (partial: Partial<Store>) => void) {
+  set({ history: pushHistory(get().history, snapshotBoard(get())) });
+}
+
 export const useBoardStore = create<Store>((set, get) => ({
   ...defaultBoard(),
   readOnly: false,
   hydrated: false,
   mode: "edit",
+  history: [],
+  shareError: false,
   hydrate: () => {
     if (typeof window === "undefined") return;
-    const shared = boardFromHash(window.location.hash);
-    if (shared) {
-      set({ ...shared, readOnly: true, hydrated: true, mode: "check" });
+    const shared = readShareHash(window.location.hash);
+    if (shared.kind === "board") {
+      set({
+        ...shared.board,
+        readOnly: true,
+        hydrated: true,
+        mode: "check",
+        history: [],
+        shareError: false,
+      });
+      return;
+    }
+    if (shared.kind === "bad") {
+      const local = loadLocal();
+      set({
+        ...local,
+        readOnly: false,
+        hydrated: true,
+        mode: "edit",
+        history: [],
+        shareError: true,
+      });
       return;
     }
     if (get().hydrated) return;
     const local = loadLocal();
-    set({ ...local, readOnly: false, hydrated: true, mode: "edit" });
+    set({
+      ...local,
+      readOnly: false,
+      hydrated: true,
+      mode: "edit",
+      history: [],
+      shareError: false,
+    });
+  },
+  dismissShareError: () => {
+    if (typeof window !== "undefined") {
+      history.replaceState(null, "", window.location.pathname);
+    }
+    set({ shareError: false });
+  },
+  undo: () => {
+    if (get().readOnly) return false;
+    const history = get().history;
+    if (history.length === 0) return false;
+    const past = history[history.length - 1];
+    set({
+      cells: past.cells,
+      done: past.done,
+      locked: past.locked,
+      title: past.title,
+      name: past.name,
+      history: history.slice(0, -1),
+    });
+    persist({ ...get() }, false);
+    return true;
   },
   setTitle: (title) => {
     const { readOnly } = get();
@@ -103,9 +165,20 @@ export const useBoardStore = create<Store>((set, get) => ({
     set({ cells });
     persist({ ...get() }, false);
   },
+  clearCell: (index) => {
+    if (get().readOnly || isCenter(index)) return;
+    if (!get().cells[index]) return;
+    remember(get, set);
+    const cells = [...get().cells];
+    cells[index] = "";
+    cells[CENTER_INDEX] = "";
+    set({ cells });
+    persist({ ...get() }, false);
+  },
   toggleDone: (index) => {
     if (isCenter(index)) return;
     if (get().readOnly) return;
+    remember(get, set);
     const done = [...get().done];
     done[index] = !done[index];
     done[CENTER_INDEX] = true;
@@ -121,6 +194,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   fillEmpty: () => {
     if (get().readOnly) return 0;
+    remember(get, set);
     const { cells, filled } = fillEmptyCells(get().cells, get().locked);
     set({ cells });
     persist({ ...get() }, false);
@@ -128,6 +202,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   rerollAll: () => {
     if (get().readOnly) return 0;
+    remember(get, set);
     const { cells, changed } = rerollUnlockedCells(get().cells, get().locked);
     set({ cells });
     persist({ ...get() }, false);
@@ -135,12 +210,14 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   shuffleCell: (index) => {
     if (get().readOnly || isCenter(index)) return;
+    remember(get, set);
     const cells = shuffleOneCell(get().cells, index);
     set({ cells });
     persist({ ...get() }, false);
   },
   clear: () => {
     if (get().readOnly) return;
+    remember(get, set);
     const next = clearBoard(get());
     set({ ...next });
     persist(next, false);
@@ -166,6 +243,13 @@ export const useBoardStore = create<Store>((set, get) => ({
       history.replaceState(null, "", window.location.pathname);
     }
     const local = loadLocal();
-    set({ ...local, readOnly: false, hydrated: true, mode: "edit" });
+    set({
+      ...local,
+      readOnly: false,
+      hydrated: true,
+      mode: "edit",
+      history: [],
+      shareError: false,
+    });
   },
 }));

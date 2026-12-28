@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { shareUrl } from "@/lib/share";
+import { copyText, shareUrl } from "@/lib/share";
 import { renderWallpaper } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
 import { IconCopy, IconShare } from "./icons";
@@ -24,8 +24,9 @@ export function ShareDialog({ open, onOpenChange }: Props) {
   const url = () => shareUrl(board);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(url());
-    toast("Link copiado");
+    const ok = await copyText(url());
+    if (ok) toast("Link copiado");
+    else toast.error("Copia el enlace a mano");
   };
 
   const nativeShare = async () => {
@@ -58,6 +59,15 @@ export function ShareDialog({ open, onOpenChange }: Props) {
       <p className="dialog-copy">
         Quien abra el enlace ve tu bingo. No se puede editar desde ahí.
       </p>
+      <label className="share-link">
+        <span className="sr-only">Enlace</span>
+        <input
+          className="share-link-input"
+          readOnly
+          value={url()}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      </label>
       <div className="share-actions">
         {canShare ? (
           <button type="button" className="btn btn-primary" onClick={nativeShare}>

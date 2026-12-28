@@ -5,17 +5,24 @@ import {
   completedLines,
   defaultBoard,
   emptyCount,
+  filledCount,
   fillEmptyCells,
+  markedCount,
+  pushHistory,
   rerollUnlockedCells,
   sanitizeBoard,
+  sanitizeFont,
   shuffleOneCell,
+  snapshotBoard,
 } from "./board";
 import { uniqueGoalCount } from "./goals";
+import { FONTS } from "./themes";
 import {
   decodeBoard,
   encodeBoard,
   hashForBoard,
   boardFromHash,
+  readShareHash,
   shareUrl,
 } from "./share";
 
@@ -110,14 +117,14 @@ describe("share round-trip", () => {
     board.done[0] = true;
     board.locked[3] = true;
     board.theme = "noche";
-    board.font = "poster";
+    board.font = "grotesk";
     board.background = { kind: "fluid", id: "aurora" };
     const restored = decodeBoard(encodeBoard(board));
     expect(restored).toMatchObject({
       title: "Metas de Vale",
       name: "@vale",
       theme: "noche",
-      font: "poster",
+      font: "grotesk",
       background: { kind: "fluid", id: "aurora" },
     });
     expect(restored?.cells[0]).toBe("Aprender a hacer pan");
@@ -162,5 +169,55 @@ describe("sanitizeBoard", () => {
     });
     expect(board?.cells[CENTER_INDEX]).toBe("");
     expect(board?.done[CENTER_INDEX]).toBe(true);
+  });
+
+  it("ships only sans and mono typefaces", () => {
+    expect(FONTS.every((font) => !/serif|newsreader|times|georgia/i.test(`${font.family} ${font.id}`))).toBe(true);
+    expect(FONTS.map((font) => font.id)).toEqual(["clara", "jakarta", "grotesk", "mono"]);
+  });
+
+  it("maps old serif presets onto sans fonts", () => {
+    expect(sanitizeFont("editorial")).toBe("clara");
+    expect(sanitizeFont("limpia")).toBe("clara");
+    expect(sanitizeFont("poster")).toBe("grotesk");
+    expect(sanitizeFont("maquina")).toBe("mono");
+    expect(sanitizeFont("clara")).toBe("clara");
+    expect(sanitizeBoard({ font: "editorial" })?.font).toBe("clara");
+  });
+});
+
+describe("progress counts", () => {
+  it("counts filled and marked cells without the center", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Correr";
+    board.cells[1] = "Leer";
+    board.done[0] = true;
+    expect(filledCount(board.cells)).toBe(2);
+    expect(markedCount(board.done)).toBe(1);
+  });
+});
+
+describe("undo history", () => {
+  it("restores the previous snapshot", () => {
+    const board = defaultBoard();
+    board.cells[0] = "Antes";
+    const history = pushHistory([], snapshotBoard(board));
+    board.cells[0] = "Después";
+    const past = history[0];
+    expect(past.cells[0]).toBe("Antes");
+    expect(board.cells[0]).toBe("Después");
+  });
+});
+
+describe("share hash recovery", () => {
+  it("flags a broken share payload", () => {
+    expect(readShareHash("")).toEqual({ kind: "none" });
+    expect(readShareHash("#b=")).toEqual({ kind: "bad" });
+    expect(readShareHash("#b=%%%not-a-board")).toEqual({ kind: "bad" });
+    const board = defaultBoard();
+    board.cells[2] = "Bailar";
+    const read = readShareHash(hashForBoard(board));
+    expect(read.kind).toBe("board");
+    if (read.kind === "board") expect(read.board.cells[2]).toBe("Bailar");
   });
 });

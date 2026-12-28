@@ -213,7 +213,7 @@ export async function renderWallpaper(
   const theme = getTheme(board.theme);
   const font = getFont(board.font);
   const family = resolvedFamily(font.cssVar, font.family);
-  const ui = resolvedFamily("--font-limpia", "Outfit");
+  const ui = resolvedFamily("--font-clara", "Inter");
   await ensureFonts(family);
   await ensureFonts(ui);
 
@@ -275,7 +275,7 @@ export async function renderWallpaper(
   }
 
   ctx.fillStyle = mutedColor;
-  ctx.font = `500 ${L.kickerSize}px ${ui}, sans-serif`;
+  ctx.font = `500 ${L.kickerSize}px ${ui}, ui-sans-serif, sans-serif`;
   ctx.fillText("Bingo 2027", cx, originY + L.kickerSize / 2);
 
   const titleY = originY + L.kickerSize + 16 + L.titleSize * 0.85;
@@ -293,7 +293,7 @@ export async function renderWallpaper(
   if (board.name.trim()) {
     const nameY = boardY + L.nameSize * 0.4;
     ctx.fillStyle = mutedColor;
-    ctx.font = `400 ${L.nameSize}px ${ui}, sans-serif`;
+    ctx.font = `400 ${L.nameSize}px ${ui}, ui-sans-serif, sans-serif`;
     ctx.fillText(board.name.trim().slice(0, 40), cx, nameY);
     boardY = nameY + L.nameSize + 28;
   } else {
@@ -379,7 +379,7 @@ function drawBoard(
       const starR = cell * 0.16;
       drawStar(ctx, cx + cell / 2, cy + cell * 0.42, starR);
       ctx.fill();
-      ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, sans-serif`;
+      ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, ui-sans-serif, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("Libre", cx + cell / 2, cy + cell * 0.7);
@@ -394,11 +394,7 @@ function drawBoard(
         maxSize: cell * 0.2,
         lineHeight: 1.15,
       });
-      ctx.fillStyle = done
-        ? theme.doneText
-        : inkLight
-          ? "#F6F1EA"
-          : theme.text;
+      ctx.fillStyle = done ? theme.doneText : theme.text;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `500 ${fitted.fontSize}px ${family}`;

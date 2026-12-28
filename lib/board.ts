@@ -19,7 +19,22 @@ export type ThemeId =
   | "lima"
   | "oceano";
 
-export type FontId = "editorial" | "limpia" | "poster" | "maquina";
+export type FontId = "clara" | "jakarta" | "grotesk" | "mono";
+
+const FONT_IDS: FontId[] = ["clara", "jakarta", "grotesk", "mono"];
+
+const FONT_ALIASES: Record<string, FontId> = {
+  editorial: "clara",
+  limpia: "clara",
+  poster: "grotesk",
+  maquina: "mono",
+};
+
+export function sanitizeFont(raw: unknown): FontId {
+  const key = String(raw ?? "");
+  if (FONT_IDS.includes(key as FontId)) return key as FontId;
+  return FONT_ALIASES[key] ?? "clara";
+}
 
 export type BoardState = {
   v: 1;
@@ -44,7 +59,7 @@ export function defaultBoard(): BoardState {
     done: Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX),
     locked: Array.from({ length: CELL_COUNT }, () => false),
     theme: "papel",
-    font: "editorial",
+    font: "clara",
     background: defaultBackground(),
   };
 }
@@ -153,6 +168,40 @@ export function emptyCount(cells: string[]): number {
   return editableIndexes().filter((i) => !cells[i]?.trim()).length;
 }
 
+export function filledCount(cells: string[]): number {
+  return editableIndexes().filter((i) => Boolean(cells[i]?.trim())).length;
+}
+
+export function markedCount(done: boolean[]): number {
+  return editableIndexes().filter((i) => done[i]).length;
+}
+
+export type BoardSnapshot = {
+  cells: string[];
+  done: boolean[];
+  locked: boolean[];
+  title: string;
+  name: string;
+};
+
+export function snapshotBoard(board: BoardSnapshot): BoardSnapshot {
+  return {
+    cells: [...board.cells],
+    done: [...board.done],
+    locked: [...board.locked],
+    title: board.title,
+    name: board.name,
+  };
+}
+
+export function pushHistory(
+  history: BoardSnapshot[],
+  snap: BoardSnapshot,
+  max = 20,
+): BoardSnapshot[] {
+  return [...history, snap].slice(-max);
+}
+
 export type Line = { kind: "row" | "col" | "diag"; index: number; cells: number[] };
 
 export function allLines(): Line[] {
@@ -219,11 +268,7 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
   ].includes(data.theme as ThemeId)
     ? (data.theme as ThemeId)
     : base.theme;
-  const font: FontId = ["editorial", "limpia", "poster", "maquina"].includes(
-    data.font as FontId,
-  )
-    ? (data.font as FontId)
-    : base.font;
+  const font = sanitizeFont(data.font);
   return {
     v: 1,
     title: normalizeCell(String(data.title ?? base.title)) || base.title,

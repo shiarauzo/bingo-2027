@@ -11,9 +11,17 @@ type Props = {
   index: number;
   inLine: boolean;
   stagger: string;
+  sheetEdit?: boolean;
+  onEditCell?: (index: number) => void;
 };
 
-export function BingoCell({ index, inLine, stagger }: Props) {
+export function BingoCell({
+  index,
+  inLine,
+  stagger,
+  sheetEdit = false,
+  onEditCell,
+}: Props) {
   const text = useBoardStore((s) => s.cells[index]);
   const done = useBoardStore((s) => s.done[index]);
   const locked = useBoardStore((s) => s.locked[index]);
@@ -50,27 +58,28 @@ export function BingoCell({ index, inLine, stagger }: Props) {
         getComputedStyle(box).fontFamily ||
         (family.includes(" ") ? `"${family}"` : family);
       const raw = canvasMeasure(ctx, quote, 500);
-      const measureAt = (size: number, value: string) => {
-        const width = raw(size, value);
-        const guess = value.length * size * 0.52;
-        return Math.max(width, guess) * 1.12;
-      };
+      const measureAt = (size: number, value: string) => raw(size, value) * 1.2;
       const fitted = fitText({
         text: text || "",
         maxWidth: w,
         maxHeight: h,
         measureAt,
-        minSize: 8,
-        maxSize: Math.min(18, h * 0.3),
+        minSize: 7,
+        maxSize: Math.min(17, h * 0.36),
+        lineHeight: 1.12,
       });
       box.style.setProperty("--cell-size", `${fitted.fontSize}px`);
       if (field) field.style.fontSize = `${fitted.fontSize}px`;
       const label = box.querySelector(".cell-text") as HTMLElement | null;
-      if (label) label.style.fontSize = `${fitted.fontSize}px`;
+      if (label) {
+        label.style.fontSize = `${fitted.fontSize}px`;
+        label.textContent = fitted.lines.join("\n") || text;
+      }
     };
 
     apply();
     const later = window.setTimeout(apply, 420);
+    void document.fonts.ready.then(apply);
     const ro = new ResizeObserver(apply);
     ro.observe(box);
     return () => {
@@ -105,12 +114,14 @@ export function BingoCell({ index, inLine, stagger }: Props) {
   };
 
   const delay = { "--stagger": stagger } as CSSProperties;
+  const openSheet = () => onEditCell?.(index);
 
   if (free) {
     return (
       <div
         className="cell cell-free"
         role="gridcell"
+        data-index={index}
         aria-label={label}
         aria-disabled="true"
         style={delay}
@@ -126,6 +137,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
       <button
         type="button"
         className={`cell ${done ? "is-done" : ""} ${inLine ? "in-line" : ""}`}
+        data-index={index}
         aria-label={label}
         aria-pressed={done}
         disabled={readOnly}
@@ -139,10 +151,32 @@ export function BingoCell({ index, inLine, stagger }: Props) {
     );
   }
 
+  if (sheetEdit) {
+    return (
+      <button
+        type="button"
+        className={`cell cell-edit ${done ? "is-done" : ""} ${inLine ? "in-line" : ""} ${locked ? "is-locked" : ""}`}
+        data-index={index}
+        aria-label={label}
+        style={delay}
+        onClick={openSheet}
+      >
+        <div ref={areaRef} className="cell-area">
+          {text ? (
+            <span className="cell-text">{text}</span>
+          ) : (
+            <span className="cell-empty">meta</span>
+          )}
+        </div>
+      </button>
+    );
+  }
+
   return (
     <div
       className={`cell cell-edit ${done ? "is-done" : ""} ${inLine ? "in-line" : ""} ${locked ? "is-locked" : ""}`}
       role="gridcell"
+      data-index={index}
       aria-label={label}
       style={delay}
       onPointerDown={startPress}
@@ -159,7 +193,7 @@ export function BingoCell({ index, inLine, stagger }: Props) {
           rows={3}
           spellCheck
           aria-label={label}
-          placeholder=""
+          placeholder="meta"
           onChange={(e) => {
             if (pressed.current) return;
             setCell(index, e.target.value);

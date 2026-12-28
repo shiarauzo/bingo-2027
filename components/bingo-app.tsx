@@ -3,19 +3,25 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { resolveBackground } from "@/lib/backgrounds";
-import { completedLines, emptyCount } from "@/lib/board";
+import {
+  completedLines,
+  emptyCount,
+  filledCount,
+  markedCount,
+} from "@/lib/board";
+import { toastUndo } from "@/lib/undo-toast";
 import { THEMES, getFont, themeVars } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
 import { BingoBurst } from "./bingo-burst";
 import { BingoGrid } from "./bingo-grid";
+import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
 import { IconDownload, IconShare } from "./icons";
-import { LookPanel } from "./look-panel";
+import { LookTrigger } from "./look-trigger";
 import { Mark } from "./mark";
 import { ShareDialog } from "./share-dialog";
-import { Sheet } from "./sheet";
 
 export function BingoApp() {
   const hydrated = useBoardStore((s) => s.hydrated);
@@ -37,11 +43,15 @@ export function BingoApp() {
   const fillEmpty = useBoardStore((s) => s.fillEmpty);
   const rerollAll = useBoardStore((s) => s.rerollAll);
   const startMine = useBoardStore((s) => s.startMine);
+  const shareError = useBoardStore((s) => s.shareError);
+  const dismissShareError = useBoardStore((s) => s.dismissShareError);
+  const undo = useBoardStore((s) => s.undo);
 
   const [shareOpen, setShareOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
+  const [cellIndex, setCellIndex] = useState<number | null>(null);
 
   useEffect(() => {
     useBoardStore.getState().hydrate();
@@ -50,24 +60,42 @@ export function BingoApp() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") {
+        return;
+      }
+      if (event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      event.preventDefault();
+      if (undo()) toast("Deshecho");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo]);
+
   const themeDef = THEMES.find((t) => t.id === theme) ?? THEMES[0];
   const fontDef = getFont(font);
   const resolvedBg = resolveBackground(background);
   const bingoLines = completedLines(done);
   const vacancies = emptyCount(cells);
+  const filled = filledCount(cells);
+  const marked = markedCount(done);
 
   const onRandom = () => {
     if (vacancies === 0) {
       toast("No hay casillas vacías");
       return;
     }
-    const filled = fillEmpty();
-    toast(filled === 1 ? "Llené 1 casilla" : `Llené ${filled} casillas`);
+    const added = fillEmpty();
+    toastUndo(added === 1 ? "Llené 1 casilla" : `Llené ${added} casillas`);
   };
 
   const onReroll = () => {
     const changed = rerollAll();
-    toast(changed ? "Nuevas metas" : "Nada que cambiar");
+    if (changed) toastUndo("Nuevas metas");
+    else toast("Nada que cambiar");
   };
 
   const lookProps = {
@@ -106,7 +134,7 @@ export function BingoApp() {
     >
       <AppBackground background={background} />
       <header className="top">
-        <div className="brand">
+        <div className="brand glass">
           <Mark />
           <span className="brand-name">Bingo 2027</span>
         </div>
@@ -130,8 +158,21 @@ export function BingoApp() {
         </div>
       </header>
 
+      {shareError ? (
+        <div className="banner glass" role="alert">
+          <p>Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={dismissShareError}
+          >
+            Quitar el enlace
+          </button>
+        </div>
+      ) : null}
+
       {readOnly ? (
-        <div className="banner">
+        <div className="banner glass">
           <p>Estás viendo un bingo compartido.</p>
           <button type="button" className="btn btn-primary" onClick={startMine}>
             Haz el tuyo
@@ -140,39 +181,45 @@ export function BingoApp() {
       ) : null}
 
       <main className="main">
-        <div className="masthead">
+        <div className="masthead glass">
           {hydrated && !readOnly ? (
-            <input
-              className="title-input"
-              value={title}
-              maxLength={48}
-              aria-label="Título del bingo"
-              onChange={(e) => setTitle(e.target.value)}
-              onBlur={() => {
-                if (!title.trim()) setTitle("Mi Bingo 2027");
-              }}
-            />
+            <label className="field">
+              <input
+                className="title-input"
+                value={title}
+                maxLength={48}
+                aria-label="Título del bingo"
+                onChange={(e) => setTitle(e.target.value)}
+                onBlur={() => {
+                  if (!title.trim()) setTitle("Mi Bingo 2027");
+                }}
+              />
+              <span className="char-count">{title.length}/48</span>
+            </label>
           ) : (
             <p className="title-input">{title}</p>
           )}
           {hydrated && !readOnly ? (
-            <input
-              className="name-input"
-              value={name}
-              maxLength={40}
-              aria-label="Nombre o handle, opcional"
-              placeholder="tu nombre o @handle"
-              onChange={(e) => setName(e.target.value)}
-            />
+            <label className="field">
+              <input
+                className="name-input"
+                value={name}
+                maxLength={40}
+                aria-label="Nombre o handle, opcional"
+                placeholder="tu nombre o @handle"
+                onChange={(e) => setName(e.target.value)}
+              />
+              <span className="char-count">{name.length}/40</span>
+            </label>
           ) : (
             <p className="name-input">{name || "\u00a0"}</p>
           )}
         </div>
 
-        <BingoGrid />
+        <BingoGrid onEditCell={setCellIndex} />
 
         <p
-          className={`bingo-status ${bingoLines.length ? "" : "muted"} ${
+          className={`bingo-status ${bingoLines.length ? "glass" : "muted"} ${
             bingoLines.length === 0 && (readOnly || mode !== "check")
               ? "is-blank"
               : ""
@@ -189,26 +236,37 @@ export function BingoApp() {
         </p>
 
         {readOnly ? null : (
-          <>
-            <div className="toolbar">
-              <div className="segment" role="group" aria-label="Modo">
-                <button
-                  type="button"
-                  className={mode === "edit" ? "is-on" : ""}
-                  aria-pressed={mode === "edit"}
-                  onClick={() => setMode("edit")}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  className={mode === "check" ? "is-on" : ""}
-                  aria-pressed={mode === "check"}
-                  onClick={() => setMode("check")}
-                >
-                  Marcar
-                </button>
-              </div>
+          <div className="dock glass">
+            <span
+              className="stat"
+              aria-live="polite"
+              aria-label={
+                mode === "check"
+                  ? `${marked} de 24 casillas marcadas`
+                  : `${filled} de 24 casillas con meta`
+              }
+            >
+              {mode === "check" ? `${marked}/24` : `${filled}/24`}
+            </span>
+            <div className="segment" role="group" aria-label="Modo">
+              <button
+                type="button"
+                className={mode === "edit" ? "is-on" : ""}
+                aria-pressed={mode === "edit"}
+                onClick={() => setMode("edit")}
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                className={mode === "check" ? "is-on" : ""}
+                aria-pressed={mode === "check"}
+                onClick={() => setMode("check")}
+              >
+                Marcar
+              </button>
+            </div>
+            <div className="dock-actions">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -226,19 +284,13 @@ export function BingoApp() {
               >
                 Limpiar
               </button>
-              <button
-                type="button"
-                className="btn look-trigger"
-                onClick={() => setLookOpen(true)}
-              >
-                Apariencia
-              </button>
+              <LookTrigger
+                open={lookOpen}
+                onOpenChange={setLookOpen}
+                {...lookProps}
+              />
             </div>
-
-            <div className="look-inline">
-              <LookPanel {...lookProps} />
-            </div>
-          </>
+          </div>
         )}
       </main>
 
@@ -246,13 +298,7 @@ export function BingoApp() {
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
       <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
       <ClearDialog open={clearOpen} onOpenChange={setClearOpen} />
-      <Sheet
-        open={lookOpen}
-        onOpenChange={setLookOpen}
-        title="Apariencia"
-      >
-        <LookPanel {...lookProps} />
-      </Sheet>
+      <CellEditor index={cellIndex} onIndexChange={setCellIndex} />
     </div>
   );
 }
