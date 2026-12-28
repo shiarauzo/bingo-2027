@@ -99,6 +99,18 @@ const SKY: AccentTone = {
   accent: "#6B8FD6",
 };
 
+const PLUM: AccentTone = {
+  free: "#8A6AA8",
+  freeText: "#F7F2FF",
+  accent: "#9B7BC0",
+};
+
+const TERRACOTTA: AccentTone = {
+  free: "#D4785A",
+  freeText: "#FFF6EE",
+  accent: "#E08A6A",
+};
+
 const CORAL: AccentTone = {
   free: "#D46A4A",
   freeText: "#FFF6F0",
@@ -164,6 +176,32 @@ export const GRADIENTS: GradientPreset[] = [
       { color: "#BFE9FF", x: 0.2, y: 0.18, r: 0.55 },
       { color: "#D7E3FF", x: 0.84, y: 0.3, r: 0.5 },
       { color: "#C7F2FF", x: 0.42, y: 0.86, r: 0.52 },
+    ],
+  },
+  {
+    id: "lavanda-fija",
+    label: "Lavanda",
+    ink: "dark",
+    style: "mesh",
+    base: "#F7F2FF",
+    css: "radial-gradient(at 18% 22%, #E9DDFFcc, transparent 52%), radial-gradient(at 82% 28%, #DDD6FEcc, transparent 50%), radial-gradient(at 48% 84%, #F5E8FFcc, transparent 52%), #F7F2FF",
+    blobs: [
+      { color: "#E9DDFF", x: 0.18, y: 0.22, r: 0.55 },
+      { color: "#DDD6FE", x: 0.82, y: 0.28, r: 0.5 },
+      { color: "#F5E8FF", x: 0.48, y: 0.84, r: 0.52 },
+    ],
+  },
+  {
+    id: "durazno-fija",
+    label: "Durazno",
+    ink: "dark",
+    style: "mesh",
+    base: "#FFF6EE",
+    css: "radial-gradient(at 20% 18%, #FFDCC2cc, transparent 52%), radial-gradient(at 84% 30%, #FFE4B5cc, transparent 50%), radial-gradient(at 42% 86%, #FFD1BAcc, transparent 52%), #FFF6EE",
+    blobs: [
+      { color: "#FFDCC2", x: 0.2, y: 0.18, r: 0.55 },
+      { color: "#FFE4B5", x: 0.84, y: 0.3, r: 0.5 },
+      { color: "#FFD1BA", x: 0.42, y: 0.86, r: 0.52 },
     ],
   },
   {
@@ -326,6 +364,22 @@ export const FLUIDS: FluidPreset[] = [
     blend: "multiply",
   },
   {
+    id: "lavanda",
+    label: "Lavanda",
+    ink: "dark",
+    base: "#F7F2FF",
+    colors: ["#E9DDFF", "#F7F2FF", "#DDD6FE", "#F5E8FF"],
+    blend: "multiply",
+  },
+  {
+    id: "durazno",
+    label: "Durazno",
+    ink: "dark",
+    base: "#FFF6EE",
+    colors: ["#FFDCC2", "#FFF6EE", "#FFE4B5", "#FFD1BA"],
+    blend: "multiply",
+  },
+  {
     id: "aurora",
     label: "Aurora",
     ink: "light",
@@ -413,6 +467,8 @@ const ACCENTS: Record<string, AccentTone> = {
   "solid:grafito": { free: "#C5D0DA", freeText: "#0E1116", accent: "#D4DCE4" },
   "gradient:rosa-fija": ROSE,
   "gradient:celeste-fija": SKY,
+  "gradient:lavanda-fija": PLUM,
+  "gradient:durazno-fija": TERRACOTTA,
   "gradient:hora-dorada": CORAL,
   "gradient:atardecer": { free: "#E85D4C", freeText: "#FFF5F0", accent: "#F07A68" },
   "gradient:menta": TEAL,
@@ -425,6 +481,8 @@ const ACCENTS: Record<string, AccentTone> = {
   "gradient:cielito": SLATE,
   "fluid:rosa": ROSE,
   "fluid:celeste": SKY,
+  "fluid:lavanda": PLUM,
+  "fluid:durazno": TERRACOTTA,
   "fluid:aurora": INDIGO,
   "fluid:sunset": CORAL,
   "fluid:ocean": TEAL,

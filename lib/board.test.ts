@@ -21,6 +21,7 @@ import { GOALS_EN, GOALS_ES, uniqueGoalCount } from "./goals";
 import { detectLocale, defaultTitle, isDefaultTitle } from "./i18n";
 import { FONTS } from "./themes";
 import {
+  FLUIDS,
   accentForBackground,
   resolvedAccent,
 } from "./backgrounds";
@@ -303,6 +304,8 @@ describe("adaptive accents", () => {
     const peach = accentForBackground({ kind: "fluid", id: "peach" });
     const rosa = accentForBackground({ kind: "fluid", id: "rosa" });
     const celeste = accentForBackground({ kind: "fluid", id: "celeste" });
+    const lavanda = accentForBackground({ kind: "fluid", id: "lavanda" });
+    const durazno = accentForBackground({ kind: "fluid", id: "durazno" });
     const crema = accentForBackground({ kind: "solid", id: "crema" });
     expect(aurora.free.toLowerCase()).not.toBe("#c45c26");
     expect(aurora.free.toLowerCase()).toBe("#3d4a72");
@@ -312,7 +315,15 @@ describe("adaptive accents", () => {
     expect(peach.free.toLowerCase()).toBe("#d46a4a");
     expect(rosa.free.toLowerCase()).toBe("#e07a9a");
     expect(celeste.free.toLowerCase()).toBe("#5b7fcb");
+    expect(lavanda.free.toLowerCase()).toBe("#8a6aa8");
+    expect(durazno.free.toLowerCase()).toBe("#d4785a");
     expect(crema.free.toLowerCase()).toBe("#1c1916");
+    expect(FLUIDS.slice(0, 4).map((item) => item.id)).toEqual([
+      "rosa",
+      "celeste",
+      "lavanda",
+      "durazno",
+    ]);
   });
 
   it("keeps the theme accent only when the user locked it", () => {

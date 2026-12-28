@@ -138,22 +138,6 @@ body:has(.lp) {
   opacity: 0.24;
 }
 
-.lp-rays {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.lp-rays path {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.72);
-  stroke-width: 0.18;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 1.1px rgba(254, 240, 138, 0.55))
-    drop-shadow(0 0 1.8px rgba(167, 243, 208, 0.65));
-}
-
 .lp-bar {
   position: relative;
   z-index: 8;
@@ -419,11 +403,11 @@ body:has(.lp) {
 }
 
 .lp-card-fill {
-  background: #fff5f8;
+  background: #f7f2ff;
 }
 
-.lp-card[data-theme="celeste"] .lp-card-fill {
-  background: #eef8ff;
+.lp-card[data-theme="durazno"] .lp-card-fill {
+  background: #fff6ee;
 }
 
 .lp-card-chrome {
@@ -513,18 +497,23 @@ button.lp-cell:active {
 
 .lp-cell.is-free {
   gap: 2px;
-  background: #e07a9a;
+  background: #8a6aa8;
   border-color: rgba(255, 255, 255, 0.55);
-  color: #fff8fb;
+  color: #f7f2ff;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: default;
 }
 
-.lp-card[data-theme="celeste"] .lp-cell.is-free {
-  background: #5b7fcb;
-  color: #f4f8ff;
+.lp-card[data-theme="durazno"] .lp-cell.is-free {
+  background: #d4785a;
+  color: #fff6ee;
+}
+
+.lp-card[data-theme="durazno"] .lp-card-title,
+.lp-card[data-theme="durazno"] .lp-cell {
+  color: #1c1916;
 }
 
 .lp-cell.is-edit {
