@@ -10,7 +10,13 @@ export type GridSize = 4 | 5;
 export const GRID = 5;
 export const CELL_COUNT = GRID * GRID;
 export const CENTER_INDEX = 12;
-export const MAX_CHARS = 60;
+export const MAX_CHARS = 54;
+export const MAX_CHARS_5 = 42;
+export const MAX_CHARS_4 = 54;
+
+export function maxChars(grid: GridSize): number {
+  return grid === 4 ? MAX_CHARS_4 : MAX_CHARS_5;
+}
 export const STORAGE_KEY = "bingo-2027";
 
 export function asGrid(value: unknown): GridSize {
@@ -143,8 +149,8 @@ export function resizeGrid(board: BoardState, nextGrid: GridSize): BoardState {
   return { ...board, grid: nextGrid, cells, done, locked };
 }
 
-export function normalizeCell(value: string): string {
-  return value.replace(/\s+/g, " ").trim().slice(0, MAX_CHARS);
+export function normalizeCell(value: string, limit = MAX_CHARS): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, limit);
 }
 
 export function usedGoals(cells: string[], skipIndex?: number): Set<string> {
@@ -348,7 +354,7 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
   const center = centerIndex(grid);
   const n = cellCount(grid);
   const cells = Array.from({ length: n }, (_, i) =>
-    i === center ? "" : normalizeCell(String(data.cells?.[i] ?? "")),
+    i === center ? "" : normalizeCell(String(data.cells?.[i] ?? ""), maxChars(grid)),
   );
   const done = Array.from({ length: n }, (_, i) =>
     i === center ? true : Boolean(data.done?.[i]),

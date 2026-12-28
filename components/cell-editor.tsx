@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import {
-  MAX_CHARS,
   asGrid,
   cellCount,
   cellNumber,
   isCenter,
+  maxChars,
 } from "@/lib/board";
 import { toastUndo } from "@/lib/undo-toast";
 import { useBoardStore } from "@/store/use-board";
@@ -46,6 +46,8 @@ export function CellEditor({ index, onIndexChange }: Props) {
   }, [index]);
 
   const open = index != null;
+  const limit = maxChars(grid);
+  const nearLimit = text.length >= limit - 8;
 
   return (
     <Sheet
@@ -62,16 +64,18 @@ export function CellEditor({ index, onIndexChange }: Props) {
               ref={fieldRef}
               className="cell-sheet-input"
               value={text}
-              maxLength={MAX_CHARS}
+              maxLength={limit}
               rows={4}
               enterKeyHint="done"
               aria-label={copy.cellGoalAria(cellNumber(index, grid))}
               placeholder={copy.writeGoal}
-              onChange={(e) => setCell(index, e.target.value)}
+              onChange={(e) => setCell(index, e.target.value.slice(0, limit))}
             />
-            <span className="char-count is-visible">
-              {text.length}/{MAX_CHARS}
-            </span>
+            {nearLimit ? (
+              <span className="char-count is-visible">
+                {text.length}/{limit}
+              </span>
+            ) : null}
           </label>
           <div className="cell-sheet-tools">
             <button

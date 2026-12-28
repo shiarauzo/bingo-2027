@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
-import { MAX_CHARS, asGrid, cellNumber, isCenter } from "@/lib/board";
-import { canvasMeasure, fitText } from "@/lib/fit-text";
-import { getFont } from "@/lib/themes";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { asGrid, cellNumber, isCenter, maxChars } from "@/lib/board";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
 import { IconDice, IconLock, IconStar } from "./icons";
@@ -27,7 +25,6 @@ export function BingoCell({
   const text = useBoardStore((s) => s.cells[index]);
   const done = useBoardStore((s) => s.done[index]);
   const locked = useBoardStore((s) => s.locked[index]);
-  const font = useBoardStore((s) => s.font);
   const mode = useBoardStore((s) => s.mode);
   const readOnly = useBoardStore((s) => s.readOnly);
   const setCell = useBoardStore((s) => s.setCell);
@@ -42,54 +39,9 @@ export function BingoCell({
   const longPress = useRef<number | null>(null);
   const pressed = useRef(false);
 
-  const family = getFont(font).family;
   const editing = !readOnly && mode === "edit" && !free;
-
-  useLayoutEffect(() => {
-    const box = areaRef.current;
-    const field = inputRef.current;
-    if (!box) return;
-
-    const apply = () => {
-      const w = box.clientWidth - 8;
-      const h = box.clientHeight - 8;
-      if (w < 8 || h < 8) return;
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      const quote =
-        getComputedStyle(box).fontFamily ||
-        (family.includes(" ") ? `"${family}"` : family);
-      const raw = canvasMeasure(ctx, quote, 500);
-      const measureAt = (size: number, value: string) => raw(size, value) * 1.2;
-      const fitted = fitText({
-        text: text || "",
-        maxWidth: w,
-        maxHeight: h,
-        measureAt,
-        minSize: 7,
-        maxSize: Math.min(17, h * 0.36),
-        lineHeight: 1.12,
-      });
-      box.style.setProperty("--cell-size", `${fitted.fontSize}px`);
-      if (field) field.style.fontSize = `${fitted.fontSize}px`;
-      const label = box.querySelector(".cell-text") as HTMLElement | null;
-      if (label) {
-        label.style.fontSize = `${fitted.fontSize}px`;
-        label.textContent = fitted.lines.join("\n") || text;
-      }
-    };
-
-    apply();
-    const later = window.setTimeout(apply, 420);
-    void document.fonts.ready.then(apply);
-    const ro = new ResizeObserver(apply);
-    ro.observe(box);
-    return () => {
-      window.clearTimeout(later);
-      ro.disconnect();
-    };
-  }, [text, family, done, mode]);
+  const limit = maxChars(grid);
+  const nearLimit = text.length >= limit - 8;
 
   useEffect(() => {
     return () => {
@@ -193,14 +145,14 @@ export function BingoCell({
           ref={inputRef}
           className="cell-input"
           value={text}
-          maxLength={MAX_CHARS}
-          rows={3}
+          maxLength={limit}
+          rows={4}
           spellCheck
           aria-label={label}
           placeholder={copy.goalPlaceholder}
           onChange={(e) => {
             if (pressed.current) return;
-            setCell(index, e.target.value);
+            setCell(index, e.target.value.slice(0, limit));
           }}
           onClick={(e) => {
             if (pressed.current) {
@@ -210,6 +162,11 @@ export function BingoCell({
           }}
         />
       </div>
+      {editing && nearLimit ? (
+        <span className="char-count is-cell">
+          {text.length}/{limit}
+        </span>
+      ) : null}
       {editing ? (
         <div className="cell-tools">
           <button

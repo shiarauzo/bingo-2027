@@ -6,7 +6,7 @@ import {
   type BoardSnapshot,
   type BoardState,
   type GridSize,
-  MAX_CHARS,
+  maxChars,
   type FontId,
   type ThemeId,
   asGrid,
@@ -176,7 +176,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     const grid = asGrid(get().grid);
     if (get().readOnly || isCenter(index, grid)) return;
     const cells = [...get().cells];
-    cells[index] = value.slice(0, MAX_CHARS);
+    cells[index] = value.slice(0, maxChars(grid));
     const center = centerIndex(grid);
     if (center != null) cells[center] = "";
     set({ cells });
