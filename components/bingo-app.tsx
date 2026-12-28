@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import {
@@ -53,6 +54,7 @@ export function BingoApp() {
   const dismissShareError = useBoardStore((s) => s.dismissShareError);
   const undo = useBoardStore((s) => s.undo);
 
+  const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
@@ -224,7 +226,14 @@ export function BingoApp() {
       {readOnly ? (
         <div className="banner glass">
           <p>Estás viendo un bingo compartido.</p>
-          <button type="button" className="btn btn-primary" onClick={startMine}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              startMine();
+              router.push("/crear");
+            }}
+          >
             Haz el tuyo
           </button>
         </div>

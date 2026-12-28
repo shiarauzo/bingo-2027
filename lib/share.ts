@@ -88,8 +88,8 @@ export type ShareRead =
   | { kind: "board"; board: BoardState }
   | { kind: "bad" };
 
-export function readShareHash(hash: string): ShareRead {
-  const value = hash.replace(/^#/, "").trim();
+function readShareParams(raw: string): ShareRead {
+  const value = raw.trim();
   if (!value) return { kind: "none" };
   const params = new URLSearchParams(value.includes("=") ? value : `b=${value}`);
   if (!params.has("b")) return { kind: "none" };
@@ -97,6 +97,23 @@ export function readShareHash(hash: string): ShareRead {
   if (!encoded.trim()) return { kind: "bad" };
   const board = decodeBoard(encoded);
   return board ? { kind: "board", board } : { kind: "bad" };
+}
+
+export function readShareHash(hash: string): ShareRead {
+  return readShareParams(hash.replace(/^#/, ""));
+}
+
+export function readShareSearch(search: string): ShareRead {
+  return readShareParams(search.replace(/^\?/, ""));
+}
+
+export function readShareLocation(loc: {
+  hash: string;
+  search: string;
+}): ShareRead {
+  const fromHash = readShareHash(loc.hash);
+  if (fromHash.kind !== "none") return fromHash;
+  return readShareSearch(loc.search);
 }
 
 export function boardFromHash(hash: string): BoardState | null {
@@ -133,10 +150,8 @@ export function hashForBoard(board: BoardState): string {
 export function shareUrl(board: BoardState, origin?: string): string {
   const base =
     origin ??
-    (typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname}`
-      : "");
-  return `${base}${hashForBoard(board)}`;
+    (typeof window !== "undefined" ? window.location.origin : "");
+  return `${base.replace(/\/$/, "")}${hashForBoard(board)}`;
 }
 
 export function emptySharedBoard(): BoardState {

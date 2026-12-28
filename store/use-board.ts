@@ -20,7 +20,7 @@ import {
   snapshotBoard,
 } from "@/lib/board";
 import type { BackgroundState } from "@/lib/backgrounds";
-import { readShareHash } from "@/lib/share";
+import { readShareLocation } from "@/lib/share";
 
 export type Mode = "edit" | "check";
 
@@ -90,7 +90,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   shareError: false,
   hydrate: () => {
     if (typeof window === "undefined") return;
-    const shared = readShareHash(window.location.hash);
+    const shared = readShareLocation(window.location);
     if (shared.kind === "board") {
       set({
         ...shared.board,
@@ -241,7 +241,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   setMode: (mode) => set({ mode }),
   startMine: () => {
     if (typeof window !== "undefined") {
-      history.replaceState(null, "", window.location.pathname);
+      history.replaceState(null, "", "/crear");
     }
     const local = loadLocal();
     set({

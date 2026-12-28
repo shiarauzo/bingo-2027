@@ -35,12 +35,14 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Bingo 2027",
-  description: "Arma tu bingo de metas 5×5, compártelo y descárgalo de fondo.",
+  description:
+    "Tu 2027 en un tablero de bingo. 5×5 con centro libre, fondos fluidos y wallpaper listo para descargar.",
   applicationName: "Bingo 2027",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Bingo 2027",
-    description: "Arma tu bingo de metas 5×5, compártelo y descárgalo de fondo.",
+    description:
+      "Tu 2027 en un tablero de bingo. 5×5 con centro libre, fondos fluidos y wallpaper listo para descargar.",
     url: SITE,
     siteName: "Bingo 2027",
     locale: "es_PE",
@@ -58,7 +60,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Bingo 2027",
-    description: "Arma tu bingo de metas 5×5, compártelo y descárgalo de fondo.",
+    description:
+      "Tu 2027 en un tablero de bingo. 5×5 con centro libre, fondos fluidos y wallpaper listo para descargar.",
     images: ["/og.jpg"],
   },
   appleWebApp: {

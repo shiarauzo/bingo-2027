@@ -27,6 +27,8 @@ import {
   hashForBoard,
   boardFromHash,
   readShareHash,
+  readShareLocation,
+  readShareSearch,
   shareUrl,
 } from "./share";
 
@@ -150,6 +152,36 @@ describe("share round-trip", () => {
     const url = shareUrl(board, "https://bingo-2027-seven.vercel.app");
     expect(url.startsWith("https://bingo-2027-seven.vercel.app#b=")).toBe(true);
     expect(url).not.toContain("bingo-2027.vercel.app");
+    expect(url).not.toContain("/crear");
+  });
+
+  it("opens a shared board from the query string", () => {
+    const board = defaultBoard();
+    board.cells[3] = "Bailar salsa";
+    const encoded = encodeBoard(board);
+    const fromQuery = readShareSearch(`?b=${encoded}`);
+    expect(fromQuery.kind).toBe("board");
+    if (fromQuery.kind === "board") {
+      expect(fromQuery.board.cells[3]).toBe("Bailar salsa");
+    }
+    const fromLocation = readShareLocation({
+      hash: "",
+      search: `?b=${encoded}`,
+    });
+    expect(fromLocation.kind).toBe("board");
+  });
+
+  it("lets a hash win over a query payload", () => {
+    const hashed = defaultBoard();
+    hashed.cells[1] = "Del hash";
+    const queried = defaultBoard();
+    queried.cells[1] = "Del query";
+    const read = readShareLocation({
+      hash: hashForBoard(hashed),
+      search: `?b=${encodeBoard(queried)}`,
+    });
+    expect(read.kind).toBe("board");
+    if (read.kind === "board") expect(read.board.cells[1]).toBe("Del hash");
   });
 
   it("round-trips a custom fluid background", () => {
