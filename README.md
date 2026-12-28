@@ -24,7 +24,7 @@ English and Spanish. If the browser starts with `es`, you get Spanish. Everyone 
 
 ## Fondos
 
-Sólidos, degradados y fluidos. Cada fondo trae un acento que le queda: Aurora un índigo frío, Midnight un violeta, Océano un teal. Libre se ve de vidrio, no de naranja plano. Si eliges una paleta a mano, esa gana.
+Sólidos, degradados y fluidos. Rosa y Celeste van primero. Aurora un índigo frío, Midnight un violeta, Océano un teal. Libre se ve de vidrio, no de naranja plano. Si eliges una paleta a mano, esa gana.
 
 <p align="center">
   <img src="docs/bg-aurora.jpg" alt="Fondo fluido aurora" width="440">
@@ -44,7 +44,7 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 
 ## Qué hace
 
-- Portada aérea con mosaico pastel y dos bingos de muestra, editor en `/crear`
+- Portada aérea con brillo de borde butter-mint y dos bingos de muestra, editor en `/crear`
 - Inglés y español, con detector de idioma y palanca EN / ES
 - Grilla 4×4 o 5×5. El 5×5 guarda el centro Libre
 - Título (por defecto “Mi Bingo 2027”) y nombre o handle opcional
@@ -53,7 +53,7 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 - En el celular, cada casilla se edita en una hoja, sin tapar el tablero
 - Limpiar, con confirmación y deshacer
 - Modo Marcar para ir tachando el año, y resalta las líneas de bingo
-- Seis paletas, cuatro letras sans (Clara, Jakarta, Grotesk, Mono)
+- Paletas pastel (Rosa, Celeste) más Aurora, Midnight y Océano. Cinco letras sans, Bricolage por defecto
 - Se guarda en este navegador
 - Enlace para compartir: el otro ve el bingo, no lo edita
 - Wallpaper en PNG: celular, escritorio, post e historia
