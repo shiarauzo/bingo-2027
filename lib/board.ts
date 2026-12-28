@@ -5,11 +5,51 @@ import {
 } from "./backgrounds";
 import { GOALS_ES } from "./goals";
 
+export type GridSize = 4 | 5;
+
 export const GRID = 5;
 export const CELL_COUNT = GRID * GRID;
 export const CENTER_INDEX = 12;
 export const MAX_CHARS = 60;
 export const STORAGE_KEY = "bingo-2027";
+
+export function asGrid(value: unknown): GridSize {
+  return value === 4 ? 4 : 5;
+}
+
+export function cellCount(grid: GridSize): number {
+  return grid * grid;
+}
+
+export function centerIndex(grid: GridSize): number | null {
+  return grid === 5 ? CENTER_INDEX : null;
+}
+
+export function gridOf(values: { length: number }): GridSize {
+  return values.length === 16 ? 4 : 5;
+}
+
+export function isCenter(index: number, grid: GridSize = 5): boolean {
+  const center = centerIndex(grid);
+  return center != null && index === center;
+}
+
+export function editableIndexes(grid: GridSize = 5): number[] {
+  const center = centerIndex(grid);
+  return Array.from({ length: cellCount(grid) }, (_, i) => i).filter(
+    (i) => i !== center,
+  );
+}
+
+export function editableCount(grid: GridSize = 5): number {
+  return editableIndexes(grid).length;
+}
+
+export function cellNumber(index: number, grid: GridSize = 5): number {
+  const center = centerIndex(grid);
+  if (center == null || index < center) return index + 1;
+  return index;
+}
 
 export type ThemeId =
   | "papel"
@@ -38,6 +78,7 @@ export function sanitizeFont(raw: unknown): FontId {
 
 export type BoardState = {
   v: 1;
+  grid: GridSize;
   title: string;
   name: string;
   cells: string[];
@@ -51,14 +92,38 @@ export type BoardState = {
 
 export type Rng = () => number;
 
+function emptyCells(grid: GridSize): string[] {
+  return Array.from({ length: cellCount(grid) }, () => "");
+}
+
+function emptyDone(grid: GridSize): boolean[] {
+  const center = centerIndex(grid);
+  return Array.from({ length: cellCount(grid) }, (_, i) => i === center);
+}
+
+function emptyLocked(grid: GridSize): boolean[] {
+  return Array.from({ length: cellCount(grid) }, () => false);
+}
+
+function freezeCenterText(cells: string[], grid: GridSize) {
+  const center = centerIndex(grid);
+  if (center != null) cells[center] = "";
+}
+
+function freezeCenterDone(done: boolean[], grid: GridSize) {
+  const center = centerIndex(grid);
+  if (center != null) done[center] = true;
+}
+
 export function defaultBoard(): BoardState {
   return {
     v: 1,
+    grid: 5,
     title: "Mi Bingo 2027",
     name: "",
-    cells: Array.from({ length: CELL_COUNT }, () => ""),
-    done: Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX),
-    locked: Array.from({ length: CELL_COUNT }, () => false),
+    cells: emptyCells(5),
+    done: emptyDone(5),
+    locked: emptyLocked(5),
     theme: "papel",
     font: "clara",
     background: defaultBackground(),
@@ -66,14 +131,21 @@ export function defaultBoard(): BoardState {
   };
 }
 
-export function isCenter(index: number): boolean {
-  return index === CENTER_INDEX;
-}
-
-export function editableIndexes(): number[] {
-  return Array.from({ length: CELL_COUNT }, (_, i) => i).filter(
-    (i) => i !== CENTER_INDEX,
-  );
+export function resizeGrid(board: BoardState, nextGrid: GridSize): BoardState {
+  const from = asGrid(board.grid);
+  if (from === nextGrid) return { ...board, grid: nextGrid };
+  const texts = editableIndexes(from).map((i) => board.cells[i] ?? "");
+  const dones = editableIndexes(from).map((i) => Boolean(board.done[i]));
+  const locks = editableIndexes(from).map((i) => Boolean(board.locked[i]));
+  const cells = emptyCells(nextGrid);
+  const done = emptyDone(nextGrid);
+  const locked = emptyLocked(nextGrid);
+  editableIndexes(nextGrid).forEach((idx, i) => {
+    cells[idx] = texts[i] ?? "";
+    done[idx] = dones[i] ?? false;
+    locked[idx] = locks[i] ?? false;
+  });
+  return { ...board, grid: nextGrid, cells, done, locked };
 }
 
 export function normalizeCell(value: string): string {
@@ -81,9 +153,11 @@ export function normalizeCell(value: string): string {
 }
 
 export function usedGoals(cells: string[], skipIndex?: number): Set<string> {
+  const grid = gridOf(cells);
+  const center = centerIndex(grid);
   const used = new Set<string>();
   cells.forEach((cell, i) => {
-    if (i === skipIndex || i === CENTER_INDEX) return;
+    if (i === skipIndex || i === center) return;
     const text = cell.trim();
     if (text) used.add(text);
   });
@@ -107,10 +181,11 @@ export function fillEmptyCells(
   rng: Rng = Math.random,
   pool: readonly string[] = GOALS_ES,
 ): { cells: string[]; filled: number } {
+  const grid = gridOf(cells);
   const next = [...cells];
   const used = usedGoals(next);
   let filled = 0;
-  for (const i of editableIndexes()) {
+  for (const i of editableIndexes(grid)) {
     if (locked[i]) continue;
     if (next[i]?.trim()) continue;
     const goal = pickUnused(used, rng, pool);
@@ -119,7 +194,7 @@ export function fillEmptyCells(
     used.add(goal);
     filled += 1;
   }
-  next[CENTER_INDEX] = "";
+  freezeCenterText(next, grid);
   return { cells: next, filled };
 }
 
@@ -129,13 +204,14 @@ export function rerollUnlockedCells(
   rng: Rng = Math.random,
   pool: readonly string[] = GOALS_ES,
 ): { cells: string[]; changed: number } {
+  const grid = gridOf(cells);
   const next = [...cells];
   const used = new Set<string>();
-  for (const i of editableIndexes()) {
+  for (const i of editableIndexes(grid)) {
     if (locked[i] && next[i]?.trim()) used.add(next[i].trim());
   }
   let changed = 0;
-  for (const i of editableIndexes()) {
+  for (const i of editableIndexes(grid)) {
     if (locked[i]) continue;
     const goal = pickUnused(used, rng, pool);
     if (!goal) break;
@@ -143,7 +219,7 @@ export function rerollUnlockedCells(
     next[i] = goal;
     used.add(goal);
   }
-  next[CENTER_INDEX] = "";
+  freezeCenterText(next, grid);
   return { cells: next, changed };
 }
 
@@ -153,36 +229,41 @@ export function shuffleOneCell(
   rng: Rng = Math.random,
   pool: readonly string[] = GOALS_ES,
 ): string[] {
-  if (isCenter(index)) return cells;
+  const grid = gridOf(cells);
+  if (isCenter(index, grid)) return cells;
   const next = [...cells];
   const used = usedGoals(next, index);
   const current = next[index]?.trim();
   if (current) used.add(current);
   const goal = pickUnused(used, rng, pool);
   if (goal) next[index] = goal;
-  next[CENTER_INDEX] = "";
+  freezeCenterText(next, grid);
   return next;
 }
 
 export function clearBoard(board: BoardState): BoardState {
+  const grid = asGrid(board.grid);
   return {
     ...board,
-    cells: Array.from({ length: CELL_COUNT }, () => ""),
-    done: Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX),
-    locked: Array.from({ length: CELL_COUNT }, () => false),
+    grid,
+    cells: emptyCells(grid),
+    done: emptyDone(grid),
+    locked: emptyLocked(grid),
   };
 }
 
 export function emptyCount(cells: string[]): number {
-  return editableIndexes().filter((i) => !cells[i]?.trim()).length;
+  return editableIndexes(gridOf(cells)).filter((i) => !cells[i]?.trim()).length;
 }
 
 export function filledCount(cells: string[]): number {
-  return editableIndexes().filter((i) => Boolean(cells[i]?.trim())).length;
+  return editableIndexes(gridOf(cells)).filter((i) =>
+    Boolean(cells[i]?.trim()),
+  ).length;
 }
 
 export function markedCount(done: boolean[]): number {
-  return editableIndexes().filter((i) => done[i]).length;
+  return editableIndexes(gridOf(done)).filter((i) => done[i]).length;
 }
 
 export type BoardSnapshot = {
@@ -191,6 +272,7 @@ export type BoardSnapshot = {
   locked: boolean[];
   title: string;
   name: string;
+  grid: GridSize;
 };
 
 export function snapshotBoard(board: BoardSnapshot): BoardSnapshot {
@@ -200,6 +282,7 @@ export function snapshotBoard(board: BoardSnapshot): BoardSnapshot {
     locked: [...board.locked],
     title: board.title,
     name: board.name,
+    grid: asGrid(board.grid),
   };
 }
 
@@ -213,37 +296,39 @@ export function pushHistory(
 
 export type Line = { kind: "row" | "col" | "diag"; index: number; cells: number[] };
 
-export function allLines(): Line[] {
+export function allLines(grid: GridSize = 5): Line[] {
   const lines: Line[] = [];
-  for (let r = 0; r < GRID; r++) {
+  for (let r = 0; r < grid; r++) {
     lines.push({
       kind: "row",
       index: r,
-      cells: Array.from({ length: GRID }, (_, c) => r * GRID + c),
+      cells: Array.from({ length: grid }, (_, c) => r * grid + c),
     });
   }
-  for (let c = 0; c < GRID; c++) {
+  for (let c = 0; c < grid; c++) {
     lines.push({
       kind: "col",
       index: c,
-      cells: Array.from({ length: GRID }, (_, r) => r * GRID + c),
+      cells: Array.from({ length: grid }, (_, r) => r * grid + c),
     });
   }
   lines.push({
     kind: "diag",
     index: 0,
-    cells: [0, 6, 12, 18, 24],
+    cells: Array.from({ length: grid }, (_, i) => i * grid + i),
   });
   lines.push({
     kind: "diag",
     index: 1,
-    cells: [4, 8, 12, 16, 20],
+    cells: Array.from({ length: grid }, (_, i) => i * grid + (grid - 1 - i)),
   });
   return lines;
 }
 
 export function completedLines(done: boolean[]): Line[] {
-  return allLines().filter((line) => line.cells.every((i) => done[i]));
+  return allLines(gridOf(done)).filter((line) =>
+    line.cells.every((i) => done[i]),
+  );
 }
 
 export function cellsInCompletedLines(done: boolean[]): Set<number> {
@@ -254,18 +339,27 @@ export function cellsInCompletedLines(done: boolean[]): Set<number> {
   return set;
 }
 
+function readGrid(data: Partial<BoardState>): GridSize {
+  if (data.grid === 4 || data.grid === 5) return data.grid;
+  if (Array.isArray(data.cells) && data.cells.length === 16) return 4;
+  return 5;
+}
+
 export function sanitizeBoard(raw: unknown): BoardState | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Partial<BoardState>;
   const base = defaultBoard();
-  const cells = Array.from({ length: CELL_COUNT }, (_, i) =>
-    i === CENTER_INDEX ? "" : normalizeCell(String(data.cells?.[i] ?? "")),
+  const grid = readGrid(data);
+  const center = centerIndex(grid);
+  const n = cellCount(grid);
+  const cells = Array.from({ length: n }, (_, i) =>
+    i === center ? "" : normalizeCell(String(data.cells?.[i] ?? "")),
   );
-  const done = Array.from({ length: CELL_COUNT }, (_, i) =>
-    i === CENTER_INDEX ? true : Boolean(data.done?.[i]),
+  const done = Array.from({ length: n }, (_, i) =>
+    i === center ? true : Boolean(data.done?.[i]),
   );
-  const locked = Array.from({ length: CELL_COUNT }, (_, i) =>
-    i === CENTER_INDEX ? false : Boolean(data.locked?.[i]),
+  const locked = Array.from({ length: n }, (_, i) =>
+    i === center ? false : Boolean(data.locked?.[i]),
   );
   const theme: ThemeId = [
     "papel",
@@ -280,6 +374,7 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
   const font = sanitizeFont(data.font);
   return {
     v: 1,
+    grid,
     title: normalizeCell(String(data.title ?? base.title)) || base.title,
     name: String(data.name ?? "").slice(0, 40),
     cells,

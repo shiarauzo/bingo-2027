@@ -2,9 +2,10 @@
 
 import { Popover } from "@base-ui/react/popover";
 import type { BackgroundState } from "@/lib/backgrounds";
-import type { FontId, ThemeId } from "@/lib/board";
+import { type FontId, type GridSize, type ThemeId, editableCount } from "@/lib/board";
 import type { Mode } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
+import { GridToggle } from "./grid-toggle";
 import { IconMore } from "./icons";
 import { LangToggle } from "./lang-toggle";
 import { LookPanel } from "./look-panel";
@@ -14,9 +15,11 @@ type LookProps = {
   theme: ThemeId;
   font: FontId;
   background: BackgroundState;
+  grid: GridSize;
   onTheme: (id: ThemeId) => void;
   onFont: (id: FontId) => void;
   onBackground: (next: BackgroundState) => void;
+  onGrid: (grid: GridSize) => void;
 };
 
 type Props = {
@@ -47,9 +50,12 @@ function MoreBody({
   look,
 }: Omit<Props, "open" | "onOpenChange">) {
   const copy = useCopy();
-  const progress = mode === "check" ? `${marked}/24` : `${filled}/24`;
+  const total = editableCount(look.grid);
+  const progress = mode === "check" ? `${marked}/${total}` : `${filled}/${total}`;
   const progressLabel =
-    mode === "check" ? copy.markedOf(marked) : copy.filledOf(filled);
+    mode === "check"
+      ? copy.markedOf(marked, total)
+      : copy.filledOf(filled, total);
 
   return (
     <div className="more">
@@ -77,6 +83,9 @@ function MoreBody({
         </span>
       </div>
       <div className="more-list">
+        <div className="more-grid">
+          <GridToggle grid={look.grid} onGrid={look.onGrid} />
+        </div>
         <button type="button" className="more-row" onClick={onRandom}>
           <span>{copy.random}</span>
           <span className="more-hint">{copy.randomHint}</span>

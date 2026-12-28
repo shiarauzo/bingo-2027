@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
-import { CENTER_INDEX, MAX_CHARS, isCenter } from "@/lib/board";
+import { MAX_CHARS, asGrid, cellNumber, isCenter } from "@/lib/board";
 import { canvasMeasure, fitText } from "@/lib/fit-text";
 import { getFont } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
@@ -23,6 +23,7 @@ export function BingoCell({
   sheetEdit = false,
   onEditCell,
 }: Props) {
+  const grid = asGrid(useBoardStore((s) => s.grid));
   const text = useBoardStore((s) => s.cells[index]);
   const done = useBoardStore((s) => s.done[index]);
   const locked = useBoardStore((s) => s.locked[index]);
@@ -35,7 +36,7 @@ export function BingoCell({
   const shuffleCell = useBoardStore((s) => s.shuffleCell);
   const copy = useCopy();
 
-  const free = isCenter(index);
+  const free = isCenter(index, grid);
   const areaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const longPress = useRef<number | null>(null);
@@ -96,7 +97,7 @@ export function BingoCell({
     };
   }, []);
 
-  const number = index < CENTER_INDEX ? index + 1 : index;
+  const number = cellNumber(index, grid);
   const label = free
     ? copy.freeAria
     : text

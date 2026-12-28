@@ -417,6 +417,10 @@ select {
   aspect-ratio: 1;
 }
 
+.board[data-grid="4"] {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .cell {
   position: relative;
   display: flex;
@@ -805,6 +809,26 @@ select {
   gap: 14px;
   width: 100%;
   padding: 4px 0;
+}
+
+.look-grid,
+.more-grid {
+  display: flex;
+  width: 100%;
+}
+
+.look-grid .segment,
+.more-grid .segment {
+  width: 100%;
+}
+
+.look-grid .segment button,
+.more-grid .segment button {
+  flex: 1;
+}
+
+.more-grid {
+  padding: 2px 4px 8px;
 }
 
 .bg-picker {

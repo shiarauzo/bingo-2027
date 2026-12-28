@@ -59,10 +59,11 @@ export type Copy = {
   randomHint: string;
   fillAll: string;
   look: string;
+  grid: string;
   clear: string;
   language: string;
-  markedOf: (n: number) => string;
-  filledOf: (n: number) => string;
+  markedOf: (n: number, total?: number) => string;
+  filledOf: (n: number, total?: number) => string;
   markHint: string;
   bingo: string;
   lines: (n: number) => string;
@@ -172,10 +173,11 @@ export const COPY: Record<Locale, Copy> = {
     randomHint: "llenar vacías",
     fillAll: "Rellenar todo",
     look: "Apariencia",
+    grid: "Grilla",
     clear: "Limpiar",
     language: "Idioma",
-    markedOf: (n) => `${n} de 24 casillas marcadas`,
-    filledOf: (n) => `${n} de 24 casillas con meta`,
+    markedOf: (n, total = 24) => `${n} de ${total} casillas marcadas`,
+    filledOf: (n, total = 24) => `${n} de ${total} casillas con meta`,
     markHint: "Toca una casilla cuando la cumplas",
     bingo: "Bingo",
     lines: (n) => `${n} líneas`,
@@ -238,7 +240,7 @@ export const COPY: Record<Locale, Copy> = {
     anotherColor: "Otro color",
     removeColor: "Quitar",
     colorN: (n) => `Color ${n}`,
-    gridAria: "Bingo de metas, cinco por cinco",
+    gridAria: "Bingo de metas",
     emptyHint: "vacía",
     previewAria: "Ejemplo de Bingo 2027",
   },
@@ -283,10 +285,11 @@ export const COPY: Record<Locale, Copy> = {
     randomHint: "fill empty",
     fillAll: "Fill all",
     look: "Appearance",
+    grid: "Grid",
     clear: "Clear",
     language: "Language",
-    markedOf: (n) => `${n} of 24 squares marked`,
-    filledOf: (n) => `${n} of 24 squares with a goal`,
+    markedOf: (n, total = 24) => `${n} of ${total} squares marked`,
+    filledOf: (n, total = 24) => `${n} of ${total} squares with a goal`,
     markHint: "Tap a square when you do it",
     bingo: "Bingo",
     lines: (n) => `${n} lines`,
@@ -349,7 +352,7 @@ export const COPY: Record<Locale, Copy> = {
     anotherColor: "Another color",
     removeColor: "Remove",
     colorN: (n) => `Color ${n}`,
-    gridAria: "Goals bingo, five by five",
+    gridAria: "Goals bingo",
     emptyHint: "empty",
     previewAria: "Bingo 2027 example",
   },

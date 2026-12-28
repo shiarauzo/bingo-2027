@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CENTER_INDEX, MAX_CHARS, isCenter } from "@/lib/board";
+import {
+  MAX_CHARS,
+  asGrid,
+  cellCount,
+  cellNumber,
+  isCenter,
+} from "@/lib/board";
 import { toastUndo } from "@/lib/undo-toast";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
@@ -13,19 +19,17 @@ type Props = {
   onIndexChange: (index: number | null) => void;
 };
 
-function cellNumber(index: number) {
-  return index < CENTER_INDEX ? index + 1 : index;
-}
-
-function nextEditable(index: number) {
-  for (let step = 1; step < 25; step++) {
-    const next = (index + step) % 25;
-    if (!isCenter(next)) return next;
+function nextEditable(index: number, grid: ReturnType<typeof asGrid>) {
+  const n = cellCount(grid);
+  for (let step = 1; step < n; step++) {
+    const next = (index + step) % n;
+    if (!isCenter(next, grid)) return next;
   }
   return index;
 }
 
 export function CellEditor({ index, onIndexChange }: Props) {
+  const grid = asGrid(useBoardStore((s) => s.grid));
   const text = useBoardStore((s) => (index == null ? "" : s.cells[index]));
   const locked = useBoardStore((s) => (index == null ? false : s.locked[index]));
   const setCell = useBoardStore((s) => s.setCell);
@@ -49,7 +53,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
       onOpenChange={(next) => {
         if (!next) onIndexChange(null);
       }}
-      title={index == null ? copy.cell : copy.cellN(cellNumber(index))}
+      title={index == null ? copy.cell : copy.cellN(cellNumber(index, grid))}
     >
       {index == null ? null : (
         <>
@@ -61,7 +65,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
               maxLength={MAX_CHARS}
               rows={4}
               enterKeyHint="done"
-              aria-label={copy.cellGoalAria(cellNumber(index))}
+              aria-label={copy.cellGoalAria(cellNumber(index, grid))}
               placeholder={copy.writeGoal}
               onChange={(e) => setCell(index, e.target.value)}
             />
@@ -103,7 +107,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
             <button
               type="button"
               className="btn"
-              onClick={() => onIndexChange(nextEditable(index))}
+              onClick={() => onIndexChange(nextEditable(index, grid))}
             >
               {copy.next}
             </button>

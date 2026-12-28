@@ -7,7 +7,12 @@ import {
   rgba,
   type AccentTone,
 } from "./backgrounds";
-import { CELL_COUNT, GRID, isCenter, type BoardState } from "./board";
+import {
+  asGrid,
+  cellCount,
+  isCenter,
+  type BoardState,
+} from "./board";
 import { canvasMeasure, fitText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
@@ -348,17 +353,19 @@ function drawBoard(
   inkLight: boolean,
   tone: AccentTone,
 ) {
-  const cell = (size - gap * (GRID - 1)) / GRID;
+  const grid = asGrid(board.grid);
+  const n = cellCount(grid);
+  const cell = (size - gap * (grid - 1)) / grid;
   const radius = Math.max(10, cell * 0.08);
   const measureAt = canvasMeasure(ctx, family, 500);
 
-  for (let i = 0; i < CELL_COUNT; i++) {
-    const col = i % GRID;
-    const row = Math.floor(i / GRID);
+  for (let i = 0; i < n; i++) {
+    const col = i % grid;
+    const row = Math.floor(i / grid);
     const cx = x + col * (cell + gap);
     const cy = y + row * (cell + gap);
     const done = board.done[i];
-    const free = isCenter(i);
+    const free = isCenter(i, grid);
 
     if (free) {
       ctx.fillStyle = glass ? rgba(tone.free, 0.82) : tone.free;

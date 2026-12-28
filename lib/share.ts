@@ -1,7 +1,9 @@
 import {
-  CELL_COUNT,
-  CENTER_INDEX,
   type BoardState,
+  type GridSize,
+  asGrid,
+  cellCount,
+  centerIndex,
   defaultBoard,
   editableIndexes,
   sanitizeBoard,
@@ -13,6 +15,7 @@ import {
 
 type Payload = {
   v: 1;
+  g?: GridSize;
   t: string;
   n: string;
   c: string[];
@@ -24,33 +27,45 @@ type Payload = {
   al?: 1;
 };
 
-function packBits(flags: boolean[]): number {
+function packBits(flags: boolean[], grid: GridSize): number {
   let bits = 0;
-  editableIndexes().forEach((cellIndex, bit) => {
+  editableIndexes(grid).forEach((cellIndex, bit) => {
     if (flags[cellIndex]) bits |= 1 << bit;
   });
   return bits;
 }
 
-function unpackBits(bits: number): boolean[] {
-  const flags = Array.from({ length: CELL_COUNT }, (_, i) => i === CENTER_INDEX);
-  editableIndexes().forEach((cellIndex, bit) => {
+function unpackBits(bits: number, grid: GridSize): boolean[] {
+  const center = centerIndex(grid);
+  const flags = Array.from(
+    { length: cellCount(grid) },
+    (_, i) => i === center,
+  );
+  editableIndexes(grid).forEach((cellIndex, bit) => {
     flags[cellIndex] = Boolean(bits & (1 << bit));
   });
   return flags;
 }
 
+function payloadGrid(payload: Payload): GridSize {
+  if (payload.g === 4 || payload.g === 5) return payload.g;
+  if (Array.isArray(payload.c) && payload.c.length === 16) return 4;
+  return 5;
+}
+
 export function encodeBoard(board: BoardState): string {
+  const grid = asGrid(board.grid);
   const payload: Payload = {
     v: 1,
     t: board.title,
     n: board.name,
-    c: editableIndexes().map((i) => board.cells[i] ?? ""),
-    d: packBits(board.done),
-    k: packBits(board.locked),
+    c: editableIndexes(grid).map((i) => board.cells[i] ?? ""),
+    d: packBits(board.done, grid),
+    k: packBits(board.locked, grid),
     th: board.theme,
     f: board.font,
     bg: board.background,
+    ...(grid === 4 ? { g: 4 as const } : {}),
     ...(board.accentLocked ? { al: 1 as const } : {}),
   };
   return compressToEncodedURIComponent(JSON.stringify(payload));
@@ -62,17 +77,19 @@ export function decodeBoard(encoded: string): BoardState | null {
     if (!json) return null;
     const payload = JSON.parse(json) as Payload;
     if (!payload || payload.v !== 1 || !Array.isArray(payload.c)) return null;
-    const cells = Array.from({ length: CELL_COUNT }, () => "");
-    editableIndexes().forEach((cellIndex, i) => {
+    const grid = payloadGrid(payload);
+    const cells = Array.from({ length: cellCount(grid) }, () => "");
+    editableIndexes(grid).forEach((cellIndex, i) => {
       cells[cellIndex] = String(payload.c[i] ?? "");
     });
     return sanitizeBoard({
       v: 1,
+      grid,
       title: payload.t,
       name: payload.n,
       cells,
-      done: unpackBits(payload.d ?? 0),
-      locked: unpackBits(payload.k ?? 0),
+      done: unpackBits(payload.d ?? 0, grid),
+      locked: unpackBits(payload.k ?? 0, grid),
       theme: payload.th,
       font: payload.f,
       background: payload.bg,
