@@ -7,19 +7,20 @@ import {
   SOLIDS,
   isHex,
 } from "@/lib/backgrounds";
+import { useCopy } from "@/store/use-locale";
 
 type Props = {
   value: BackgroundState;
   onChange: (next: BackgroundState) => void;
 };
 
-const KINDS: { id: BackgroundState["kind"]; label: string }[] = [
-  { id: "solid", label: "Color" },
-  { id: "gradient", label: "Degradado" },
-  { id: "fluid", label: "Fluido" },
-];
-
 export function BackgroundPicker({ value, onChange }: Props) {
+  const copy = useCopy();
+  const kinds: { id: BackgroundState["kind"]; label: string }[] = [
+    { id: "solid", label: copy.bgSolid },
+    { id: "gradient", label: copy.bgGradient },
+    { id: "fluid", label: copy.bgFluid },
+  ];
   const customColors =
     value.kind === "fluid" && value.id === "custom"
       ? value.colors ?? ["#FFB38A", "#C5B4EA"]
@@ -27,8 +28,8 @@ export function BackgroundPicker({ value, onChange }: Props) {
 
   return (
     <div className="bg-picker">
-      <div className="segment" role="group" aria-label="Tipo de fondo">
-        {KINDS.map((kind) => (
+      <div className="segment" role="group" aria-label={copy.bgKind}>
+        {kinds.map((kind) => (
           <button
             key={kind.id}
             type="button"
@@ -48,7 +49,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
       </div>
 
       {value.kind === "solid" ? (
-        <div className="swatches" role="group" aria-label="Color de fondo">
+        <div className="swatches" role="group" aria-label={copy.bgColor}>
           {SOLIDS.map((item) => (
             <button
               key={item.id}
@@ -64,7 +65,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
       ) : null}
 
       {value.kind === "gradient" ? (
-        <div className="swatches bg-swatches" role="group" aria-label="Degradado">
+        <div className="swatches bg-swatches" role="group" aria-label={copy.bgGradient}>
           {GRADIENTS.map((item) => (
             <button
               key={item.id}
@@ -81,7 +82,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
 
       {value.kind === "fluid" ? (
         <>
-          <div className="swatches bg-swatches" role="group" aria-label="Fluido">
+          <div className="swatches bg-swatches" role="group" aria-label={copy.bgFluid}>
             {FLUIDS.map((item) => (
               <button
                 key={item.id}
@@ -98,7 +99,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
             <button
               type="button"
               className={`swatch swatch-wide ${value.id === "custom" ? "is-on" : ""}`}
-              aria-label="Tuya"
+              aria-label={copy.yours}
               aria-pressed={value.id === "custom"}
               style={{
                 background: `linear-gradient(135deg, ${customColors.join(",")})`,
@@ -116,7 +117,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
             <div className="custom-colors">
               {customColors.map((color, i) => (
                 <label key={i} className="color-field">
-                  <span className="sr-only">Color {i + 1}</span>
+                  <span className="sr-only">{copy.colorN(i + 1)}</span>
                   <input
                     type="color"
                     value={isHex(color) ? color : "#FFB38A"}
@@ -140,7 +141,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
                     })
                   }
                 >
-                  Otro color
+                  {copy.anotherColor}
                 </button>
               ) : null}
               {customColors.length > 2 ? (
@@ -155,7 +156,7 @@ export function BackgroundPicker({ value, onChange }: Props) {
                     })
                   }
                 >
-                  Quitar
+                  {copy.removeColor}
                 </button>
               ) : null}
             </div>

@@ -9,7 +9,9 @@ import {
 } from "./backgrounds";
 import { CELL_COUNT, GRID, isCenter, type BoardState } from "./board";
 import { canvasMeasure, fitText } from "./fit-text";
+import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
+import { useLocaleStore } from "@/store/use-locale";
 
 export type WallpaperPresetId = "phone" | "desktop" | "square" | "story";
 
@@ -289,7 +291,7 @@ export async function renderWallpaper(
   const titleY = originY + L.kickerSize + 16 + L.titleSize * 0.85;
   drawCenteredText(
     ctx,
-    board.title || "Mi Bingo 2027",
+    board.title || defaultTitle(useLocaleStore.getState().locale),
     cx,
     titleY,
     contentW,
@@ -397,7 +399,11 @@ function drawBoard(
       ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, ui-sans-serif, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Libre", cx + cell / 2, cy + cell * 0.7);
+      ctx.fillText(
+        COPY[useLocaleStore.getState().locale].free,
+        cx + cell / 2,
+        cy + cell * 0.7,
+      );
     } else {
       const text = board.cells[i] ?? "";
       const fitted = fitText({

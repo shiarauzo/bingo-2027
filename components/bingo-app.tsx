@@ -15,9 +15,11 @@ import {
   filledCount,
   markedCount,
 } from "@/lib/board";
+import { defaultTitle, isDefaultTitle } from "@/lib/i18n";
 import { toastUndo } from "@/lib/undo-toast";
 import { THEMES, getFont, themeVars } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
+import { useCopy, useLocaleStore } from "@/store/use-locale";
 import { BingoBurst } from "./bingo-burst";
 import { BingoGrid } from "./bingo-grid";
 import { CellEditor } from "./cell-editor";
@@ -53,6 +55,7 @@ export function BingoApp() {
   const shareError = useBoardStore((s) => s.shareError);
   const dismissShareError = useBoardStore((s) => s.dismissShareError);
   const undo = useBoardStore((s) => s.undo);
+  const copy = useCopy();
 
   const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
@@ -63,7 +66,11 @@ export function BingoApp() {
   const [cellIndex, setCellIndex] = useState<number | null>(null);
 
   useEffect(() => {
+    useLocaleStore.getState().hydrate();
     useBoardStore.getState().hydrate();
+    const locale = useLocaleStore.getState().locale;
+    const current = useBoardStore.getState();
+    if (isDefaultTitle(current.title)) current.setTitle(defaultTitle(locale));
     const onHash = () => useBoardStore.getState().hydrate();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -78,11 +85,11 @@ export function BingoApp() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, [contenteditable='true']")) return;
       event.preventDefault();
-      if (undo()) toast("Deshecho");
+      if (undo()) toast(copy.undone);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo]);
+  }, [undo, copy.undone]);
 
   const themeDef = THEMES.find((t) => t.id === theme) ?? THEMES[0];
   const fontDef = getFont(font);
@@ -99,17 +106,17 @@ export function BingoApp() {
 
   const onRandom = () => {
     if (vacancies === 0) {
-      toast("No hay casillas vacías");
+      toast(copy.noEmpty);
       return;
     }
     const added = fillEmpty();
-    toastUndo(added === 1 ? "Llené 1 casilla" : `Llené ${added} casillas`);
+    toastUndo(copy.filledToast(added));
   };
 
   const onReroll = () => {
     const changed = rerollAll();
-    if (changed) toastUndo("Nuevas metas");
-    else toast("Nada que cambiar");
+    if (changed) toastUndo(copy.newGoals);
+    else toast(copy.nothingToChange);
   };
 
   const look = {
@@ -160,7 +167,7 @@ export function BingoApp() {
               className="btn mode-pill"
               onClick={() => setMode("edit")}
             >
-              Marcar {marked}/24
+              {copy.mark} {marked}/24
             </button>
           ) : null}
           <button
@@ -169,7 +176,7 @@ export function BingoApp() {
             onClick={() => setShareOpen(true)}
           >
             <IconShare size={16} />
-            Compartir
+            {copy.share}
           </button>
           <button
             type="button"
@@ -177,7 +184,7 @@ export function BingoApp() {
             onClick={() => setDownloadOpen(true)}
           >
             <IconDownload size={16} />
-            Descargar
+            {copy.download}
           </button>
           {readOnly ? null : (
             <MoreMenu
@@ -212,20 +219,20 @@ export function BingoApp() {
 
       {shareError ? (
         <div className="banner glass" role="alert">
-          <p>Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.</p>
+          <p>{copy.shareError}</p>
           <button
             type="button"
             className="btn btn-primary"
             onClick={dismissShareError}
           >
-            Quitar el enlace
+            {copy.dismissShare}
           </button>
         </div>
       ) : null}
 
       {readOnly ? (
         <div className="banner glass">
-          <p>Estás viendo un bingo compartido.</p>
+          <p>{copy.sharedBanner}</p>
           <button
             type="button"
             className="btn btn-primary"
@@ -234,7 +241,7 @@ export function BingoApp() {
               router.push("/crear");
             }}
           >
-            Haz el tuyo
+            {copy.makeMine}
           </button>
         </div>
       ) : null}
@@ -247,10 +254,10 @@ export function BingoApp() {
                 className="title-input"
                 value={title}
                 maxLength={48}
-                aria-label="Título del bingo"
+                aria-label={copy.titleAria}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => {
-                  if (!title.trim()) setTitle("Mi Bingo 2027");
+                  if (!title.trim()) setTitle(defaultTitle(useLocaleStore.getState().locale));
                 }}
               />
               <span className="char-count">{title.length}/48</span>
@@ -264,8 +271,8 @@ export function BingoApp() {
                 className="name-input"
                 value={name}
                 maxLength={40}
-                aria-label="Nombre o handle, opcional"
-                placeholder="tu nombre o @handle"
+                aria-label={copy.nameAria}
+                placeholder={copy.namePlaceholder}
                 onChange={(e) => setName(e.target.value)}
               />
               <span className="char-count">{name.length}/40</span>
@@ -286,11 +293,11 @@ export function BingoApp() {
           aria-live="polite"
         >
           {bingoLines.length === 1
-            ? "Bingo"
+            ? copy.bingo
             : bingoLines.length > 1
-              ? `${bingoLines.length} líneas`
+              ? copy.lines(bingoLines.length)
               : mode === "check" && !readOnly
-                ? "Toca una casilla cuando la cumplas"
+                ? copy.markHint
                 : "\u00a0"}
         </p>
       </main>

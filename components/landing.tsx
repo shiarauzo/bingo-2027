@@ -9,31 +9,17 @@ import {
 } from "@/lib/backgrounds";
 import { AppBackground } from "./fluid-bg";
 import { LandingPreview } from "./landing-preview";
+import { LangToggle } from "./lang-toggle";
 import { Mark } from "./mark";
+import { defaultTitle } from "@/lib/i18n";
+import { useCopy, useLocaleStore } from "@/store/use-locale";
 
 const AURORA = { kind: "fluid" as const, id: "aurora" };
 const GITHUB = "https://github.com/shiarauzo/bingo-2027";
 
-const BENTO = [
-  {
-    title: "150+ ideas aleatorias",
-    body: "Aleatorio llena las casillas vacías con metas en español, sin repetir.",
-  },
-  {
-    title: "Fondos fluidos tipo iPhone",
-    body: "Aurora, Midnight, Océano y más. El acento se acomoda solo al fondo.",
-  },
-  {
-    title: "Wallpapers listos",
-    body: "Celular 1179×2556, escritorio 2560×1440, historia y post. Un PNG nítido.",
-  },
-  {
-    title: "Comparte con un link",
-    body: "Sin cuentas. El otro ve tu bingo, no lo edita.",
-  },
-];
-
 export function Landing() {
+  const copy = useCopy();
+  const locale = useLocaleStore((s) => s.locale);
   const resolved = resolveBackground(AURORA);
   const tone = accentForBackground(AURORA);
 
@@ -62,11 +48,12 @@ export function Landing() {
             <span className="brand-name">Bingo 2027</span>
           </Link>
           <div className="land-nav-actions">
+            <LangToggle />
             <a className="btn" href={GITHUB} rel="noreferrer" target="_blank">
-              GitHub
+              {copy.github}
             </a>
             <Link className="btn btn-primary" href="/crear">
-              Crear mi bingo
+              {copy.cta}
             </Link>
           </div>
         </div>
@@ -75,17 +62,14 @@ export function Landing() {
       <main>
         <section className="land-hero">
           <div className="land-copy">
-            <h1>Tu 2027 en un tablero de bingo</h1>
-            <p className="land-sub">
-              5×5 con centro libre, fondos fluidos tipo iPhone y wallpaper listo
-              para descargar — gratis y sin registro.
-            </p>
+            <h1>{copy.heroTitle}</h1>
+            <p className="land-sub">{copy.heroSub}</p>
             <div className="land-cta-row">
               <Link className="btn btn-primary" href="/crear">
-                Crear mi bingo
+                {copy.cta}
               </Link>
               <a className="land-secondary" href="#ejemplo">
-                Ver ejemplo
+                {copy.seeExample}
               </a>
             </div>
           </div>
@@ -95,15 +79,15 @@ export function Landing() {
               <div className="phone-notch" />
               <div className="phone-screen">
                 <p className="phone-kicker">Bingo 2027</p>
-                <p className="phone-title">Mi Bingo 2027</p>
+                <p className="phone-title">{defaultTitle(locale)}</p>
                 <LandingPreview compact />
               </div>
             </div>
           </div>
         </section>
 
-        <section className="land-bento" aria-label="Qué incluye">
-          {BENTO.map((card) => (
+        <section className="land-bento" aria-label={copy.bentoLabel}>
+          {copy.bento.map((card) => (
             <article className="land-card glass" key={card.title}>
               <h2>{card.title}</h2>
               <p>{card.body}</p>
@@ -112,9 +96,9 @@ export function Landing() {
         </section>
 
         <section className="land-bottom">
-          <h2>Empieza tu Bingo 2027 ahora</h2>
+          <h2>{copy.bottomCta}</h2>
           <Link className="btn btn-primary" href="/crear">
-            Crear mi bingo
+            {copy.cta}
           </Link>
         </section>
       </main>

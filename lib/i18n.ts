@@ -282,7 +282,7 @@ export const COPY: Record<Locale, Copy> = {
     random: "Random",
     randomHint: "fill empty",
     fillAll: "Fill all",
-    look: "Look",
+    look: "Appearance",
     clear: "Clear",
     language: "Language",
     markedOf: (n) => `${n} of 24 squares marked`,

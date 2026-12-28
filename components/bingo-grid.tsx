@@ -3,6 +3,7 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { CELL_COUNT, cellsInCompletedLines, isCenter } from "@/lib/board";
 import { useBoardStore } from "@/store/use-board";
+import { useCopy } from "@/store/use-locale";
 import { BingoCell } from "./bingo-cell";
 import { useSheetEdit } from "./sheet";
 
@@ -49,6 +50,7 @@ type Props = {
 export function BingoGrid({ onEditCell }: Props) {
   const done = useBoardStore((s) => s.done);
   const inLine = cellsInCompletedLines(done);
+  const copy = useCopy();
   const sheetEdit = useSheetEdit();
   const [enter, setEnter] = useState(true);
 
@@ -76,7 +78,7 @@ export function BingoGrid({ onEditCell }: Props) {
     <div
       className="board"
       role="grid"
-      aria-label="Bingo de metas, cinco por cinco"
+      aria-label={copy.gridAria}
       data-enter={enter ? "true" : undefined}
       onKeyDown={onKeyDown}
     >

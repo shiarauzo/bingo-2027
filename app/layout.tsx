@@ -36,16 +36,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Bingo 2027",
   description:
-    "Tu 2027 en un tablero de bingo. 5×5 con centro libre, fondos fluidos y wallpaper listo para descargar.",
+    "Your 2027 on a bingo board. 5×5 with a free center, iPhone-style fluid backgrounds, and wallpapers ready to download.",
   applicationName: "Bingo 2027",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Bingo 2027",
     description:
-      "Tu 2027 en un tablero de bingo. 5×5 con centro libre, fondos fluidos y wallpaper listo para descargar.",
+      "Your 2027 on a bingo board. 5×5 with a free center, iPhone-style fluid backgrounds, and wallpapers ready to download.",
     url: SITE,
     siteName: "Bingo 2027",
-    locale: "es_PE",
+    locale: "en_US",
     type: "website",
     images: [
       {
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Bingo 2027",
     description:
-      "Tu 2027 en un tablero de bingo. 5×5 con centro libre, fondos fluidos y wallpaper listo para descargar.",
+      "Your 2027 on a bingo board. 5×5 with a free center, iPhone-style fluid backgrounds, and wallpapers ready to download.",
     images: ["/og.jpg"],
   },
   appleWebApp: {
@@ -85,7 +85,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
-      lang="es"
+      lang="en"
       className={`${inter.variable} ${jakarta.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">

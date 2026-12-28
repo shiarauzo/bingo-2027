@@ -5,6 +5,7 @@ import { CENTER_INDEX, MAX_CHARS, isCenter } from "@/lib/board";
 import { canvasMeasure, fitText } from "@/lib/fit-text";
 import { getFont } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
+import { useCopy } from "@/store/use-locale";
 import { IconDice, IconLock, IconStar } from "./icons";
 
 type Props = {
@@ -32,6 +33,7 @@ export function BingoCell({
   const toggleDone = useBoardStore((s) => s.toggleDone);
   const toggleLock = useBoardStore((s) => s.toggleLock);
   const shuffleCell = useBoardStore((s) => s.shuffleCell);
+  const copy = useCopy();
 
   const free = isCenter(index);
   const areaRef = useRef<HTMLDivElement>(null);
@@ -94,11 +96,12 @@ export function BingoCell({
     };
   }, []);
 
+  const number = index < CENTER_INDEX ? index + 1 : index;
   const label = free
-    ? "Libre, casilla del centro"
+    ? copy.freeAria
     : text
-      ? `Casilla ${index < CENTER_INDEX ? index + 1 : index}: ${text}`
-      : `Casilla ${index < CENTER_INDEX ? index + 1 : index}, vacía`;
+      ? copy.cellFilledAria(number, text)
+      : copy.cellEmptyAria(number);
 
   const startPress = () => {
     if (readOnly || free || mode === "check") return;
@@ -127,7 +130,7 @@ export function BingoCell({
         style={delay}
       >
         <IconStar size={22} />
-        <span>Libre</span>
+        <span>{copy.free}</span>
       </div>
     );
   }
@@ -165,7 +168,7 @@ export function BingoCell({
           {text ? (
             <span className="cell-text">{text}</span>
           ) : (
-            <span className="cell-empty">meta</span>
+            <span className="cell-empty">{copy.goalPlaceholder}</span>
           )}
         </div>
       </button>
@@ -193,7 +196,7 @@ export function BingoCell({
           rows={3}
           spellCheck
           aria-label={label}
-          placeholder="meta"
+          placeholder={copy.goalPlaceholder}
           onChange={(e) => {
             if (pressed.current) return;
             setCell(index, e.target.value);
@@ -211,7 +214,7 @@ export function BingoCell({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Cambiar esta meta"
+            aria-label={copy.shuffleGoal}
             onClick={(e) => {
               e.stopPropagation();
               shuffleCell(index);
@@ -222,7 +225,7 @@ export function BingoCell({
           <button
             type="button"
             className={`icon-btn ${locked ? "is-on" : ""}`}
-            aria-label={locked ? "Quitar fijo" : "Fijar casilla"}
+            aria-label={locked ? copy.unlock : copy.lock}
             aria-pressed={locked}
             onClick={(e) => {
               e.stopPropagation();

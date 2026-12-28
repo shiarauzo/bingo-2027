@@ -4,7 +4,9 @@ import { Popover } from "@base-ui/react/popover";
 import type { BackgroundState } from "@/lib/backgrounds";
 import type { FontId, ThemeId } from "@/lib/board";
 import type { Mode } from "@/store/use-board";
+import { useCopy } from "@/store/use-locale";
 import { IconMore } from "./icons";
+import { LangToggle } from "./lang-toggle";
 import { LookPanel } from "./look-panel";
 import { Sheet, useNarrow } from "./sheet";
 
@@ -44,23 +46,22 @@ function MoreBody({
   onClear,
   look,
 }: Omit<Props, "open" | "onOpenChange">) {
+  const copy = useCopy();
   const progress = mode === "check" ? `${marked}/24` : `${filled}/24`;
   const progressLabel =
-    mode === "check"
-      ? `${marked} de 24 casillas marcadas`
-      : `${filled} de 24 casillas con meta`;
+    mode === "check" ? copy.markedOf(marked) : copy.filledOf(filled);
 
   return (
     <div className="more">
       <div className="more-mode">
-        <div className="segment" role="group" aria-label="Modo">
+        <div className="segment" role="group" aria-label={copy.mode}>
           <button
             type="button"
             className={mode === "edit" ? "is-on" : ""}
             aria-pressed={mode === "edit"}
             onClick={() => onMode("edit")}
           >
-            Editar
+            {copy.edit}
           </button>
           <button
             type="button"
@@ -68,7 +69,7 @@ function MoreBody({
             aria-pressed={mode === "check"}
             onClick={() => onMode("check")}
           >
-            Marcar
+            {copy.mark}
           </button>
         </div>
         <span className="stat" aria-live="polite" aria-label={progressLabel}>
@@ -77,11 +78,11 @@ function MoreBody({
       </div>
       <div className="more-list">
         <button type="button" className="more-row" onClick={onRandom}>
-          <span>Aleatorio</span>
-          <span className="more-hint">llenar vacías</span>
+          <span>{copy.random}</span>
+          <span className="more-hint">{copy.randomHint}</span>
         </button>
         <button type="button" className="more-row" onClick={onReroll}>
-          Rellenar todo
+          {copy.fillAll}
         </button>
         <button
           type="button"
@@ -89,7 +90,7 @@ function MoreBody({
           aria-expanded={lookOpen}
           onClick={() => onLookOpenChange(!lookOpen)}
         >
-          Apariencia
+          {copy.look}
         </button>
         {lookOpen ? (
           <div className="more-look">
@@ -97,8 +98,11 @@ function MoreBody({
           </div>
         ) : null}
         <button type="button" className="more-row more-danger" onClick={onClear}>
-          Limpiar
+          {copy.clear}
         </button>
+        <div className="more-lang">
+          <LangToggle />
+        </div>
       </div>
     </div>
   );
@@ -106,6 +110,7 @@ function MoreBody({
 
 export function MoreMenu(props: Props) {
   const { open, onOpenChange } = props;
+  const copy = useCopy();
   const narrow = useNarrow();
   const body = <MoreBody {...props} />;
 
@@ -115,13 +120,13 @@ export function MoreMenu(props: Props) {
         <button
           type="button"
           className="btn more-btn"
-          aria-label="Más"
+          aria-label={copy.more}
           aria-expanded={open}
           onClick={() => onOpenChange(true)}
         >
           <IconMore size={18} />
         </button>
-        <Sheet open={open} onOpenChange={onOpenChange} title="Tablero">
+        <Sheet open={open} onOpenChange={onOpenChange} title={copy.boardMenu}>
           {body}
         </Sheet>
       </>
@@ -130,7 +135,7 @@ export function MoreMenu(props: Props) {
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <Popover.Trigger className="btn more-btn" aria-label="Más" aria-expanded={open}>
+      <Popover.Trigger className="btn more-btn" aria-label={copy.more} aria-expanded={open}>
         <IconMore size={18} />
       </Popover.Trigger>
       <Popover.Portal>
@@ -140,7 +145,7 @@ export function MoreMenu(props: Props) {
           align="end"
           sideOffset={8}
         >
-          <Popover.Popup className="more-pop" aria-label="Más">
+          <Popover.Popup className="more-pop" aria-label={copy.more}>
             {body}
           </Popover.Popup>
         </Popover.Positioner>

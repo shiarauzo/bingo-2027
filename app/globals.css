@@ -734,6 +734,40 @@ select {
   margin: 0;
 }
 
+.more-lang {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 4px 2px;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  height: 32px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.lang-toggle button {
+  min-width: 34px;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lang-toggle button.is-on {
+  background: color-mix(in srgb, var(--text) 90%, var(--bg));
+  color: var(--bg);
+}
+
 .segment {
   display: flex;
   height: 36px;
@@ -1135,6 +1169,14 @@ select {
 
   .more-btn {
     width: 44px;
+  }
+
+  .lang-toggle {
+    height: 44px;
+  }
+
+  .lang-toggle button {
+    min-width: 44px;
   }
 
   .more-row {
