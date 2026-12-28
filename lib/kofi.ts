@@ -1,1 +1,1 @@
-export const KOFI_URL = "https://ko-fi.com/shiarauzo";
+export const KOFI_URL = "https://ko-fi.com/shiaradesign";
