@@ -44,7 +44,7 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 
 ## Qué hace
 
-- Portada con bowl-glow y tres escenas, editor en `/crear`
+- Portada aérea con mosaico pastel y dos bingos de muestra, editor en `/crear`
 - Inglés y español, con detector de idioma y palanca EN / ES
 - Grilla 4×4 o 5×5. El 5×5 guarda el centro Libre
 - Título (por defecto “Mi Bingo 2027”) y nombre o handle opcional

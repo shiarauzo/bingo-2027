@@ -41,12 +41,16 @@ export type Copy = {
   free: string;
   freeAria: string;
   cta: string;
+  ctaCard: string;
   seeExample: string;
   github: string;
   heroTitle: string;
   heroLine1: string;
   heroLine2: string;
   heroSub: string;
+  editLead: string;
+  editCta: string;
+  kofi: string;
   pills: string[];
   marks: string[];
   navHow: string;
@@ -146,13 +150,16 @@ export const COPY: Record<Locale, Copy> = {
     free: "Libre",
     freeAria: "Libre, casilla del centro",
     cta: "Crear mi bingo",
+    ctaCard: "Crear mi bingo",
     seeExample: "Ver ejemplo",
     github: "GitHub",
     heroTitle: "Tu 2027 en un tablero de bingo",
     heroLine1: "Tu 2027 en un",
     heroLine2: "tablero de bingo",
-    heroSub:
-      "Una grilla 4×4 o 5×5 de tu año, fondos fluidos y un wallpaper para la pantalla.",
+    heroSub: "Escríbelo. Llévalo en la pantalla.",
+    editLead: "Toca cualquier casilla para escribir y editar tu bingo",
+    editCta: "Abrir el editor",
+    kofi: "Apóyame en Ko-fi",
     pills: ["4×4 o 5×5", "Fondos fluidos", "Wallpapers", "Sin registro"],
     marks: [
       "4×4 y 5×5",
@@ -298,13 +305,16 @@ export const COPY: Record<Locale, Copy> = {
     free: "Free",
     freeAria: "Free, center square",
     cta: "Make my bingo",
+    ctaCard: "Make my bingo card",
     seeExample: "See an example",
     github: "GitHub",
     heroTitle: "Your 2027 on a bingo board",
     heroLine1: "Your 2027 on a",
     heroLine2: "bingo board",
-    heroSub:
-      "A 4×4 or 5×5 of your year, fluid backgrounds, and a wallpaper for your lock screen.",
+    heroSub: "Write it. Keep it on your lock screen.",
+    editLead: "Tap any square to write your own goals",
+    editCta: "Open the editor",
+    kofi: "Support me on Ko-fi",
     pills: ["4×4 or 5×5", "Fluid backgrounds", "Wallpapers", "No sign-up"],
     marks: [
       "4×4 & 5×5",

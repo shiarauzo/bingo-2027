@@ -1,8 +1,17 @@
-import { CELL_COUNT, CENTER_INDEX } from "@/lib/board";
-import { useCopy, useLocaleStore } from "@/store/use-locale";
+"use client";
+
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import { MAX_CHARS, cellCount, isCenter } from "@/lib/board";
+import { drawBackground } from "@/lib/backgrounds";
+import { useCopy } from "@/store/use-locale";
 import { IconStar } from "./icons";
 
-const PREVIEW = {
+export const PREVIEW_5 = {
   es: [
     "Correr 10K",
     "Leer 12 libros",
@@ -59,34 +68,259 @@ const PREVIEW = {
   ],
 } as const;
 
-type Props = {
-  compact?: boolean;
-  tone?: "light" | "navy";
+export const PREVIEW_4 = {
+  es: [
+    "Correr 10K",
+    "Leer 12 libros",
+    "Viajar sola",
+    "Un taller de cerámica",
+    "Dejar el feed",
+    "Cena con amigas",
+    "Aprender a surfear",
+    "Mudarme",
+    "Un diario",
+    "Plantar un árbol",
+    "Hablar en público",
+    "Ver a mis papás",
+    "Pintar algo",
+    "Dormir 8 horas",
+    "Un concierto",
+    "Celebrar en enero",
+  ],
+  en: [
+    "Run a 10K",
+    "Read 12 books",
+    "Travel alone",
+    "A ceramics class",
+    "Leave the feed",
+    "Dinner with friends",
+    "Learn to surf",
+    "Move house",
+    "Keep a journal",
+    "Plant a tree",
+    "Speak in public",
+    "See my parents",
+    "Paint something",
+    "Sleep 8 hours",
+    "A concert",
+    "Celebrate in January",
+  ],
+} as const;
+
+export type CardTheme = "aurora" | "ocean";
+
+type CardProps = {
+  grid: 4 | 5;
+  theme: CardTheme;
+  title: string;
+  cells: string[];
+  live?: boolean;
+  interactive?: boolean;
+  typingIndex?: number | null;
+  typingText?: string;
+  onChange?: (index: number, value: string) => void;
+  onInteract?: () => void;
 };
 
-export function LandingPreview({ compact = false, tone = "light" }: Props) {
+function CardFluid({ id, live }: { id: CardTheme; live: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const host = canvas?.parentElement;
+    if (!canvas || !host) return;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const animate = live && !reduce;
+    const origin = performance.now();
+    let frame = 0;
+    let running = true;
+
+    let lastW = 0;
+    let lastH = 0;
+    const size = () => {
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      if (w === lastW && h === lastH) return { w, h };
+      lastW = w;
+      lastH = h;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h };
+    };
+
+    const paint = (now: number) => {
+      const { w, h } = size();
+      const t = animate ? ((now - origin) / 1000) * 0.55 : 0;
+      drawBackground(ctx, w, h, { kind: "fluid", id }, t, animate);
+    };
+
+    paint(performance.now());
+
+    const loop = (now: number) => {
+      if (!running) return;
+      if (!document.hidden) paint(now);
+      if (animate) frame = requestAnimationFrame(loop);
+    };
+    if (animate) frame = requestAnimationFrame(loop);
+
+    const ro = new ResizeObserver(() => paint(performance.now()));
+    ro.observe(host);
+
+    return () => {
+      running = false;
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
+  }, [id, live]);
+
+  return <canvas ref={ref} className="lp-card-fluid" aria-hidden="true" />;
+}
+
+function Cell({
+  index,
+  grid,
+  text,
+  interactive,
+  typing,
+  onChange,
+  onInteract,
+}: {
+  index: number;
+  grid: 4 | 5;
+  text: string;
+  interactive: boolean;
+  typing?: string;
+  onChange?: (value: string) => void;
+  onInteract?: () => void;
+}) {
   const copy = useCopy();
-  const locale = useLocaleStore((s) => s.locale);
-  const cells = PREVIEW[locale];
+  const [editing, setEditing] = useState(false);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const free = isCenter(index, grid);
+  const shown = typing ?? text;
+
+  useEffect(() => {
+    if (editing) area.current?.focus();
+  }, [editing]);
+
+  if (free) {
+    return (
+      <div className="lp-cell is-free">
+        <IconStar size={14} />
+        <span>{copy.free}</span>
+      </div>
+    );
+  }
+
+  if (editing && interactive) {
+    return (
+      <textarea
+        ref={area}
+        className="lp-cell is-edit"
+        value={text}
+        maxLength={MAX_CHARS}
+        rows={2}
+        aria-label={copy.cellGoalAria(index + 1)}
+        onChange={(e) => onChange?.(e.target.value.slice(0, MAX_CHARS))}
+        onBlur={() => setEditing(false)}
+        onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            setEditing(false);
+          }
+          if (e.key === "Escape") setEditing(false);
+        }}
+      />
+    );
+  }
+
+  if (!interactive) {
+    return (
+      <div className="lp-cell">
+        <span>{shown}</span>
+      </div>
+    );
+  }
 
   return (
-    <div
-      className={`board landing-board ${compact ? "is-compact" : ""} ${tone === "navy" ? "is-navy" : ""}`}
-      role="img"
+    <button
+      type="button"
+      className={`lp-cell${typing != null ? " is-typing" : ""}`}
+      aria-label={copy.cellGoalAria(index + 1)}
+      onClick={() => {
+        onInteract?.();
+        setEditing(true);
+      }}
+    >
+      <span>
+        {shown}
+        {typing != null ? <i className="lp-caret" aria-hidden="true" /> : null}
+      </span>
+    </button>
+  );
+}
+
+export function LandingCard({
+  grid,
+  theme,
+  title,
+  cells,
+  live = true,
+  interactive = false,
+  typingIndex = null,
+  typingText,
+  onChange,
+  onInteract,
+}: CardProps) {
+  const copy = useCopy();
+  const count = cellCount(grid);
+
+  return (
+    <article
+      className="lp-card"
+      data-theme={theme}
+      data-grid={grid}
+      data-ink="light"
       aria-label={copy.previewAria}
     >
-      {Array.from({ length: CELL_COUNT }, (_, i) =>
-        i === CENTER_INDEX ? (
-          <div className="cell cell-free" key={i}>
-            <IconStar size={compact ? 14 : 22} />
-            <span>{copy.free}</span>
-          </div>
-        ) : (
-          <div className="cell" key={i}>
-            <span className="cell-preview-text">{cells[i]}</span>
-          </div>
-        ),
-      )}
+      {live ? <CardFluid id={theme} live={live} /> : <div className="lp-card-fill" />}
+      <div className="lp-card-chrome">
+        <p className="lp-card-title">{title}</p>
+        <div className="lp-board" data-grid={grid}>
+          {Array.from({ length: count }, (_, i) => (
+            <Cell
+              key={`${grid}-${i}`}
+              index={i}
+              grid={grid}
+              text={cells[i] ?? ""}
+              interactive={interactive}
+              typing={
+                interactive && typingIndex === i ? typingText : undefined
+              }
+              onChange={(value) => onChange?.(i, value)}
+              onInteract={onInteract}
+            />
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function CardGhost({ grid }: { grid: 4 | 5 }) {
+  return (
+    <div className="lp-ghost" data-grid={grid} aria-hidden="true">
+      <div className="lp-ghost-title" />
+      <div className="lp-ghost-board" data-grid={grid} />
     </div>
   );
 }
