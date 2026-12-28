@@ -14,16 +14,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const board = await loadBoard(id);
   if (!board) return { title: "Bingo 2027" };
+  const label = board.name ? `${board.title} · ${board.name}` : board.title;
   return {
     title: board.title,
+    description: label,
     openGraph: {
       title: board.title,
+      description: label,
       url: `${SITE}/b/${id}`,
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title: board.title,
+      description: label,
     },
   };
 }
