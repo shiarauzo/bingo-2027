@@ -2,7 +2,6 @@ import {
   clampBlur,
   drawBackground,
   getFluidTime,
-  luminance,
   resolveBackground,
   resolvedAccent,
   rgba,
@@ -14,9 +13,10 @@ import {
   isCenter,
   type BoardState,
 } from "./board";
-import { canvasMeasure, fitText, wrapLines } from "./fit-text";
+import { canvasMeasure, wrapLines } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
+import { titlePieces } from "./title";
 import { useLocaleStore } from "@/store/use-locale";
 
 export type WallpaperPresetId = "phone" | "desktop" | "square" | "story";
@@ -183,37 +183,88 @@ function layoutFor(preset: WallpaperPreset): Layout {
   }
 }
 
-function drawCenteredText(
+function drawTitleLockup(
   ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
+  title: string,
+  name: string,
+  cx: number,
   y: number,
-  maxWidth: number,
-  font: string,
-  color: string,
-) {
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textAlign = "center";
+  sizes: { title: number; name: number },
+  colors: { text: string; muted: string },
+  family: string,
+): number {
+  const pieces = titlePieces(title);
+  const gap = sizes.title * 0.18;
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  const measure = (t: string) => ctx.measureText(t).width;
-  const sizeMatch = font.match(/(\d+(?:\.\d+)?)px/);
-  const size = sizeMatch ? Number(sizeMatch[1]) : 24;
-  const lines = fitText({
-    text,
-    maxWidth,
-    maxHeight: size * 1.15 * 3,
-    measureAt: (_, t) => measure(t),
-    minSize: size * 0.55,
-    maxSize: size,
-    lineHeight: 1.1,
+  const widths = pieces.map((piece) => {
+    if (piece.kind === "year") {
+      ctx.font = `700 ${sizes.title * 0.72}px ${family}`;
+      return ctx.measureText(piece.text).width + sizes.title * 0.42;
+    }
+    const size = piece.kind === "lead" ? sizes.title * 0.5 : sizes.title;
+    ctx.font = `${piece.kind === "lead" ? 500 : 700} ${size}px ${family}`;
+    return ctx.measureText(piece.text).width;
   });
-  ctx.font = font.replace(/(\d+(?:\.\d+)?)px/, `${lines.fontSize}px`);
-  const lineH = lines.fontSize * 1.1;
-  const start = y - ((lines.lines.length - 1) * lineH) / 2;
-  lines.lines.forEach((line, i) => {
-    ctx.fillText(line, x, start + i * lineH);
+  const total = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, pieces.length - 1);
+  let x = cx - total / 2;
+  const mid = y + sizes.title * 0.55;
+  pieces.forEach((piece, i) => {
+    const w = widths[i] ?? 0;
+    if (piece.kind === "year") {
+      const h = sizes.title * 0.82;
+      ctx.save();
+      ctx.translate(x + w / 2, mid);
+      ctx.rotate((-7 * Math.PI) / 180);
+      roundRect(ctx, -w / 2, -h / 2, w, h, h / 2);
+      ctx.strokeStyle = colors.text;
+      ctx.lineWidth = Math.max(2, sizes.title * 0.04);
+      ctx.stroke();
+      ctx.fillStyle = colors.text;
+      ctx.font = `700 ${sizes.title * 0.72}px ${family}`;
+      ctx.textAlign = "center";
+      ctx.fillText(piece.text, 0, 1);
+      ctx.restore();
+    } else {
+      const size = piece.kind === "lead" ? sizes.title * 0.5 : sizes.title;
+      ctx.fillStyle = colors.text;
+      ctx.globalAlpha = piece.kind === "lead" ? 0.72 : 1;
+      ctx.font = `${piece.kind === "lead" ? 500 : 700} ${size}px ${family}`;
+      ctx.textAlign = "left";
+      ctx.fillText(piece.text, x, mid);
+      ctx.globalAlpha = 1;
+    }
+    x += w + gap;
   });
+  let next = y + sizes.title * 1.35;
+  const handle = name.trim().slice(0, 40);
+  if (handle) {
+    ctx.font = `500 ${sizes.name}px ${family}`;
+    const tw = ctx.measureText(handle).width;
+    const padX = sizes.name * 0.7;
+    const padY = sizes.name * 0.38;
+    const tagW = tw + padX * 2;
+    const tagH = sizes.name + padY * 2;
+    const tagY = next + 8;
+    ctx.save();
+    ctx.translate(cx, tagY + tagH / 2);
+    ctx.rotate((3 * Math.PI) / 180);
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = Math.max(1.5, sizes.name * 0.08);
+    roundRect(ctx, -tagW / 2, -tagH / 2, tagW, tagH, tagH / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = colors.muted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(handle, 0, 1);
+    ctx.restore();
+    next = tagY + tagH + 28;
+  } else {
+    next += 28;
+  }
+  return next;
 }
 
 export async function renderWallpaper(
@@ -266,7 +317,6 @@ export async function renderWallpaper(
     );
   }
   const inkLight = resolvedBg.ink === "light";
-  const textIsLight = luminance(theme.text) > 0.42;
   const titleColor = theme.text;
   const mutedColor = theme.muted;
 
@@ -276,7 +326,7 @@ export async function renderWallpaper(
   const cx = preset.width / 2;
 
   const availableH = preset.height - L.safeTop - L.safeBottom;
-  const headerH = L.kickerSize + 16 + L.titleSize * 2.2 + (board.name ? L.nameSize + 18 : 8);
+  const headerH = L.titleSize * 1.5 + (board.name.trim() ? L.nameSize + 36 : 16);
   const stackH = headerH + 28 + boardSize;
   let originY: number;
   if (preset.id === "phone" || preset.id === "story") {
@@ -288,50 +338,16 @@ export async function renderWallpaper(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  if (resolvedBg.glass) {
-    const plateTop = originY - L.kickerSize * 0.35;
-    const plateH =
-      headerH + (board.name.trim() ? L.nameSize * 0.2 : 0) + L.kickerSize * 0.5;
-    const plateW = Math.min(contentW, boardSize + L.padX * 0.4);
-    ctx.fillStyle = textIsLight
-      ? "rgba(14, 16, 20, 0.78)"
-      : "rgba(255, 251, 244, 0.88)";
-    roundRect(
-      ctx,
-      cx - plateW / 2,
-      plateTop,
-      plateW,
-      plateH,
-      Math.max(24, L.titleSize * 0.45),
-    );
-    ctx.fill();
-  }
-
-  ctx.fillStyle = mutedColor;
-  ctx.font = `500 ${L.kickerSize}px ${ui}, ui-sans-serif, sans-serif`;
-  ctx.fillText("Bingo 2027", cx, originY + L.kickerSize / 2);
-
-  const titleY = originY + L.kickerSize + 16 + L.titleSize * 0.85;
-  drawCenteredText(
+  const boardY = drawTitleLockup(
     ctx,
     board.title || defaultTitle(useLocaleStore.getState().locale),
+    board.name,
     cx,
-    titleY,
-    contentW,
-    `500 ${L.titleSize}px ${family}`,
-    titleColor,
+    originY,
+    { title: L.titleSize, name: L.nameSize },
+    { text: titleColor, muted: mutedColor },
+    `${ui}, ui-sans-serif, sans-serif`,
   );
-
-  let boardY = titleY + L.titleSize * 1.15;
-  if (board.name.trim()) {
-    const nameY = boardY + L.nameSize * 0.4;
-    ctx.fillStyle = mutedColor;
-    ctx.font = `400 ${L.nameSize}px ${ui}, ui-sans-serif, sans-serif`;
-    ctx.fillText(board.name.trim().slice(0, 40), cx, nameY);
-    boardY = nameY + L.nameSize + 28;
-  } else {
-    boardY += 28;
-  }
 
   const boardX = (preset.width - boardSize) / 2;
   drawBoard(

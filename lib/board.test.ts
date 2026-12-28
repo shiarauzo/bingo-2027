@@ -23,6 +23,9 @@ import {
 } from "./board";
 import { GOALS_EN, GOALS_ES, uniqueGoalCount } from "./goals";
 import { detectLocale, defaultTitle, isDefaultTitle } from "./i18n";
+import { tweetIntent, whatsappIntent } from "./share-intent";
+import { isShortId, makeShortId } from "./short-id";
+import { splitTitle, titlePieces } from "./title";
 import { FONTS } from "./themes";
 import {
   FLUIDS,
@@ -86,6 +89,47 @@ describe("locale", () => {
     expect(isDefaultTitle("Metas de Vale")).toBe(false);
     expect(defaultTitle("en")).toBe("My 2027 Bingo");
     expect(defaultTitle("es")).toBe("Mi Bingo 2027");
+  });
+
+  it("splits 2027 out of the default titles", () => {
+    expect(splitTitle("My 2027 Bingo")).toEqual({
+      lead: "My",
+      year: "2027",
+      tail: "Bingo",
+      yearAt: "mid",
+    });
+    expect(titlePieces("Mi Bingo 2027").map((p) => p.kind)).toEqual([
+      "lead",
+      "tail",
+      "year",
+    ]);
+    expect(titlePieces("Metas de Vale").map((p) => p.text)).toEqual([
+      "Metas de Vale",
+    ]);
+  });
+});
+
+describe("short share", () => {
+  it("makes a 7-character id without ambiguous letters", () => {
+    const id = makeShortId();
+    expect(isShortId(id)).toBe(true);
+    expect(id).toHaveLength(7);
+    expect(isShortId("tooshort")).toBe(false);
+    expect(isShortId("ABCDEFG")).toBe(false);
+  });
+
+  it("puts only the short url in X and WhatsApp intents", () => {
+    const url = "https://bingo-2027-seven.vercel.app/b/ab3dk2p";
+    const tweet = tweetIntent(url);
+    const wa = whatsappIntent(url);
+    expect(tweet).toBe(
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(url)}`,
+    );
+    expect(wa).toBe(`https://wa.me/?text=${encodeURIComponent(url)}`);
+    expect(tweet).not.toContain("Bingo");
+    expect(wa).not.toContain("%20");
+    expect(decodeURIComponent(tweet.split("text=")[1] ?? "")).toBe(url);
+    expect(decodeURIComponent(wa.split("text=")[1] ?? "")).toBe(url);
   });
 });
 

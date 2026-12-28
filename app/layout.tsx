@@ -9,10 +9,9 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import { Toaster } from "sonner";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 import "./landing.css";
-
-const SITE = "https://bingo-2027-seven.vercel.app";
 
 const inter = Inter({
   variable: "--font-clara",
@@ -62,22 +61,12 @@ export const metadata: Metadata = {
     siteName: "Bingo 2027",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "/og.jpg",
-        width: 1200,
-        height: 630,
-        type: "image/jpeg",
-        alt: "Bingo 2027",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Bingo 2027",
     description:
       "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
-    images: ["/og.jpg"],
   },
   appleWebApp: {
     capable: true,
@@ -105,18 +94,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-full">
         {children}
-        <Toaster
-          position="bottom-right"
-          duration={2400}
-          toastOptions={{
-            style: {
-              fontFamily: "var(--font-clara), ui-sans-serif, system-ui, sans-serif",
-              background: "var(--surface)",
-              color: "var(--text)",
-              border: "1px solid var(--line)",
-            },
-          }}
-        />
+        <Toaster position="bottom-right" theme="system" />
       </body>
     </html>
   );

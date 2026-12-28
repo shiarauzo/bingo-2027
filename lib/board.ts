@@ -346,6 +346,24 @@ function readGrid(data: Partial<BoardState>): GridSize {
   return 5;
 }
 
+export function packBoard(board: BoardState): BoardState {
+  const packed = sanitizeBoard({
+    v: 1,
+    grid: board.grid,
+    title: board.title,
+    name: board.name,
+    cells: board.cells,
+    done: board.done,
+    locked: board.locked,
+    theme: board.theme,
+    font: board.font,
+    background: board.background,
+    accentLocked: board.accentLocked,
+  });
+  if (!packed) throw new Error("Invalid board");
+  return packed;
+}
+
 export function sanitizeBoard(raw: unknown): BoardState | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Partial<BoardState>;

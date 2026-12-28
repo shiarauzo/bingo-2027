@@ -9,101 +9,102 @@ import {
 import { cellCount, isCenter, maxChars } from "@/lib/board";
 import { drawBackground } from "@/lib/backgrounds";
 import { useCopy } from "@/store/use-locale";
+import { BoardLockup } from "./board-title";
 import { IconStar } from "./icons";
 
 export const PREVIEW_5 = {
   es: [
     "Correr 10K",
-    "Leer 12 libros",
+    "12 libros",
     "Viajar sola",
-    "Un taller de cerámica",
-    "Dejar el feed",
-    "Cena con amigas",
-    "Aprender a surfear",
+    "Barro",
+    "Sin feed",
+    "Cena",
+    "Surfear",
     "Mudarme",
-    "Un diario",
-    "Plantar un árbol",
-    "Hablar en público",
-    "Cortar el azúcar",
+    "Diario",
+    "Un árbol",
+    "Hablar",
+    "Menos azúcar",
     "Libre",
-    "Ver a mis papás",
-    "Un mes sin Uber",
-    "Pintar algo",
-    "Dormir 8 horas",
-    "Un concierto",
-    "Terminar la tesis",
-    "Nadar en el mar",
-    "Cocinar para 8",
-    "Borrar fotos viejas",
-    "Un idioma nuevo",
-    "Mandar la carta",
-    "Celebrar en enero",
+    "Mis papás",
+    "Sin Uber",
+    "Pintar",
+    "Dormir 8h",
+    "Concierto",
+    "La tesis",
+    "Nadar",
+    "Cocinar",
+    "Fotos",
+    "Un idioma",
+    "La carta",
+    "Enero",
   ],
   en: [
     "Run a 10K",
-    "Read 12 books",
-    "Travel alone",
-    "A ceramics class",
-    "Leave the feed",
-    "Dinner with friends",
+    "12 books",
+    "Travel",
+    "Clay",
+    "No feed",
+    "Dinner",
     "Learn to surf",
-    "Move house",
-    "Keep a journal",
-    "Plant a tree",
-    "Speak in public",
-    "Cut the sugar",
+    "Move",
+    "Journal",
+    "A tree",
+    "Speak",
+    "Less sugar",
     "Free",
-    "See my parents",
-    "A month without Uber",
-    "Paint something",
-    "Sleep 8 hours",
-    "A concert",
-    "Finish the thesis",
-    "Swim in the sea",
+    "Parents",
+    "No Uber",
+    "Paint",
+    "Sleep 8h",
+    "Concert",
+    "Thesis",
+    "Swim",
     "Cook for 8",
-    "Delete old photos",
-    "A new language",
-    "Send the letter",
-    "Celebrate in January",
+    "Photos",
+    "French",
+    "Letter",
+    "January",
   ],
 } as const;
 
 export const PREVIEW_4 = {
   es: [
     "Correr 10K",
-    "Leer 12 libros",
+    "12 libros",
     "Viajar sola",
-    "Un taller de cerámica",
-    "Dejar el feed",
-    "Cena con amigas",
-    "Aprender a surfear",
+    "Barro",
+    "Sin feed",
+    "Cena",
+    "Surfear",
     "Mudarme",
-    "Un diario",
-    "Plantar un árbol",
-    "Hablar en público",
-    "Ver a mis papás",
-    "Pintar algo",
-    "Dormir 8 horas",
-    "Un concierto",
-    "Celebrar en enero",
+    "Diario",
+    "Un árbol",
+    "Hablar",
+    "Mis papás",
+    "Pintar",
+    "Dormir 8h",
+    "Concierto",
+    "Enero",
   ],
   en: [
     "Run a 10K",
-    "Read 12 books",
-    "Travel alone",
-    "A ceramics class",
-    "Leave the feed",
-    "Dinner with friends",
+    "12 books",
+    "Travel",
+    "Clay",
+    "No feed",
+    "Dinner",
     "Learn to surf",
-    "Move house",
-    "Keep a journal",
-    "Plant a tree",
-    "Speak in public",
-    "See my parents",
-    "Paint something",
-    "Sleep 8 hours",
-    "A concert",
-    "Celebrate in January",
+    "Move",
+    "Journal",
+    "A tree",
+    "Speak",
+    "Parents",
+    "Paint",
+    "Sleep 8h",
+    "Concert",
+    "January",
   ],
 } as const;
 
@@ -258,9 +259,12 @@ function Cell({
     const bounce = pop ? " is-pop" : "";
     const line = lined && done ? " in-line" : "";
     return (
-      <div className={`lp-cell${mark}${bounce}${line}`}>
+      <div className={`lp-cell${mark}${bounce}${line}${typing != null ? " is-typing" : ""}`}>
         {done ? <span className="lp-tick">✓</span> : null}
-        <span>{shown}</span>
+        <span>
+          {shown}
+          {typing != null ? <i className="lp-caret" aria-hidden="true" /> : null}
+        </span>
       </div>
     );
   }
@@ -311,7 +315,9 @@ export function LandingCard({
     >
       {live ? <CardFluid id={theme} live={live} /> : <div className="lp-card-fill" />}
       <div className="lp-card-chrome">
-        <p className="lp-card-title">{title}</p>
+        <div className="lp-card-title">
+          <BoardLockup title={title} compact />
+        </div>
         <div className="lp-board" data-grid={grid}>
           {Array.from({ length: count }, (_, i) => (
             <Cell
@@ -320,9 +326,7 @@ export function LandingCard({
               grid={grid}
               text={cells[i] ?? ""}
               interactive={interactive}
-              typing={
-                interactive && typingIndex === i ? typingText : undefined
-              }
+              typing={typingIndex === i ? typingText : undefined}
               done={checked?.has(i)}
               pop={popIndex === i}
               lined={lined}

@@ -1,0 +1,675 @@
+import { asGrid, isCenter, type BoardState } from "./board";
+import { resolveBackground } from "./backgrounds";
+import { SITE } from "./site";
+import { getTheme } from "./themes";
+import { titlePieces } from "./title";
+
+export const OG_SIZE = { width: 1200, height: 630 };
+
+const CREAM = "#F4EFE6";
+const INK = "#1C1916";
+
+const SAMPLE_LAVANDA = [
+  "Run a 10K",
+  "Read 12 books",
+  "Travel alone",
+  "Ceramics",
+  "Leave the feed",
+  "Dinner",
+  "Surf",
+  "Move house",
+  "Journal",
+];
+const SAMPLE_DURAZNO = [
+  "10K",
+  "12 books",
+  "Travel",
+  "Ceramics",
+  "No feed",
+  "Dinner",
+  "Surf",
+  "Move",
+  "Journal",
+];
+
+export async function ogFonts() {
+  const [tight, display] = await Promise.all([
+    fetch(
+      "https://cdn.jsdelivr.net/fontsource/fonts/inter-tight@5.2.5/latin-600-normal.ttf",
+    )
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null),
+    fetch(
+      "https://cdn.jsdelivr.net/fontsource/fonts/bricolage-grotesque@5.2.1/latin-700-normal.ttf",
+    )
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null),
+  ]);
+  const fonts: {
+    name: string;
+    data: ArrayBuffer;
+    weight: 600 | 700;
+    style: "normal";
+  }[] = [];
+  if (tight) {
+    fonts.push({
+      name: "Inter Tight",
+      data: tight,
+      weight: 600,
+      style: "normal",
+    });
+  }
+  if (display) {
+    fonts.push({
+      name: "Bricolage Grotesque",
+      data: display,
+      weight: 700,
+      style: "normal",
+    });
+  }
+  return fonts;
+}
+
+function CheckSvg({ color, size = 12 }: { color: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 12 12">
+      <path
+        d="M2.2 6.2l2.4 2.4 5.2-5.4"
+        fill="none"
+        stroke={color}
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function StarSvg({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20">
+      <path
+        fill={color}
+        d="M10 1.8l2.2 4.6 5 .6-3.7 3.4.9 5-4.4-2.5-4.4 2.5.9-5L2.8 7l5-.6z"
+      />
+    </svg>
+  );
+}
+
+function MarkSvg({ size = 52, ink = INK, check = CREAM }: { size?: number; ink?: string; check?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32">
+      <rect x="2.2" y="2.2" width="12.2" height="12.2" rx="3" fill="none" stroke={ink} strokeWidth="1.8" />
+      <rect x="17.6" y="2.2" width="12.2" height="12.2" rx="3" fill="none" stroke={ink} strokeWidth="1.8" />
+      <rect x="2.2" y="17.6" width="12.2" height="12.2" rx="3" fill="none" stroke={ink} strokeWidth="1.8" />
+      <rect x="17.6" y="17.6" width="12.2" height="12.2" rx="3" fill={ink} />
+      <path
+        d="M20.4 24.05l2.15 2.15 4.35-4.7"
+        fill="none"
+        stroke={check}
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Lockup({
+  title,
+  color,
+  size = 52,
+}: {
+  title: string;
+  color: string;
+  size?: number;
+}) {
+  const pieces = titlePieces(title);
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        gap: 12,
+      }}
+    >
+      {pieces.map((piece, i) =>
+        piece.kind === "year" ? (
+          <div
+            key={`${piece.kind}-${i}`}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              padding: "4px 16px 2px",
+              border: `2.5px solid ${color}`,
+              borderRadius: 999,
+              transform: "rotate(-7deg)",
+              fontSize: size * 0.78,
+              fontWeight: 700,
+              letterSpacing: "-0.06em",
+              fontFamily: "Inter Tight",
+              color,
+            }}
+          >
+            {piece.text}
+          </div>
+        ) : (
+          <div
+            key={`${piece.kind}-${i}`}
+            style={{
+              display: "flex",
+              fontSize: piece.kind === "lead" ? size * 0.48 : size,
+              fontWeight: piece.kind === "lead" ? 600 : 700,
+              letterSpacing: "-0.055em",
+              fontFamily: "Inter Tight",
+              color,
+              opacity: piece.kind === "lead" ? 0.7 : 1,
+            }}
+          >
+            {piece.text}
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
+
+function MiniCard({
+  theme,
+  rotate,
+  cells,
+  checked,
+  title,
+}: {
+  theme: "lavanda" | "durazno";
+  rotate: number;
+  cells: string[];
+  checked: number[];
+  title: string;
+}) {
+  const lavanda = theme === "lavanda";
+  const base = lavanda ? "#F7F2FF" : "#FFF6EE";
+  const done = lavanda ? "#6B5AA8" : "#D4785A";
+  const ink = "#1e1b2e";
+  const marks = new Set(checked);
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: 340,
+        padding: "22px 18px 16px",
+        borderRadius: 22,
+        background: base,
+        transform: `rotate(${rotate}deg)`,
+        boxShadow: "0 18px 40px rgba(28, 25, 22, 0.16)",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+        <Lockup title={title} color={ink} size={22} />
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 6,
+        }}
+      >
+        {cells.slice(0, 9).map((text, i) => {
+          const on = marks.has(i);
+          return (
+            <div
+              key={text + i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 98,
+                height: 72,
+                borderRadius: 10,
+                background: on ? done : "rgba(255,255,255,0.86)",
+                color: on ? "#fff6ee" : ink,
+                fontSize: 13,
+                fontWeight: 700,
+                fontFamily: "Bricolage Grotesque",
+                letterSpacing: "-0.03em",
+                textAlign: "center",
+                padding: on ? "16px 8px 8px" : "10px 8px",
+                position: "relative",
+              }}
+            >
+              {on ? (
+                <div
+                  style={{
+                    display: "flex",
+                    position: "absolute",
+                    top: 5,
+                    right: 6,
+                    width: 16,
+                    height: 16,
+                    borderRadius: 99,
+                    background: "#fff6ee",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <CheckSvg color={done} size={10} />
+                </div>
+              ) : null}
+              {text}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function SiteOg() {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        background: CREAM,
+        fontFamily: "Inter Tight",
+        color: INK,
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          top: -80,
+          right: -40,
+          width: 520,
+          height: 520,
+          borderRadius: 999,
+          background: "radial-gradient(circle, #fef08a 0%, transparent 68%)",
+          opacity: 0.7,
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          top: 40,
+          right: -120,
+          width: 480,
+          height: 620,
+          borderRadius: 999,
+          background: "radial-gradient(circle, #a7f3d0 0%, transparent 70%)",
+          opacity: 0.55,
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          bottom: -140,
+          left: -80,
+          width: 380,
+          height: 380,
+          borderRadius: 999,
+          background: "radial-gradient(circle, #fde68a 0%, transparent 68%)",
+          opacity: 0.35,
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "0 64px 0 72px",
+          width: 520,
+          height: "100%",
+          gap: 28,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <MarkSvg />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 28,
+              fontWeight: 600,
+              letterSpacing: "-0.04em",
+            }}
+          >
+            Bingo
+            <div
+              style={{
+                display: "flex",
+                padding: "2px 10px",
+                border: `2px solid ${INK}`,
+                borderRadius: 999,
+                fontSize: 18,
+                fontWeight: 700,
+                transform: "rotate(-6deg)",
+                letterSpacing: "-0.06em",
+              }}
+            >
+              27
+            </div>
+          </div>
+        </div>
+        <Lockup title="My 2027 Bingo" color={INK} size={64} />
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          height: "100%",
+          position: "relative",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: 24,
+            top: 118,
+          }}
+        >
+          <MiniCard
+            theme="lavanda"
+            rotate={-8}
+            title="My 2027 Bingo"
+            cells={SAMPLE_LAVANDA}
+            checked={[1]}
+          />
+        </div>
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: 168,
+            top: 168,
+          }}
+        >
+          <MiniCard
+            theme="durazno"
+            rotate={7}
+            title="My 2027 Bingo"
+            cells={SAMPLE_DURAZNO}
+            checked={[0, 1, 2]}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ogCellFont(text: string, cell: number) {
+  const n = text.length;
+  if (n > 32) return Math.max(11, Math.round(cell * 0.11));
+  if (n > 18) return Math.max(12, Math.round(cell * 0.125));
+  return Math.max(13, Math.round(cell * 0.14));
+}
+
+function shareHost(id?: string) {
+  const host = SITE.replace(/^https?:\/\//, "");
+  return id ? `${host}/b/${id}` : host;
+}
+
+export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
+  const theme = getTheme(board.theme);
+  const resolved = resolveBackground(board.background);
+  const dark = resolved.ink === "light";
+  const bg =
+    resolved.color ??
+    resolved.fluid?.base ??
+    resolved.gradient?.base ??
+    theme.bg;
+  const ink = dark ? "#F4EFE6" : theme.text;
+  const muted = dark ? "#C4BEB4" : theme.muted;
+  const grid = asGrid(board.grid);
+  const gap = grid === 4 ? 10 : 8;
+  const cell = grid === 4 ? 122 : 96;
+  const boardSize = cell * grid + gap * (grid - 1);
+  const emptyFill = dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.9)";
+  const emptyLine = dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.95)";
+  const pastelBlobs =
+    resolved.fluid?.colors ?? resolved.gradient?.blobs?.map((b) => b.color) ?? [];
+  const href = shareHost(id);
+  const rows = Array.from({ length: grid }, (_, r) =>
+    Array.from({ length: grid }, (_, c) => r * grid + c),
+  );
+
+  return (
+    <div
+      style={{
+        width: 1200,
+        height: 630,
+        display: "flex",
+        background: bg,
+        color: ink,
+        fontFamily: "Inter Tight",
+        position: "relative",
+        overflow: "hidden",
+      }}
+    >
+      {dark ? (
+        <>
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              top: -120,
+              right: -40,
+              width: 480,
+              height: 480,
+              borderRadius: 999,
+              background: "radial-gradient(circle, #fef08a 0%, transparent 70%)",
+              opacity: 0.18,
+            }}
+          />
+          <div
+            style={{
+              display: "flex",
+              position: "absolute",
+              bottom: -160,
+              left: 80,
+              width: 420,
+              height: 420,
+              borderRadius: 999,
+              background: "radial-gradient(circle, #a7f3d0 0%, transparent 70%)",
+              opacity: 0.14,
+            }}
+          />
+        </>
+      ) : (
+        pastelBlobs.slice(0, 3).map((color, i) => (
+          <div
+            key={color + i}
+            style={{
+              display: "flex",
+              position: "absolute",
+              width: 380,
+              height: 380,
+              borderRadius: 999,
+              background: `radial-gradient(circle, ${color} 0%, transparent 70%)`,
+              top: i === 0 ? -90 : i === 1 ? 40 : 360,
+              left: i === 0 ? -70 : i === 1 ? 860 : 180,
+              opacity: 0.42,
+            }}
+          />
+        ))
+      )}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          width: 560,
+          height: 630,
+          padding: "48px 28px 48px 64px",
+          gap: 20,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <MarkSvg size={40} ink={ink} check={bg} />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 22,
+              fontWeight: 600,
+              letterSpacing: "-0.04em",
+            }}
+          >
+            Bingo
+            <div
+              style={{
+                display: "flex",
+                padding: "1px 8px",
+                border: `1.5px solid ${ink}`,
+                borderRadius: 999,
+                fontSize: 14,
+                fontWeight: 700,
+                transform: "rotate(-6deg)",
+                letterSpacing: "-0.06em",
+              }}
+            >
+              27
+            </div>
+          </div>
+        </div>
+        <Lockup title={board.title} color={ink} size={44} />
+        {board.name.trim() ? (
+          <div
+            style={{
+              display: "flex",
+              alignSelf: "flex-start",
+              padding: "4px 14px",
+              border: `1.5px dashed ${muted}`,
+              borderRadius: 999,
+              transform: "rotate(3deg)",
+              fontSize: 18,
+              color: muted,
+              fontWeight: 600,
+            }}
+          >
+            {board.name.trim()}
+          </div>
+        ) : null}
+        <div
+          style={{
+            display: "flex",
+            marginTop: 8,
+            fontSize: 16,
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
+            color: muted,
+          }}
+        >
+          {href}
+        </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          height: 630,
+          padding: "48px 56px 48px 0",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            width: boardSize,
+            height: boardSize,
+            gap,
+          }}
+        >
+          {rows.map((row, r) => (
+            <div key={r} style={{ display: "flex", gap }}>
+              {row.map((i) => {
+                const free = isCenter(i, grid);
+                const done = Boolean(board.done[i] && !free);
+                const text = free ? "Free" : (board.cells[i] ?? "");
+                const fontSize = ogCellFont(text, cell);
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: cell,
+                      height: cell,
+                      borderRadius: 12,
+                      background: free
+                        ? theme.free
+                        : done
+                          ? theme.done
+                          : emptyFill,
+                      border: free || done ? "0px solid transparent" : `1px solid ${emptyLine}`,
+                      color: free
+                        ? theme.freeText
+                        : done
+                          ? theme.doneText
+                          : ink,
+                      fontSize,
+                      fontWeight: 700,
+                      fontFamily: "Bricolage Grotesque",
+                      letterSpacing: "-0.03em",
+                      textAlign: "center",
+                      padding: done ? "16px 6px 8px" : "8px 6px",
+                      flexDirection: "column",
+                      gap: free ? 2 : 0,
+                      position: "relative",
+                    }}
+                  >
+                    {done ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          position: "absolute",
+                          top: 5,
+                          right: 6,
+                          width: 16,
+                          height: 16,
+                          borderRadius: 99,
+                          background: theme.doneText,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <CheckSvg color={theme.done} size={10} />
+                      </div>
+                    ) : null}
+                    {free ? <StarSvg color={theme.freeText} size={14} /> : null}
+                    <div
+                      style={{
+                        display: "flex",
+                        width: cell - 14,
+                        justifyContent: "center",
+                        textAlign: "center",
+                        lineHeight: 1.15,
+                      }}
+                    >
+                      {text}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

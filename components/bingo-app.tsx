@@ -16,6 +16,7 @@ import {
   emptyCount,
   filledCount,
   markedCount,
+  type BoardState,
 } from "@/lib/board";
 import { defaultTitle, isDefaultTitle } from "@/lib/i18n";
 import { toastUndo } from "@/lib/undo-toast";
@@ -29,11 +30,12 @@ import { ClearDialog } from "./clear-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
 import { IconDownload, IconShare } from "./icons";
-import { Mark } from "./mark";
+import { BoardLockup } from "./board-title";
+import { Mark, Wordmark } from "./mark";
 import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
 
-export function BingoApp() {
+export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const hydrated = useBoardStore((s) => s.hydrated);
   const title = useBoardStore((s) => s.title);
   const name = useBoardStore((s) => s.name);
@@ -68,9 +70,21 @@ export function BingoApp() {
   const [lookOpen, setLookOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [cellIndex, setCellIndex] = useState<number | null>(null);
+  const [editingTitle, setEditingTitle] = useState(false);
 
   useEffect(() => {
     useLocaleStore.getState().hydrate();
+    if (shared) {
+      useBoardStore.setState({
+        ...shared,
+        readOnly: true,
+        hydrated: true,
+        mode: "check",
+        history: [],
+        shareError: false,
+      });
+      return;
+    }
     useBoardStore.getState().hydrate();
     const locale = useLocaleStore.getState().locale;
     const current = useBoardStore.getState();
@@ -78,7 +92,7 @@ export function BingoApp() {
     const onHash = () => useBoardStore.getState().hydrate();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+  }, [shared]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -168,9 +182,9 @@ export function BingoApp() {
     >
       <AppBackground background={background} />
       <header className="top">
-        <Link href="/" className="brand glass">
+        <Link href="/" className="brand">
           <Mark />
-          <span className="brand-name">Bingo 2027</span>
+          <Wordmark />
         </Link>
         <div className="top-actions">
           {mode === "check" && !readOnly ? (
@@ -259,26 +273,37 @@ export function BingoApp() {
       ) : null}
 
       <main className="main">
-        <div className="masthead glass">
-          {hydrated && !readOnly ? (
+        <div className="board-head">
+          {hydrated && !readOnly && editingTitle ? (
             <label className="field">
               <input
                 className="title-input"
                 value={title}
                 maxLength={48}
                 aria-label={copy.titleAria}
+                autoFocus
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => {
                   if (!title.trim()) setTitle(defaultTitle(useLocaleStore.getState().locale));
+                  setEditingTitle(false);
                 }}
               />
               <span className="char-count">{title.length}/48</span>
             </label>
           ) : (
-            <p className="title-input">{title}</p>
+            <button
+              type="button"
+              className="board-head-title"
+              aria-label={copy.titleAria}
+              onClick={() => {
+                if (hydrated && !readOnly) setEditingTitle(true);
+              }}
+            >
+              <BoardLockup title={title} />
+            </button>
           )}
           {hydrated && !readOnly ? (
-            <label className="field">
+            <label className="board-lockup-tag">
               <input
                 className="name-input"
                 value={name}
@@ -287,10 +312,11 @@ export function BingoApp() {
                 placeholder={copy.namePlaceholder}
                 onChange={(e) => setName(e.target.value)}
               />
-              <span className="char-count">{name.length}/40</span>
             </label>
-          ) : (
-            <p className="name-input">{name || "\u00a0"}</p>
+          ) : name ? (
+            <p className="board-lockup-tag">{name}</p>
+          ) : readOnly ? null : (
+            <p className="board-lockup-tag is-empty">{copy.namePlaceholder}</p>
           )}
         </div>
 
