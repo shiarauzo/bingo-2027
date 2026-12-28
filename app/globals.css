@@ -642,18 +642,20 @@ select {
 }
 
 .more-pop {
-  width: min(320px, calc(100vw - 24px));
+  width: 280px;
+  max-width: calc(100vw - 24px);
   padding: 10px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  background: color-mix(in srgb, var(--surface) 94%, #fff);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
   border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
-    0 18px 48px color-mix(in srgb, #000 16%, transparent);
+    0 18px 48px color-mix(in srgb, #000 22%, transparent);
   color: var(--text);
   transform-origin: var(--transform-origin);
+  overflow: hidden;
   transition:
     opacity 180ms var(--ease-out),
     transform 180ms var(--ease-out);
@@ -691,7 +693,7 @@ select {
 .more-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   width: 100%;
   min-height: 36px;
@@ -713,9 +715,11 @@ select {
 }
 
 .more-hint {
+  margin-left: auto;
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .more-danger {
@@ -1341,10 +1345,10 @@ select {
   font-family: var(--board-font);
 }
 
-.landing-board .cell:not(.cell-free) {
-  background: color-mix(in srgb, #f4f6ff 78%, transparent);
+.app.landing[data-glass="true"] .landing-board .cell:not(.cell-free):not(.is-done) {
+  background: color-mix(in srgb, #f4f6ff 82%, transparent);
   color: #1c1916;
-  border-color: color-mix(in srgb, #fff 30%, transparent);
+  border-color: color-mix(in srgb, #fff 34%, transparent);
 }
 
 .landing-board .cell:active {
@@ -1364,11 +1368,11 @@ select {
 }
 
 .landing-board.is-compact .cell-preview-text {
-  font-size: 6px;
+  font-size: 8px;
 }
 
 .landing-board.is-compact .cell-free {
-  font-size: 7px;
+  font-size: 8px;
   gap: 1px;
 }
 
