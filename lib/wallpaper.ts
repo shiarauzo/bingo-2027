@@ -1,4 +1,5 @@
 import {
+  clampBlur,
   drawBackground,
   getFluidTime,
   luminance,
@@ -13,7 +14,7 @@ import {
   isCenter,
   type BoardState,
 } from "./board";
-import { canvasMeasure, fitText } from "./fit-text";
+import { canvasMeasure, fitText, wrapLines } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { useLocaleStore } from "@/store/use-locale";
@@ -239,14 +240,31 @@ export async function renderWallpaper(
     freeText: theme.freeText,
     accent: theme.accent,
   });
-  drawBackground(
-    ctx,
-    preset.width,
-    preset.height,
-    board.background,
-    getFluidTime(),
-    false,
-  );
+  const blur = clampBlur(board.background.blur);
+  if (blur > 0) {
+    const extra = blur * 3;
+    ctx.save();
+    ctx.filter = `blur(${blur}px)`;
+    ctx.translate(-extra, -extra);
+    drawBackground(
+      ctx,
+      preset.width + extra * 2,
+      preset.height + extra * 2,
+      board.background,
+      getFluidTime(),
+      false,
+    );
+    ctx.restore();
+  } else {
+    drawBackground(
+      ctx,
+      preset.width,
+      preset.height,
+      board.background,
+      getFluidTime(),
+      false,
+    );
+  }
   const inkLight = resolvedBg.ink === "light";
   const textIsLight = luminance(theme.text) > 0.42;
   const titleColor = theme.text;
@@ -413,15 +431,12 @@ function drawBoard(
       );
     } else {
       const text = board.cells[i] ?? "";
-      const fitted = fitText({
+      const fontSize = grid === 4 ? cell * 0.155 : cell * 0.132;
+      const lines = wrapLines(
+        (t) => measureAt(fontSize, t),
         text,
-        maxWidth: cell - pad * 2,
-        maxHeight: cell - pad * 2,
-        measureAt,
-        minSize: Math.max(10, cell * 0.08),
-        maxSize: cell * 0.2,
-        lineHeight: 1.15,
-      });
+        cell - pad * 2,
+      );
       ctx.fillStyle = done
         ? theme.doneText
         : inkLight
@@ -429,10 +444,10 @@ function drawBoard(
           : "#1e1b2e";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = `500 ${fitted.fontSize}px ${family}`;
-      const lineH = fitted.fontSize * 1.15;
-      const start = cy + cell / 2 - ((fitted.lines.length - 1) * lineH) / 2;
-      fitted.lines.forEach((line, li) => {
+      ctx.font = `500 ${fontSize}px ${family}`;
+      const lineH = fontSize * 1.18;
+      const start = cy + cell / 2 - ((Math.max(lines.length, 1) - 1) * lineH) / 2;
+      (lines.length ? lines : [""]).forEach((line, li) => {
         ctx.fillText(line, cx + cell / 2, start + li * lineH, cell - pad * 2);
       });
     }

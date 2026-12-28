@@ -1,11 +1,27 @@
 export type BgKind = "solid" | "gradient" | "fluid";
 export type Ink = "dark" | "light";
+export type BgTone = "pastel" | "dark" | "sunset" | "radiant";
 
 export type BackgroundState = {
   kind: BgKind;
   id: string;
   colors?: string[];
+  blur?: number;
 };
+
+export function clampBlur(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(24, Math.max(0, Math.round(n)));
+}
+
+export function withBlur(bg: BackgroundState, blur = 0): BackgroundState {
+  const n = clampBlur(blur);
+  const next: BackgroundState = { kind: bg.kind, id: bg.id };
+  if (bg.colors) next.colors = bg.colors;
+  if (n > 0) next.blur = n;
+  return next;
+}
 
 export type BlobSpec = {
   color: string;
@@ -137,6 +153,7 @@ export const SOLIDS: {
   { id: "hielo", label: "Hielo", color: "#E4EEF4", ink: "dark" },
   { id: "vino", label: "Vino", color: "#4A1C2A", ink: "light" },
   { id: "grafito", label: "Grafito", color: "#1C1F24", ink: "light" },
+  { id: "obsidiana", label: "Obsidiana", color: "#050505", ink: "light" },
 ];
 
 export type GradientPreset = {
@@ -344,6 +361,7 @@ export type FluidPreset = {
   base: string;
   colors: string[];
   blend: GlobalCompositeOperation;
+  tone: BgTone;
 };
 
 export const FLUIDS: FluidPreset[] = [
@@ -354,6 +372,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#FFF5F8",
     colors: ["#FFD6E8", "#F6D8FF", "#FFE3D8", "#FFC2DC"],
     blend: "multiply",
+    tone: "pastel",
   },
   {
     id: "celeste",
@@ -362,6 +381,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#EEF8FF",
     colors: ["#BFE9FF", "#D7E3FF", "#C7F2FF", "#D4ECFF"],
     blend: "multiply",
+    tone: "pastel",
   },
   {
     id: "lavanda",
@@ -370,6 +390,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#F7F2FF",
     colors: ["#E9DDFF", "#F7F2FF", "#DDD6FE", "#F5E8FF"],
     blend: "multiply",
+    tone: "pastel",
   },
   {
     id: "durazno",
@@ -378,6 +399,61 @@ export const FLUIDS: FluidPreset[] = [
     base: "#FFF6EE",
     colors: ["#FFDCC2", "#FFF6EE", "#FFE4B5", "#FFD1BA"],
     blend: "multiply",
+    tone: "pastel",
+  },
+  {
+    id: "obsidian",
+    label: "Obsidian",
+    ink: "light",
+    base: "#050506",
+    colors: ["#1C1C1F", "#2E2E33", "#0A0A0C", "#3A3A40"],
+    blend: "screen",
+    tone: "dark",
+  },
+  {
+    id: "carbon",
+    label: "Carbon",
+    ink: "light",
+    base: "#0B0C10",
+    colors: ["#1A1D24", "#2C313A", "#12141A", "#3D424C"],
+    blend: "screen",
+    tone: "dark",
+  },
+  {
+    id: "navy",
+    label: "Midnight Blue Waves",
+    ink: "light",
+    base: "#061018",
+    colors: ["#0A2A4A", "#154A7A", "#071828", "#1A3A6A"],
+    blend: "screen",
+    tone: "dark",
+  },
+  {
+    id: "solar",
+    label: "Sunset Coral",
+    ink: "light",
+    base: "#1A0C10",
+    colors: ["#FF6B4A", "#FFB347", "#C45C26", "#FF5E8A"],
+    blend: "lighter",
+    tone: "sunset",
+  },
+  {
+    id: "radiant",
+    label: "Radiant Neon Silk",
+    ink: "light",
+    base: "#0A0618",
+    colors: ["#7A5CFF", "#FF5AD9", "#4DE0FF", "#C084FC"],
+    blend: "screen",
+    tone: "radiant",
+  },
+  {
+    id: "emerald",
+    label: "Emerald Wave",
+    ink: "light",
+    base: "#041410",
+    colors: ["#059669", "#34D399", "#0E7A86", "#064E3B"],
+    blend: "screen",
+    tone: "radiant",
   },
   {
     id: "aurora",
@@ -386,6 +462,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#04151C",
     colors: ["#3DFFB8", "#7A5CFF", "#FF5AD9", "#4DE0FF"],
     blend: "screen",
+    tone: "radiant",
   },
   {
     id: "sunset",
@@ -394,6 +471,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#2A1020",
     colors: ["#FF6B4A", "#FFB347", "#FF5E8A", "#6B2D6B"],
     blend: "lighter",
+    tone: "sunset",
   },
   {
     id: "ocean",
@@ -402,6 +480,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#041820",
     colors: ["#0B6E8A", "#4FD1C5", "#1B3A5F", "#88C0D0"],
     blend: "screen",
+    tone: "dark",
   },
   {
     id: "peach",
@@ -410,6 +489,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#FDE8D8",
     colors: ["#FFB38A", "#FFD3C0", "#F5A9B8", "#FFE8A3"],
     blend: "multiply",
+    tone: "pastel",
   },
   {
     id: "lavender",
@@ -418,6 +498,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#EDE6F7",
     colors: ["#C5B4EA", "#F0C6E0", "#A8C4F5", "#E4D4F5"],
     blend: "multiply",
+    tone: "pastel",
   },
   {
     id: "midnight",
@@ -426,6 +507,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#07070C",
     colors: ["#3D2B8A", "#1A4D8F", "#6B1D5C", "#0E7C7B"],
     blend: "screen",
+    tone: "dark",
   },
 ];
 
@@ -453,7 +535,22 @@ export function customFluid(colors: string[]): FluidPreset {
     base: ink === "light" ? "#0A0A12" : "#F4EFE6",
     colors: clean.length >= 2 ? clean : ["#FFB38A", "#C5B4EA"],
     blend: ink === "light" ? "screen" : "multiply",
+    tone: ink === "light" ? "dark" : "pastel",
   };
+}
+
+export function toneOfGradient(g: GradientPreset): BgTone {
+  if (g.ink === "light") return "dark";
+  if (
+    g.id === "atardecer" ||
+    g.id === "hora-dorada" ||
+    g.id === "durazno" ||
+    g.id === "durazno-fija"
+  ) {
+    return "sunset";
+  }
+  if (g.id === "aurora-fija" || g.id === "oceano-fijo") return "radiant";
+  return "pastel";
 }
 
 const ACCENTS: Record<string, AccentTone> = {
@@ -465,6 +562,7 @@ const ACCENTS: Record<string, AccentTone> = {
   "solid:hielo": SLATE,
   "solid:vino": { free: "#E8B4C0", freeText: "#2A1018", accent: "#F0C4CE" },
   "solid:grafito": { free: "#C5D0DA", freeText: "#0E1116", accent: "#D4DCE4" },
+  "solid:obsidiana": { free: "#E8E8EA", freeText: "#0B0B0D", accent: "#F2F2F4" },
   "gradient:rosa-fija": ROSE,
   "gradient:celeste-fija": SKY,
   "gradient:lavanda-fija": PLUM,
@@ -489,6 +587,20 @@ const ACCENTS: Record<string, AccentTone> = {
   "fluid:peach": CORAL,
   "fluid:lavender": { free: "#6B5AA8", freeText: "#F7F3FF", accent: "#8B7CD6" },
   "fluid:midnight": VIOLET,
+  "fluid:obsidian": {
+    free: "#E8E8EA",
+    freeText: "#0B0B0D",
+    accent: "#F2F2F4",
+  },
+  "fluid:carbon": {
+    free: "#C8CCD2",
+    freeText: "#0B0C10",
+    accent: "#D4D8DE",
+  },
+  "fluid:navy": INDIGO,
+  "fluid:solar": CORAL,
+  "fluid:radiant": VIOLET,
+  "fluid:emerald": TEAL,
 };
 
 function accentFromColors(colors: string[]): AccentTone {
@@ -559,29 +671,33 @@ export function sanitizeBackground(raw: unknown): BackgroundState {
   const fallback = defaultBackground();
   if (!raw || typeof raw !== "object") return fallback;
   const data = raw as Partial<BackgroundState>;
+  const blur = clampBlur(data.blur);
   const kind: BgKind = ["solid", "gradient", "fluid"].includes(data.kind as BgKind)
     ? (data.kind as BgKind)
     : "solid";
   if (kind === "solid") {
     const id = SOLIDS.some((s) => s.id === data.id) ? data.id! : "crema";
-    return { kind, id };
+    return withBlur({ kind, id }, blur);
   }
   if (kind === "gradient") {
     const id = GRADIENTS.some((g) => g.id === data.id)
       ? data.id!
       : GRADIENTS[0].id;
-    return { kind, id };
+    return withBlur({ kind, id }, blur);
   }
   if (data.id === "custom") {
     const colors = (data.colors ?? []).filter(isHex).slice(0, 4);
-    return {
-      kind: "fluid",
-      id: "custom",
-      colors: colors.length >= 2 ? colors : ["#FFB38A", "#C5B4EA"],
-    };
+    return withBlur(
+      {
+        kind: "fluid",
+        id: "custom",
+        colors: colors.length >= 2 ? colors : ["#FFB38A", "#C5B4EA"],
+      },
+      blur,
+    );
   }
   const id = FLUIDS.some((f) => f.id === data.id) ? data.id! : "aurora";
-  return { kind: "fluid", id };
+  return withBlur({ kind: "fluid", id }, blur);
 }
 
 let fluidClock = 7.2;

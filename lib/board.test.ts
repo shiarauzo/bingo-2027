@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CENTER_INDEX,
   CELL_COUNT,
+  MAX_CHARS_4,
+  MAX_CHARS_5,
   allLines,
   completedLines,
   defaultBoard,
@@ -9,6 +11,8 @@ import {
   filledCount,
   fillEmptyCells,
   markedCount,
+  maxChars,
+  normalizeCell,
   pushHistory,
   rerollUnlockedCells,
   resizeGrid,
@@ -23,8 +27,12 @@ import { FONTS } from "./themes";
 import {
   FLUIDS,
   accentForBackground,
+  clampBlur,
   resolvedAccent,
+  sanitizeBackground,
+  withBlur,
 } from "./backgrounds";
+import { KOFI_URL } from "./kofi";
 import {
   decodeBoard,
   encodeBoard,
@@ -419,6 +427,77 @@ describe("grid size", () => {
     expect(old?.cells).toHaveLength(25);
     expect(old?.cells[4]).toBe("Hacer karaoke");
     expect(old?.cells[CENTER_INDEX]).toBe("");
+  });
+});
+
+describe("cell limits", () => {
+  it("caps 5×5 at 42 and 4×4 at 54", () => {
+    expect(maxChars(5)).toBe(MAX_CHARS_5);
+    expect(maxChars(4)).toBe(MAX_CHARS_4);
+    expect(MAX_CHARS_5).toBe(42);
+    expect(MAX_CHARS_4).toBe(54);
+    expect(normalizeCell("x".repeat(80), maxChars(5))).toHaveLength(42);
+    expect(normalizeCell("x".repeat(80), maxChars(4))).toHaveLength(54);
+    const five = sanitizeBoard({
+      cells: Array.from({ length: 25 }, () => "x".repeat(80)),
+    });
+    expect(five?.cells[0]).toHaveLength(42);
+    const four = sanitizeBoard({
+      grid: 4,
+      cells: Array.from({ length: 16 }, () => "x".repeat(80)),
+    });
+    expect(four?.cells[0]).toHaveLength(54);
+  });
+});
+
+describe("background blur and dark waves", () => {
+  it("clamps blur and drops zero from the payload", () => {
+    expect(clampBlur(-4)).toBe(0);
+    expect(clampBlur(12.4)).toBe(12);
+    expect(clampBlur(40)).toBe(24);
+    expect(withBlur({ kind: "fluid", id: "obsidian" }, 0)).toEqual({
+      kind: "fluid",
+      id: "obsidian",
+    });
+    expect(withBlur({ kind: "fluid", id: "obsidian" }, 8)).toEqual({
+      kind: "fluid",
+      id: "obsidian",
+      blur: 8,
+    });
+  });
+
+  it("keeps Obsidian, Carbon and blur in a share link", () => {
+    expect(FLUIDS.map((item) => item.id)).toEqual(
+      expect.arrayContaining([
+        "obsidian",
+        "carbon",
+        "navy",
+        "solar",
+        "radiant",
+        "emerald",
+      ]),
+    );
+    expect(FLUIDS.find((item) => item.id === "obsidian")?.ink).toBe("light");
+    expect(FLUIDS.find((item) => item.id === "carbon")?.tone).toBe("dark");
+    const board = defaultBoard();
+    board.background = { kind: "fluid", id: "obsidian", blur: 12 };
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored?.background).toEqual({
+      kind: "fluid",
+      id: "obsidian",
+      blur: 12,
+    });
+    expect(sanitizeBackground({ kind: "fluid", id: "carbon", blur: 99 })).toEqual({
+      kind: "fluid",
+      id: "carbon",
+      blur: 24,
+    });
+  });
+});
+
+describe("Ko-fi", () => {
+  it("points at Shiara's Ko-fi", () => {
+    expect(KOFI_URL).toBe("https://ko-fi.com/shiaradesign");
   });
 });
 

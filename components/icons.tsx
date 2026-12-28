@@ -110,6 +110,15 @@ export function IconCoffee({ size, className }: IconProps) {
   );
 }
 
+export function IconSparkle({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+      <path d="m6.8 6.8 2 2M15.2 15.2l2 2M17.2 6.8l-2 2M8.8 15.2l-2 2" />
+    </Svg>
+  );
+}
+
 export function IconStar({ size, className }: IconProps) {
   return (
     <svg

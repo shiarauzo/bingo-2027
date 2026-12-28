@@ -6,7 +6,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { MAX_CHARS, cellCount, isCenter } from "@/lib/board";
+import { cellCount, isCenter, maxChars } from "@/lib/board";
 import { drawBackground } from "@/lib/backgrounds";
 import { useCopy } from "@/store/use-locale";
 import { IconStar } from "./icons";
@@ -118,6 +118,9 @@ type CardProps = {
   interactive?: boolean;
   typingIndex?: number | null;
   typingText?: string;
+  checked?: ReadonlySet<number>;
+  popIndex?: number | null;
+  lined?: boolean;
   onChange?: (index: number, value: string) => void;
   onInteract?: () => void;
 };
@@ -191,6 +194,9 @@ function Cell({
   text,
   interactive,
   typing,
+  done,
+  pop,
+  lined,
   onChange,
   onInteract,
 }: {
@@ -199,6 +205,9 @@ function Cell({
   text: string;
   interactive: boolean;
   typing?: string;
+  done?: boolean;
+  pop?: boolean;
+  lined?: boolean;
   onChange?: (value: string) => void;
   onInteract?: () => void;
 }) {
@@ -207,6 +216,7 @@ function Cell({
   const area = useRef<HTMLTextAreaElement>(null);
   const free = isCenter(index, grid);
   const shown = typing ?? text;
+  const limit = maxChars(grid);
 
   useEffect(() => {
     if (editing) area.current?.focus();
@@ -227,10 +237,10 @@ function Cell({
         ref={area}
         className="lp-cell is-edit"
         value={text}
-        maxLength={MAX_CHARS}
-        rows={2}
+        maxLength={limit}
+        rows={3}
         aria-label={copy.cellGoalAria(index + 1)}
-        onChange={(e) => onChange?.(e.target.value.slice(0, MAX_CHARS))}
+        onChange={(e) => onChange?.(e.target.value.slice(0, limit))}
         onBlur={() => setEditing(false)}
         onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
           if (e.key === "Enter" && !e.shiftKey) {
@@ -244,8 +254,12 @@ function Cell({
   }
 
   if (!interactive) {
+    const mark = done ? " is-done" : "";
+    const bounce = pop ? " is-pop" : "";
+    const line = lined && done ? " in-line" : "";
     return (
-      <div className="lp-cell">
+      <div className={`lp-cell${mark}${bounce}${line}`}>
+        {done ? <span className="lp-tick">✓</span> : null}
         <span>{shown}</span>
       </div>
     );
@@ -278,6 +292,9 @@ export function LandingCard({
   interactive = false,
   typingIndex = null,
   typingText,
+  checked,
+  popIndex = null,
+  lined = false,
   onChange,
   onInteract,
 }: CardProps) {
@@ -306,6 +323,9 @@ export function LandingCard({
               typing={
                 interactive && typingIndex === i ? typingText : undefined
               }
+              done={checked?.has(i)}
+              pop={popIndex === i}
+              lined={lined}
               onChange={(value) => onChange?.(i, value)}
               onInteract={onInteract}
             />
