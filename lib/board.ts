@@ -110,11 +110,6 @@ function freezeCenterText(cells: string[], grid: GridSize) {
   if (center != null) cells[center] = "";
 }
 
-function freezeCenterDone(done: boolean[], grid: GridSize) {
-  const center = centerIndex(grid);
-  if (center != null) done[center] = true;
-}
-
 export function defaultBoard(): BoardState {
   return {
     v: 1,

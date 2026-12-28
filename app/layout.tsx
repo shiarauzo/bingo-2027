@@ -2,18 +2,26 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import {
   Inter,
+  Inter_Tight,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
   Space_Grotesk,
 } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import "./landing.css";
 
 const SITE = "https://bingo-2027-seven.vercel.app";
 
 const inter = Inter({
   variable: "--font-clara",
   subsets: ["latin", "latin-ext"],
+});
+
+const tight = Inter_Tight({
+  variable: "--font-tight",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
 });
 
 const jakarta = Plus_Jakarta_Sans({
@@ -35,14 +43,14 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Bingo 2027",
-  description:
-    "Your 2027 on a bingo board. 5×5 with a free center, iPhone-style fluid backgrounds, and wallpapers ready to download.",
+    description:
+      "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
   applicationName: "Bingo 2027",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Bingo 2027",
     description:
-      "Your 2027 on a bingo board. 5×5 with a free center, iPhone-style fluid backgrounds, and wallpapers ready to download.",
+      "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
     url: SITE,
     siteName: "Bingo 2027",
     locale: "en_US",
@@ -61,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Bingo 2027",
     description:
-      "Your 2027 on a bingo board. 5×5 with a free center, iPhone-style fluid backgrounds, and wallpapers ready to download.",
+      "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
     images: ["/og.jpg"],
   },
   appleWebApp: {
@@ -86,7 +94,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jakarta.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
+      className={`${inter.variable} ${tight.variable} ${jakarta.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         {children}
