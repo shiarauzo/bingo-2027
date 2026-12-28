@@ -1,0 +1,356 @@
+export type Locale = "en" | "es";
+
+export const LANG_KEY = "bingo-2027-lang";
+
+export const DEFAULT_TITLES: Record<Locale, string> = {
+  es: "Mi Bingo 2027",
+  en: "My 2027 Bingo",
+};
+
+export function isLocale(value: unknown): value is Locale {
+  return value === "en" || value === "es";
+}
+
+export function detectLocale(
+  language = typeof navigator !== "undefined" ? navigator.language : "en",
+): Locale {
+  return language.toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+export function readStoredLocale(): Locale | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LANG_KEY);
+    return isLocale(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function defaultTitle(locale: Locale): string {
+  return DEFAULT_TITLES[locale];
+}
+
+export function isDefaultTitle(title: string): boolean {
+  const trimmed = title.trim();
+  return trimmed === DEFAULT_TITLES.es || trimmed === DEFAULT_TITLES.en;
+}
+
+export type Copy = {
+  htmlLang: string;
+  free: string;
+  freeAria: string;
+  cta: string;
+  seeExample: string;
+  github: string;
+  heroTitle: string;
+  heroSub: string;
+  bentoLabel: string;
+  bento: { title: string; body: string }[];
+  bottomCta: string;
+  share: string;
+  download: string;
+  more: string;
+  boardMenu: string;
+  edit: string;
+  mark: string;
+  mode: string;
+  random: string;
+  randomHint: string;
+  fillAll: string;
+  look: string;
+  clear: string;
+  language: string;
+  markedOf: (n: number) => string;
+  filledOf: (n: number) => string;
+  markHint: string;
+  bingo: string;
+  lines: (n: number) => string;
+  shareError: string;
+  dismissShare: string;
+  sharedBanner: string;
+  makeMine: string;
+  titleAria: string;
+  nameAria: string;
+  namePlaceholder: string;
+  noEmpty: string;
+  filledToast: (n: number) => string;
+  newGoals: string;
+  nothingToChange: string;
+  undone: string;
+  undo: string;
+  cell: string;
+  cellN: (n: number) => string;
+  cellGoalAria: (n: number) => string;
+  cellFilledAria: (n: number, text: string) => string;
+  cellEmptyAria: (n: number) => string;
+  goalPlaceholder: string;
+  writeGoal: string;
+  another: string;
+  erase: string;
+  lock: string;
+  locked: string;
+  unlock: string;
+  shuffleGoal: string;
+  next: string;
+  done: string;
+  emptyCell: string;
+  close: string;
+  clearTitle: string;
+  clearBody: string;
+  cancel: string;
+  emptyBingo: string;
+  shareTitle: string;
+  shareBody: string;
+  link: string;
+  copyLink: string;
+  linkCopied: string;
+  copyByHand: string;
+  downloadTitle: string;
+  downloadBody: string;
+  wallPhone: string;
+  wallDesktop: string;
+  wallPost: string;
+  wallStory: string;
+  wallpaperSaved: string;
+  wallpaperFail: string;
+  theme: string;
+  letter: string;
+  bgKind: string;
+  bgSolid: string;
+  bgGradient: string;
+  bgFluid: string;
+  bgColor: string;
+  yours: string;
+  anotherColor: string;
+  removeColor: string;
+  colorN: (n: number) => string;
+  gridAria: string;
+  emptyHint: string;
+  previewAria: string;
+};
+
+export const COPY: Record<Locale, Copy> = {
+  es: {
+    htmlLang: "es",
+    free: "Libre",
+    freeAria: "Libre, casilla del centro",
+    cta: "Crear mi bingo",
+    seeExample: "Ver ejemplo",
+    github: "GitHub",
+    heroTitle: "Tu 2027 en un tablero de bingo",
+    heroSub:
+      "5×5 con centro libre, fondos fluidos tipo iPhone y wallpaper listo para descargar — gratis y sin registro.",
+    bentoLabel: "Qué incluye",
+    bento: [
+      {
+        title: "150+ ideas aleatorias",
+        body: "Aleatorio llena las casillas vacías con metas, sin repetir.",
+      },
+      {
+        title: "Fondos fluidos tipo iPhone",
+        body: "Aurora, Midnight, Océano y más. El acento se acomoda solo al fondo.",
+      },
+      {
+        title: "Wallpapers listos",
+        body: "Celular 1179×2556, escritorio 2560×1440, historia y post. Un PNG nítido.",
+      },
+      {
+        title: "Comparte con un link",
+        body: "Sin cuentas. El otro ve tu bingo, no lo edita.",
+      },
+    ],
+    bottomCta: "Empieza tu Bingo 2027 ahora",
+    share: "Compartir",
+    download: "Descargar",
+    more: "Más",
+    boardMenu: "Tablero",
+    edit: "Editar",
+    mark: "Marcar",
+    mode: "Modo",
+    random: "Aleatorio",
+    randomHint: "llenar vacías",
+    fillAll: "Rellenar todo",
+    look: "Apariencia",
+    clear: "Limpiar",
+    language: "Idioma",
+    markedOf: (n) => `${n} de 24 casillas marcadas`,
+    filledOf: (n) => `${n} de 24 casillas con meta`,
+    markHint: "Toca una casilla cuando la cumplas",
+    bingo: "Bingo",
+    lines: (n) => `${n} líneas`,
+    shareError: "Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.",
+    dismissShare: "Quitar el enlace",
+    sharedBanner: "Estás viendo un bingo compartido.",
+    makeMine: "Haz el tuyo",
+    titleAria: "Título del bingo",
+    nameAria: "Nombre o handle, opcional",
+    namePlaceholder: "tu nombre o @handle",
+    noEmpty: "No hay casillas vacías",
+    filledToast: (n) => (n === 1 ? "Llené 1 casilla" : `Llené ${n} casillas`),
+    newGoals: "Nuevas metas",
+    nothingToChange: "Nada que cambiar",
+    undone: "Deshecho",
+    undo: "Deshacer",
+    cell: "Casilla",
+    cellN: (n) => `Casilla ${n}`,
+    cellGoalAria: (n) => `Meta de la casilla ${n}`,
+    cellFilledAria: (n, text) => `Casilla ${n}: ${text}`,
+    cellEmptyAria: (n) => `Casilla ${n}, vacía`,
+    goalPlaceholder: "meta",
+    writeGoal: "Escribe la meta",
+    another: "Otra",
+    erase: "Borrar",
+    lock: "Fijar",
+    locked: "Fija",
+    unlock: "Quitar fijo",
+    shuffleGoal: "Cambiar esta meta",
+    next: "Siguiente",
+    done: "Listo",
+    emptyCell: "Casilla vacía",
+    close: "Cerrar",
+    clearTitle: "Borrar el bingo?",
+    clearBody: "Se van las metas y lo marcado. El título se queda.",
+    cancel: "Cancelar",
+    emptyBingo: "Bingo vacío",
+    shareTitle: "Compartir",
+    shareBody: "Quien abra el enlace ve tu bingo. No se puede editar desde ahí.",
+    link: "Enlace",
+    copyLink: "Copiar enlace",
+    linkCopied: "Link copiado",
+    copyByHand: "Copia el enlace a mano",
+    downloadTitle: "Descargar",
+    downloadBody: "Elige el tamaño. Sale un PNG nítido.",
+    wallPhone: "Celular",
+    wallDesktop: "Escritorio",
+    wallPost: "Post",
+    wallStory: "Historia",
+    wallpaperSaved: "Wallpaper descargado",
+    wallpaperFail: "No se pudo descargar",
+    theme: "Tema",
+    letter: "Letra",
+    bgKind: "Tipo de fondo",
+    bgSolid: "Color",
+    bgGradient: "Degradado",
+    bgFluid: "Fluido",
+    bgColor: "Color de fondo",
+    yours: "Tuya",
+    anotherColor: "Otro color",
+    removeColor: "Quitar",
+    colorN: (n) => `Color ${n}`,
+    gridAria: "Bingo de metas, cinco por cinco",
+    emptyHint: "vacía",
+    previewAria: "Ejemplo de Bingo 2027",
+  },
+  en: {
+    htmlLang: "en",
+    free: "Free",
+    freeAria: "Free, center square",
+    cta: "Make my bingo",
+    seeExample: "See an example",
+    github: "GitHub",
+    heroTitle: "Your 2027 on a bingo board",
+    heroSub:
+      "A 5×5 with a free center, iPhone-style fluid backgrounds, and a wallpaper ready to download. Free, no sign-up.",
+    bentoLabel: "What’s in it",
+    bento: [
+      {
+        title: "150+ random ideas",
+        body: "Random fills empty squares with goals, no repeats.",
+      },
+      {
+        title: "iPhone-style fluid backgrounds",
+        body: "Aurora, Midnight, Ocean, and more. The accent follows the scene.",
+      },
+      {
+        title: "Wallpapers, ready",
+        body: "Phone 1179×2556, desktop 2560×1440, story and post. A sharp PNG.",
+      },
+      {
+        title: "Share with a link",
+        body: "No accounts. They see your bingo. They can’t edit it.",
+      },
+    ],
+    bottomCta: "Start your 2027 Bingo now",
+    share: "Share",
+    download: "Download",
+    more: "More",
+    boardMenu: "Board",
+    edit: "Edit",
+    mark: "Mark",
+    mode: "Mode",
+    random: "Random",
+    randomHint: "fill empty",
+    fillAll: "Fill all",
+    look: "Look",
+    clear: "Clear",
+    language: "Language",
+    markedOf: (n) => `${n} of 24 squares marked`,
+    filledOf: (n) => `${n} of 24 squares with a goal`,
+    markHint: "Tap a square when you do it",
+    bingo: "Bingo",
+    lines: (n) => `${n} lines`,
+    shareError: "This link didn’t open. Start over or keep yours.",
+    dismissShare: "Drop the link",
+    sharedBanner: "You’re looking at a shared bingo.",
+    makeMine: "Make yours",
+    titleAria: "Bingo title",
+    nameAria: "Name or handle, optional",
+    namePlaceholder: "your name or @handle",
+    noEmpty: "No empty squares",
+    filledToast: (n) => (n === 1 ? "Filled 1 square" : `Filled ${n} squares`),
+    newGoals: "New goals",
+    nothingToChange: "Nothing to change",
+    undone: "Undone",
+    undo: "Undo",
+    cell: "Square",
+    cellN: (n) => `Square ${n}`,
+    cellGoalAria: (n) => `Goal for square ${n}`,
+    cellFilledAria: (n, text) => `Square ${n}: ${text}`,
+    cellEmptyAria: (n) => `Square ${n}, empty`,
+    goalPlaceholder: "goal",
+    writeGoal: "Write the goal",
+    another: "Another",
+    erase: "Delete",
+    lock: "Pin",
+    locked: "Pinned",
+    unlock: "Unpin",
+    shuffleGoal: "Shuffle this goal",
+    next: "Next",
+    done: "Done",
+    emptyCell: "Square cleared",
+    close: "Close",
+    clearTitle: "Clear the bingo?",
+    clearBody: "Goals and marks go. The title stays.",
+    cancel: "Cancel",
+    emptyBingo: "Bingo cleared",
+    shareTitle: "Share",
+    shareBody: "Anyone with the link can see your bingo. They can’t edit it.",
+    link: "Link",
+    copyLink: "Copy link",
+    linkCopied: "Link copied",
+    copyByHand: "Copy the link yourself",
+    downloadTitle: "Download",
+    downloadBody: "Pick a size. You get a sharp PNG.",
+    wallPhone: "Phone",
+    wallDesktop: "Desktop",
+    wallPost: "Post",
+    wallStory: "Story",
+    wallpaperSaved: "Wallpaper saved",
+    wallpaperFail: "Couldn’t download",
+    theme: "Theme",
+    letter: "Typeface",
+    bgKind: "Background type",
+    bgSolid: "Color",
+    bgGradient: "Gradient",
+    bgFluid: "Fluid",
+    bgColor: "Background color",
+    yours: "Yours",
+    anotherColor: "Another color",
+    removeColor: "Remove",
+    colorN: (n) => `Color ${n}`,
+    gridAria: "Goals bingo, five by five",
+    emptyHint: "empty",
+    previewAria: "Bingo 2027 example",
+  },
+};

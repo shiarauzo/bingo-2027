@@ -20,7 +20,9 @@ import {
   snapshotBoard,
 } from "@/lib/board";
 import type { BackgroundState } from "@/lib/backgrounds";
+import { goalsFor } from "@/lib/goals";
 import { readShareLocation } from "@/lib/share";
+import { useLocaleStore } from "./use-locale";
 
 export type Mode = "edit" | "check";
 
@@ -196,7 +198,13 @@ export const useBoardStore = create<Store>((set, get) => ({
   fillEmpty: () => {
     if (get().readOnly) return 0;
     remember(get, set);
-    const { cells, filled } = fillEmptyCells(get().cells, get().locked);
+    const pool = goalsFor(useLocaleStore.getState().locale);
+    const { cells, filled } = fillEmptyCells(
+      get().cells,
+      get().locked,
+      Math.random,
+      pool,
+    );
     set({ cells });
     persist({ ...get() }, false);
     return filled;
@@ -204,7 +212,13 @@ export const useBoardStore = create<Store>((set, get) => ({
   rerollAll: () => {
     if (get().readOnly) return 0;
     remember(get, set);
-    const { cells, changed } = rerollUnlockedCells(get().cells, get().locked);
+    const pool = goalsFor(useLocaleStore.getState().locale);
+    const { cells, changed } = rerollUnlockedCells(
+      get().cells,
+      get().locked,
+      Math.random,
+      pool,
+    );
     set({ cells });
     persist({ ...get() }, false);
     return changed;
@@ -212,7 +226,8 @@ export const useBoardStore = create<Store>((set, get) => ({
   shuffleCell: (index) => {
     if (get().readOnly || isCenter(index)) return;
     remember(get, set);
-    const cells = shuffleOneCell(get().cells, index);
+    const pool = goalsFor(useLocaleStore.getState().locale);
+    const cells = shuffleOneCell(get().cells, index, Math.random, pool);
     set({ cells });
     persist({ ...get() }, false);
   },

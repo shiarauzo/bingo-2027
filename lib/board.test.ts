@@ -15,7 +15,8 @@ import {
   shuffleOneCell,
   snapshotBoard,
 } from "./board";
-import { uniqueGoalCount } from "./goals";
+import { GOALS_EN, GOALS_ES, uniqueGoalCount } from "./goals";
+import { detectLocale, defaultTitle, isDefaultTitle } from "./i18n";
 import { FONTS } from "./themes";
 import {
   accentForBackground,
@@ -41,8 +42,39 @@ function rngFrom(seed: number): () => number {
 }
 
 describe("goals", () => {
-  it("has at least 150 unique ideas", () => {
-    expect(uniqueGoalCount()).toBeGreaterThanOrEqual(150);
+  it("has at least 150 unique ideas in Spanish and English", () => {
+    expect(uniqueGoalCount("es")).toBeGreaterThanOrEqual(150);
+    expect(uniqueGoalCount("en")).toBeGreaterThanOrEqual(150);
+    expect(GOALS_EN).toHaveLength(GOALS_ES.length);
+  });
+
+  it("fills from the English pool when asked", () => {
+    const board = defaultBoard();
+    const { cells } = fillEmptyCells(
+      board.cells,
+      board.locked,
+      rngFrom(3),
+      GOALS_EN,
+    );
+    expect(GOALS_EN).toContain(cells[0]);
+    expect(GOALS_ES).not.toContain(cells[0]);
+  });
+});
+
+describe("locale", () => {
+  it("treats es* as Spanish and everything else as English", () => {
+    expect(detectLocale("es-PE")).toBe("es");
+    expect(detectLocale("es")).toBe("es");
+    expect(detectLocale("en-US")).toBe("en");
+    expect(detectLocale("fr-FR")).toBe("en");
+  });
+
+  it("knows the default titles in both languages", () => {
+    expect(isDefaultTitle("Mi Bingo 2027")).toBe(true);
+    expect(isDefaultTitle("My 2027 Bingo")).toBe(true);
+    expect(isDefaultTitle("Metas de Vale")).toBe(false);
+    expect(defaultTitle("en")).toBe("My 2027 Bingo");
+    expect(defaultTitle("es")).toBe("Mi Bingo 2027");
   });
 });
 
