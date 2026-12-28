@@ -10,26 +10,49 @@ const CREAM = "#F4EFE6";
 const INK = "#1C1916";
 
 const SAMPLE_LAVANDA = [
-  "Run a 10K",
-  "Read 12 books",
-  "Travel alone",
-  "Ceramics",
-  "Leave the feed",
-  "Dinner",
-  "Surf",
-  "Move house",
-  "Journal",
-];
-const SAMPLE_DURAZNO = [
   "10K",
   "12 books",
   "Travel",
-  "Ceramics",
+  "Clay",
   "No feed",
   "Dinner",
   "Surf",
   "Move",
   "Journal",
+  "A tree",
+  "Speak",
+  "Less sugar",
+  "Free",
+  "Parents",
+  "No Uber",
+  "Paint",
+  "Sleep 8h",
+  "Concert",
+  "Thesis",
+  "Swim",
+  "Cook",
+  "Photos",
+  "French",
+  "Letter",
+  "January",
+];
+const SAMPLE_DURAZNO = [
+  "10K",
+  "12 books",
+  "Travel",
+  "Clay",
+  "No feed",
+  "Dinner",
+  "Surf",
+  "Move",
+  "Journal",
+  "A tree",
+  "Speak",
+  "Parents",
+  "Paint",
+  "Sleep 8h",
+  "Concert",
+  "January",
 ];
 
 export async function ogFonts() {
@@ -147,10 +170,12 @@ function Lockup({
   title,
   color,
   size = 52,
+  wrap = true,
 }: {
   title: string;
   color: string;
   size?: number;
+  wrap?: boolean;
 }) {
   const pieces = titlePieces(title);
   return (
@@ -158,8 +183,8 @@ function Lockup({
       style={{
         display: "flex",
         alignItems: "center",
-        flexWrap: "wrap",
-        gap: 12,
+        flexWrap: wrap ? "wrap" : "nowrap",
+        gap: size < 28 ? 6 : 12,
       }}
     >
       {pieces.map((piece, i) =>
@@ -209,86 +234,122 @@ function MiniCard({
   cells,
   checked,
   title,
+  grid,
 }: {
   theme: "lavanda" | "durazno";
   rotate: number;
   cells: string[];
   checked: number[];
   title: string;
+  grid: 4 | 5;
 }) {
   const lavanda = theme === "lavanda";
   const base = lavanda ? "#F7F2FF" : "#FFF6EE";
   const done = lavanda ? "#6B5AA8" : "#D4785A";
   const ink = "#1e1b2e";
   const marks = new Set(checked);
+  const cell = grid === 4 ? 60 : 44;
+  const gap = grid === 4 ? 5 : 4;
+  const board = cell * grid + gap * (grid - 1);
+  const pad = 16;
+  const rows = Array.from({ length: grid }, (_, r) =>
+    Array.from({ length: grid }, (_, c) => r * grid + c),
+  );
   return (
     <div
       style={{
         display: "flex",
         flexDirection: "column",
-        width: 340,
-        padding: "22px 18px 16px",
-        borderRadius: 22,
+        width: board + pad * 2,
+        padding: `${pad}px ${pad}px 14px`,
+        borderRadius: 20,
         background: base,
         transform: `rotate(${rotate}deg)`,
         boxShadow: "0 18px 40px rgba(28, 25, 22, 0.16)",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-        <Lockup title={title} color={ink} size={22} />
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          marginBottom: 10,
+          width: board,
+        }}
+      >
+        <Lockup title={title} color={ink} size={grid === 4 ? 20 : 16} wrap={false} />
       </div>
       <div
         style={{
           display: "flex",
-          flexWrap: "wrap",
-          gap: 6,
+          flexDirection: "column",
+          width: board,
+          gap,
         }}
       >
-        {cells.slice(0, 9).map((text, i) => {
-          const on = marks.has(i);
-          return (
-            <div
-              key={text + i}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 98,
-                height: 72,
-                borderRadius: 10,
-                background: on ? done : "rgba(255,255,255,0.86)",
-                color: on ? "#fff6ee" : ink,
-                fontSize: 13,
-                fontWeight: 700,
-                fontFamily: "Bricolage Grotesque",
-                letterSpacing: "-0.03em",
-                textAlign: "center",
-                padding: on ? "16px 8px 8px" : "10px 8px",
-                position: "relative",
-              }}
-            >
-              {on ? (
+        {rows.map((row, r) => (
+          <div key={r} style={{ display: "flex", gap }}>
+            {row.map((i) => {
+              const text = cells[i] ?? "";
+              const on = marks.has(i);
+              const free = grid === 5 && i === 12;
+              return (
                 <div
+                  key={text + i}
                   style={{
                     display: "flex",
-                    position: "absolute",
-                    top: 5,
-                    right: 6,
-                    width: 16,
-                    height: 16,
-                    borderRadius: 99,
-                    background: "#fff6ee",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexDirection: "column",
+                    width: cell,
+                    height: cell,
+                    borderRadius: 8,
+                    background: free ? "#C4B5E8" : on ? done : "rgba(255,255,255,0.86)",
+                    color: free || on ? "#fff6ee" : ink,
+                    fontSize: grid === 4 ? 11 : 9,
+                    fontWeight: 700,
+                    fontFamily: "Bricolage Grotesque",
+                    letterSpacing: "-0.03em",
+                    textAlign: "center",
+                    padding: on ? "12px 3px 4px" : "4px 3px",
+                    position: "relative",
+                    gap: free ? 1 : 0,
                   }}
                 >
-                  <CheckSvg color={done} size={10} />
+                  {on && !free ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        position: "absolute",
+                        top: 3,
+                        right: 3,
+                        width: 12,
+                        height: 12,
+                        borderRadius: 99,
+                        background: "#fff6ee",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <CheckSvg color={done} size={8} />
+                    </div>
+                  ) : null}
+                  {free ? <StarSvg color="#fff6ee" size={10} /> : null}
+                  <div
+                    style={{
+                      display: "flex",
+                      width: cell - 8,
+                      justifyContent: "center",
+                      textAlign: "center",
+                      lineHeight: 1.1,
+                    }}
+                  >
+                    {free ? "Free" : text}
+                  </div>
                 </div>
-              ) : null}
-              {text}
-            </div>
-          );
-        })}
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -367,13 +428,14 @@ export function SiteOg() {
           style={{
             display: "flex",
             position: "absolute",
-            left: 24,
-            top: 118,
+            left: 4,
+            top: 72,
           }}
         >
           <MiniCard
             theme="lavanda"
-            rotate={-8}
+            grid={5}
+            rotate={-7}
             title="My 2027 Bingo"
             cells={SAMPLE_LAVANDA}
             checked={[1]}
@@ -383,13 +445,14 @@ export function SiteOg() {
           style={{
             display: "flex",
             position: "absolute",
-            left: 168,
-            top: 168,
+            left: 266,
+            top: 252,
           }}
         >
           <MiniCard
             theme="durazno"
-            rotate={7}
+            grid={4}
+            rotate={6}
             title="My 2027 Bingo"
             cells={SAMPLE_DURAZNO}
             checked={[0, 1, 2]}
