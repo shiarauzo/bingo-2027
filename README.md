@@ -1,23 +1,25 @@
 # Bingo 2027
 
-Arma un bingo de metas 5×5, márcalo durante el año, compártelo y descárgalo de fondo.
+Arma un bingo de metas 4×4 o 5×5, márcalo durante el año, compártelo y descárgalo de fondo.
 
 [![En vivo](https://img.shields.io/badge/en_vivo-bingo--2027--seven.vercel.app-1C1916?style=flat-square)](https://bingo-2027-seven.vercel.app)
 
-La casilla del centro es Libre. Las otras 24 las escribes tú, o las llena Aleatorio.
+En 5×5 la casilla del centro es Libre. En 4×4 las 16 son tuyas. Las escribes tú, o las llena Aleatorio.
 
 La portada está en [/](https://bingo-2027-seven.vercel.app). El editor está en [/crear](https://bingo-2027-seven.vercel.app/crear). Un enlace compartido (`#b=` o `?b=`) abre el bingo directo, sin pasar por la portada.
 
 English and Spanish. If the browser starts with `es`, you get Spanish. Everyone else gets English, ready for Product Hunt. Switch with **EN / ES** in the nav or the `⋯` menu. Random fills goals in the language you are using.
 
 <p align="center">
-  <img src="docs/desktop.jpg" alt="Bingo 2027 en escritorio" width="920">
+  <img src="docs/landing.jpg" alt="Portada de Bingo 2027" width="920">
 </p>
 
 <p align="center">
-  <img src="docs/mobile.jpg" alt="Bingo 2027 en el celular" width="280">
+  <img src="docs/mobile.jpg" alt="Bingo 5×5 en el celular" width="280">
   &nbsp;
-  <img src="docs/shared.jpg" alt="Editor de casilla en el celular" width="280">
+  <img src="docs/mobile-4x4.jpg" alt="Bingo 4×4 en el celular" width="280">
+  &nbsp;
+  <img src="docs/landing-mobile.jpg" alt="Portada en el celular" width="280">
 </p>
 
 ## Fondos
@@ -42,11 +44,11 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 
 ## Qué hace
 
-- Portada para Product Hunt, editor en `/crear`
+- Portada con bowl-glow y tres escenas, editor en `/crear`
 - Inglés y español, con detector de idioma y palanca EN / ES
-- Grilla 5×5, centro fijo con estrella y Libre
+- Grilla 4×4 o 5×5. El 5×5 guarda el centro Libre
 - Título (por defecto “Mi Bingo 2027”) y nombre o handle opcional
-- Menú `⋯`: Editar / Marcar, Aleatorio, Rellenar todo, Apariencia y Limpiar
+- Menú `⋯`: grilla, Editar / Marcar, Aleatorio, Rellenar todo, Apariencia y Limpiar
 - Aleatorio llena solo las casillas vacías, sin repetir, con ~150 metas en español
 - En el celular, cada casilla se edita en una hoja, sin tapar el tablero
 - Limpiar, con confirmación y deshacer
