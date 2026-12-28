@@ -16,6 +16,8 @@ import { KOFI_URL } from "@/lib/kofi";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 
 const TYPE_INDEX = 6;
+const CHECK_LINE = [0, 1, 2, 3];
+const DAMP = 0.12;
 
 function EdgeGlow() {
   return (
@@ -57,6 +59,38 @@ function usePrefersReducedMotion() {
     return () => mq.removeEventListener("change", on);
   }, []);
   return reduce;
+}
+
+function useCheckOff(reduce: boolean) {
+  const [count, setCount] = useState(reduce ? 3 : 0);
+  const [pop, setPop] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (reduce) return;
+    let step = 0;
+    let timer = 0;
+    const tick = () => {
+      if (step < CHECK_LINE.length) {
+        const index = CHECK_LINE[step]!;
+        setPop(index);
+        setCount(step + 1);
+        step += 1;
+        timer = window.setTimeout(tick, 1900);
+        return;
+      }
+      setPop(null);
+      timer = window.setTimeout(() => {
+        step = 0;
+        setCount(0);
+        timer = window.setTimeout(tick, 640);
+      }, 1400);
+    };
+    timer = window.setTimeout(tick, 800);
+    return () => window.clearTimeout(timer);
+  }, [reduce]);
+
+  const checked = new Set(CHECK_LINE.slice(0, count));
+  return { checked, pop, lined: count === CHECK_LINE.length };
 }
 
 function useTypewriter(text: string, active: boolean) {
@@ -104,6 +138,8 @@ export function Landing() {
   const flyerRef = useRef<HTMLDivElement>(null);
   const heroSlotRef = useRef<HTMLDivElement>(null);
   const landSlotRef = useRef<HTMLDivElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const marks = useCheckOff(reduce);
 
   const seed = PREVIEW_5[locale][TYPE_INDEX] ?? "";
   const typingOn = !dirty && !reduce;
@@ -113,19 +149,28 @@ export function Landing() {
     const flyer = flyerRef.current;
     const from = heroSlotRef.current;
     const to = landSlotRef.current;
-    if (!flyer || !from || !to) return;
-
+    const runway = runwayRef.current;
+    if (!flyer || !from || !to || !runway) return;
     if (reduce) return;
 
     let raf = 0;
-    const measure = () => {
+    let current = 0;
+    let running = true;
+
+    const readTarget = () => {
+      const r = runway.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const travel = Math.max(1, r.height - vh * 0.28);
+      return clamp01(-r.top / travel);
+    };
+
+    const paint = () => {
+      const target = readTarget();
+      current += (target - current) * DAMP;
+      if (Math.abs(target - current) < 0.0004) current = target;
+      const e = easeInOut(current);
       const a = from.getBoundingClientRect();
       const b = to.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const start = vh * 0.62;
-      const end = vh * 0.2;
-      const p = clamp01((start - b.top) / Math.max(1, start - end));
-      const e = easeInOut(p);
       const ax = a.left + a.width / 2;
       const ay = a.top + a.height / 2;
       const bx = b.left + b.width / 2;
@@ -133,27 +178,23 @@ export function Landing() {
       const x = lerp(ax, bx, e);
       const y = lerp(ay, by, e);
       const s = lerp(a.width / Math.max(1, b.width), 1, e);
-      const r = lerp(-4, 0, e);
+      const lift = Math.sin(current * Math.PI);
+      const rotY = Math.sin(current * Math.PI) * -16;
+      const rotX = Math.sin(current * Math.PI * 2) * 7;
+      const rotZ = lerp(-4, 0, e) + lift * 4;
       flyer.style.width = `${b.width}px`;
-      flyer.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(${r}deg) scale(${s})`;
+      flyer.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${s})`;
+      flyer.style.filter = `drop-shadow(0 ${18 + lift * 32}px ${42 + lift * 36}px rgba(20, 28, 48, ${0.16 + lift * 0.2}))`;
       flyer.style.visibility = "visible";
-      flyer.style.willChange = p > 0.01 && p < 0.99 ? "transform" : "auto";
-      flyer.classList.toggle("is-landed", p > 0.92);
-      raf = 0;
+      flyer.style.willChange = current > 0.01 && current < 0.99 ? "transform" : "auto";
+      flyer.classList.toggle("is-landed", current > 0.92);
+      if (running) raf = requestAnimationFrame(paint);
     };
 
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(measure);
-    };
-
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    raf = requestAnimationFrame(paint);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+      running = false;
+      cancelAnimationFrame(raf);
     };
   }, [reduce]);
 
@@ -221,10 +262,15 @@ export function Landing() {
               title={title}
               cells={[...PREVIEW_4[locale]]}
               live
+              checked={marks.checked}
+              popIndex={marks.pop}
+              lined={marks.lined}
             />
           </div>
         </div>
       </section>
+
+      <div className="lp-runway" ref={runwayRef} aria-hidden="true" />
 
       <section className="lp-edit" id="write">
         <div className="lp-edit-card" ref={landSlotRef}>

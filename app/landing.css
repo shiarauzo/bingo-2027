@@ -289,6 +289,11 @@ body:has(.lp) {
   transform: rotate(4deg);
 }
 
+.lp-runway {
+  height: 180vh;
+  pointer-events: none;
+}
+
 .lp-flyer {
   position: fixed;
   top: 0;
@@ -297,6 +302,7 @@ body:has(.lp) {
   pointer-events: auto;
   visibility: hidden;
   transform-origin: center center;
+  transform-style: preserve-3d;
 }
 
 .lp-edit {
@@ -456,13 +462,14 @@ body:has(.lp) {
 }
 
 .lp-cell {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
   min-height: 0;
   aspect-ratio: 1;
-  padding: 4px;
+  padding: 5px 4px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.84);
@@ -489,10 +496,49 @@ button.lp-cell:active {
 }
 
 .lp-cell span {
-  font-size: clamp(8px, 1.2vw, 12px);
+  font-size: clamp(9px, 1.15vw, 12px);
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+
+.lp-board[data-grid="4"] .lp-cell span {
+  font-size: clamp(10px, 1.3vw, 13px);
+}
+
+.lp-cell.is-done {
+  background: #d4785a;
+  color: #fff6ee;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.lp-cell.is-done.in-line {
+  box-shadow: inset 0 0 0 2px rgba(255, 246, 238, 0.7);
+}
+
+.lp-cell.is-pop {
+  animation: lp-mark 180ms var(--ease-out);
+}
+
+@keyframes lp-mark {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.lp-tick {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .lp-cell.is-free {
@@ -524,11 +570,14 @@ button.lp-cell:active {
   outline-offset: 0;
   color: #1e1b2e;
   font-family: inherit;
-  font-size: clamp(8px, 1.2vw, 12px);
+  font-size: clamp(9px, 1.15vw, 12px);
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.2;
   text-align: center;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
 }
 
 .lp-caret {
@@ -615,7 +664,9 @@ button.lp-cell:active {
   .lp-cta:active,
   .lp-edit-cta:hover,
   .lp-edit-cta:active,
-  button.lp-cell:active {
+  button.lp-cell:active,
+  .lp-cell.is-pop {
+    animation: none;
     transform: none;
   }
 }
