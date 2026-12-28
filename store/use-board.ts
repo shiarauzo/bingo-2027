@@ -62,6 +62,7 @@ function persist(board: BoardState, readOnly: boolean) {
     theme: board.theme,
     font: board.font,
     background: board.background,
+    accentLocked: board.accentLocked,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -224,7 +225,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   setTheme: (theme) => {
     if (get().readOnly) return;
-    set({ theme });
+    set({ theme, accentLocked: true });
     persist({ ...get() }, false);
   },
   setFont: (font) => {
@@ -234,7 +235,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   setBackground: (background) => {
     if (get().readOnly) return;
-    set({ background });
+    set({ background, accentLocked: false });
     persist({ ...get() }, false);
   },
   setMode: (mode) => set({ mode }),

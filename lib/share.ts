@@ -21,6 +21,7 @@ type Payload = {
   th: BoardState["theme"];
   f: BoardState["font"];
   bg?: BoardState["background"];
+  al?: 1;
 };
 
 function packBits(flags: boolean[]): number {
@@ -50,6 +51,7 @@ export function encodeBoard(board: BoardState): string {
     th: board.theme,
     f: board.font,
     bg: board.background,
+    ...(board.accentLocked ? { al: 1 as const } : {}),
   };
   return compressToEncodedURIComponent(JSON.stringify(payload));
 }
@@ -74,6 +76,7 @@ export function decodeBoard(encoded: string): BoardState | null {
       theme: payload.th,
       font: payload.f,
       background: payload.bg,
+      accentLocked: payload.al === 1,
     });
   } catch {
     return null;

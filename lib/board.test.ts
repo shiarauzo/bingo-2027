@@ -18,6 +18,10 @@ import {
 import { uniqueGoalCount } from "./goals";
 import { FONTS } from "./themes";
 import {
+  accentForBackground,
+  resolvedAccent,
+} from "./backgrounds";
+import {
   decodeBoard,
   encodeBoard,
   hashForBoard,
@@ -206,6 +210,46 @@ describe("undo history", () => {
     const past = history[0];
     expect(past.cells[0]).toBe("Antes");
     expect(board.cells[0]).toBe("Después");
+  });
+});
+
+describe("adaptive accents", () => {
+  it("picks a cool indigo for Aurora and electric violet for Midnight", () => {
+    const aurora = accentForBackground({ kind: "fluid", id: "aurora" });
+    const midnight = accentForBackground({ kind: "fluid", id: "midnight" });
+    const ocean = accentForBackground({ kind: "fluid", id: "ocean" });
+    const sunset = accentForBackground({ kind: "fluid", id: "sunset" });
+    const peach = accentForBackground({ kind: "fluid", id: "peach" });
+    const crema = accentForBackground({ kind: "solid", id: "crema" });
+    expect(aurora.free.toLowerCase()).not.toBe("#c45c26");
+    expect(aurora.free.toLowerCase()).toBe("#3d4a72");
+    expect(midnight.free.toLowerCase()).toBe("#6d4dff");
+    expect(ocean.free.toLowerCase()).toBe("#0e7a86");
+    expect(sunset.free.toLowerCase()).toBe("#d46a4a");
+    expect(peach.free.toLowerCase()).toBe("#d46a4a");
+    expect(crema.free.toLowerCase()).toBe("#1c1916");
+  });
+
+  it("keeps the theme accent only when the user locked it", () => {
+    const theme = {
+      free: "#C45C26",
+      freeText: "#FFFBF4",
+      accent: "#C45C26",
+    };
+    const auto = resolvedAccent({ kind: "fluid", id: "aurora" }, false, theme);
+    const locked = resolvedAccent({ kind: "fluid", id: "aurora" }, true, theme);
+    expect(auto.free.toLowerCase()).toBe("#3d4a72");
+    expect(locked.free).toBe("#C45C26");
+  });
+
+  it("round-trips an explicit accent lock in the share payload", () => {
+    const board = defaultBoard();
+    board.background = { kind: "fluid", id: "aurora" };
+    board.accentLocked = true;
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored?.accentLocked).toBe(true);
+    const unlocked = defaultBoard();
+    expect(decodeBoard(encodeBoard(unlocked))?.accentLocked).toBe(false);
   });
 });
 

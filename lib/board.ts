@@ -46,6 +46,7 @@ export type BoardState = {
   theme: ThemeId;
   font: FontId;
   background: BackgroundState;
+  accentLocked: boolean;
 };
 
 export type Rng = () => number;
@@ -61,6 +62,7 @@ export function defaultBoard(): BoardState {
     theme: "papel",
     font: "clara",
     background: defaultBackground(),
+    accentLocked: false,
   };
 }
 
@@ -279,5 +281,6 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
     theme,
     font,
     background: sanitizeBackground(data.background),
+    accentLocked: Boolean(data.accentLocked),
   };
 }

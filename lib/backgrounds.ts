@@ -57,6 +57,48 @@ export function pickInk(colors: string[]): Ink {
   return avg > 0.42 ? "dark" : "light";
 }
 
+export type AccentTone = {
+  free: string;
+  freeText: string;
+  accent: string;
+};
+
+const CHARCOAL: AccentTone = {
+  free: "#1C1916",
+  freeText: "#F4EFE6",
+  accent: "#3F3A34",
+};
+
+const INDIGO: AccentTone = {
+  free: "#3D4A72",
+  freeText: "#F2F4FF",
+  accent: "#7B8CFF",
+};
+
+const VIOLET: AccentTone = {
+  free: "#6D4DFF",
+  freeText: "#F4F0FF",
+  accent: "#8B6CFF",
+};
+
+const TEAL: AccentTone = {
+  free: "#0E7A86",
+  freeText: "#E8FFFC",
+  accent: "#2EC4C8",
+};
+
+const CORAL: AccentTone = {
+  free: "#D46A4A",
+  freeText: "#FFF6F0",
+  accent: "#E07A58",
+};
+
+const SLATE: AccentTone = {
+  free: "#3A5A72",
+  freeText: "#F0F6FA",
+  accent: "#4A7A98",
+};
+
 export const SOLIDS: {
   id: string;
   label: string;
@@ -304,6 +346,61 @@ export function customFluid(colors: string[]): FluidPreset {
     colors: clean.length >= 2 ? clean : ["#FFB38A", "#C5B4EA"],
     blend: ink === "light" ? "screen" : "multiply",
   };
+}
+
+const ACCENTS: Record<string, AccentTone> = {
+  "solid:crema": CHARCOAL,
+  "solid:tinta": { free: "#E8E2D6", freeText: "#121110", accent: "#C9C2B4" },
+  "solid:blush": { free: "#C45B6A", freeText: "#FFF6F7", accent: "#D47886" },
+  "solid:salvia": { free: "#3E6B4F", freeText: "#F3FAF5", accent: "#4E8A62" },
+  "solid:arena": { free: "#B56A3A", freeText: "#FFF6EE", accent: "#C47A4A" },
+  "solid:hielo": SLATE,
+  "solid:vino": { free: "#E8B4C0", freeText: "#2A1018", accent: "#F0C4CE" },
+  "solid:grafito": { free: "#C5D0DA", freeText: "#0E1116", accent: "#D4DCE4" },
+  "gradient:hora-dorada": CORAL,
+  "gradient:atardecer": { free: "#E85D4C", freeText: "#FFF5F0", accent: "#F07A68" },
+  "gradient:menta": TEAL,
+  "gradient:durazno": CORAL,
+  "gradient:papel-lavado": CHARCOAL,
+  "gradient:foco": { free: "#3A3228", freeText: "#FFF8EC", accent: "#5A4E40" },
+  "gradient:luna": INDIGO,
+  "gradient:aurora-fija": INDIGO,
+  "gradient:oceano-fijo": TEAL,
+  "gradient:cielito": SLATE,
+  "fluid:aurora": INDIGO,
+  "fluid:sunset": CORAL,
+  "fluid:ocean": TEAL,
+  "fluid:peach": CORAL,
+  "fluid:lavender": { free: "#6B5AA8", freeText: "#F7F3FF", accent: "#8B7CD6" },
+  "fluid:midnight": VIOLET,
+};
+
+function accentFromColors(colors: string[]): AccentTone {
+  const ink = pickInk(colors);
+  return ink === "light" ? INDIGO : CHARCOAL;
+}
+
+export function accentForBackground(bg: BackgroundState): AccentTone {
+  if (bg.kind === "fluid" && bg.id === "custom") {
+    return accentFromColors(bg.colors ?? []);
+  }
+  return ACCENTS[`${bg.kind}:${bg.id}`] ?? CHARCOAL;
+}
+
+export function accentVars(tone: AccentTone): Record<string, string> {
+  return {
+    "--free": tone.free,
+    "--free-text": tone.freeText,
+    "--accent": tone.accent,
+  };
+}
+
+export function resolvedAccent(
+  bg: BackgroundState,
+  locked: boolean,
+  theme: AccentTone,
+): AccentTone {
+  return locked ? theme : accentForBackground(bg);
 }
 
 export function resolveBackground(bg: BackgroundState): {

@@ -2,7 +2,11 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
-import { resolveBackground } from "@/lib/backgrounds";
+import {
+  accentVars,
+  resolveBackground,
+  resolvedAccent,
+} from "@/lib/backgrounds";
 import {
   completedLines,
   emptyCount,
@@ -30,6 +34,7 @@ export function BingoApp() {
   const theme = useBoardStore((s) => s.theme);
   const font = useBoardStore((s) => s.font);
   const background = useBoardStore((s) => s.background);
+  const accentLocked = useBoardStore((s) => s.accentLocked);
   const mode = useBoardStore((s) => s.mode);
   const readOnly = useBoardStore((s) => s.readOnly);
   const done = useBoardStore((s) => s.done);
@@ -78,6 +83,11 @@ export function BingoApp() {
   const themeDef = THEMES.find((t) => t.id === theme) ?? THEMES[0];
   const fontDef = getFont(font);
   const resolvedBg = resolveBackground(background);
+  const tone = resolvedAccent(background, accentLocked, {
+    free: themeDef.free,
+    freeText: themeDef.freeText,
+    accent: themeDef.accent,
+  });
   const bingoLines = completedLines(done);
   const vacancies = emptyCount(cells);
   const filled = filledCount(cells);
@@ -117,6 +127,7 @@ export function BingoApp() {
       style={
         {
           ...themeVars(themeDef),
+          ...accentVars(tone),
           "--board-font": `var(${fontDef.cssVar})`,
           "--scene":
             resolvedBg.color ??
