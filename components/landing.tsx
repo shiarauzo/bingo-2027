@@ -1,23 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import {
-  CardGhost,
-  LandingCard,
-  PREVIEW_4,
-  PREVIEW_5,
-} from "./landing-preview";
+import { useEffect, useState } from "react";
+import { LandingCard, PREVIEW_4, PREVIEW_5 } from "./landing-preview";
 import { LangToggle } from "./lang-toggle";
-import { Mark } from "./mark";
-import { IconCoffee } from "./icons";
+import { Mark, Wordmark } from "./mark";
 import { defaultTitle } from "@/lib/i18n";
 import { KOFI_URL } from "@/lib/kofi";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 
 const TYPE_INDEX = 6;
 const CHECK_LINE = [0, 1, 2, 3];
-const DAMP = 0.12;
 
 function EdgeGlow() {
   return (
@@ -31,18 +24,6 @@ function EdgeGlow() {
       <span className="lp-bloom is-bl" />
     </div>
   );
-}
-
-function clamp01(n: number) {
-  return Math.min(1, Math.max(0, n));
-}
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
-
-function easeInOut(t: number) {
-  return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
 function usePrefersReducedMotion() {
@@ -131,106 +112,10 @@ export function Landing() {
   const copy = useCopy();
   const locale = useLocaleStore((s) => s.locale);
   const reduce = usePrefersReducedMotion();
-  const [dirty, setDirty] = useState(false);
-  const [override, setOverride] = useState<string[] | null>(null);
-  const cells5 = override ?? [...PREVIEW_5[locale]];
-
-  const flyerRef = useRef<HTMLDivElement>(null);
-  const heroSlotRef = useRef<HTMLDivElement>(null);
-  const landSlotRef = useRef<HTMLDivElement>(null);
-  const runwayRef = useRef<HTMLDivElement>(null);
   const marks = useCheckOff(reduce);
-
   const seed = PREVIEW_5[locale][TYPE_INDEX] ?? "";
-  const typingOn = !dirty && !reduce;
-  const typed = useTypewriter(seed, typingOn);
-
-  useEffect(() => {
-    const flyer = flyerRef.current;
-    const from = heroSlotRef.current;
-    const to = landSlotRef.current;
-    const runway = runwayRef.current;
-    if (!flyer || !from || !to || !runway) return;
-    if (reduce) return;
-
-    let raf = 0;
-    let current = 0;
-    let running = true;
-
-    const readTarget = () => {
-      const r = runway.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const travel = Math.max(1, r.height - vh * 0.28);
-      return clamp01(-r.top / travel);
-    };
-
-    const paint = () => {
-      const target = readTarget();
-      current += (target - current) * DAMP;
-      if (Math.abs(target - current) < 0.0004) current = target;
-      const e = easeInOut(current);
-      const a = from.getBoundingClientRect();
-      const b = to.getBoundingClientRect();
-      const ax = a.left + a.width / 2;
-      const ay = a.top + a.height / 2;
-      const bx = b.left + b.width / 2;
-      const by = b.top + b.height / 2;
-      const x = lerp(ax, bx, e);
-      const y = lerp(ay, by, e);
-      const s = lerp(a.width / Math.max(1, b.width), 1, e);
-      const lift = Math.sin(current * Math.PI);
-      const rotY = Math.sin(current * Math.PI) * -16;
-      const rotX = Math.sin(current * Math.PI * 2) * 7;
-      const rotZ = lerp(-4, 0, e) + lift * 4;
-      flyer.style.width = `${b.width}px`;
-      flyer.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${s})`;
-      flyer.style.filter = `drop-shadow(0 ${18 + lift * 32}px ${42 + lift * 36}px rgba(20, 28, 48, ${0.16 + lift * 0.2}))`;
-      flyer.style.visibility = "visible";
-      flyer.style.willChange = current > 0.01 && current < 0.99 ? "transform" : "auto";
-      flyer.classList.toggle("is-landed", current > 0.92);
-      if (running) raf = requestAnimationFrame(paint);
-    };
-
-    raf = requestAnimationFrame(paint);
-    return () => {
-      running = false;
-      cancelAnimationFrame(raf);
-    };
-  }, [reduce]);
-
-  const onChange5 = (index: number, value: string) => {
-    setOverride((prev) => {
-      const next = [...(prev ?? PREVIEW_5[locale])];
-      next[index] = value;
-      return next;
-    });
-  };
-
-  const onInteract = () => {
-    if (dirty) return;
-    setDirty(true);
-    setOverride((prev) => {
-      const next = [...(prev ?? PREVIEW_5[locale])];
-      if (typed) next[TYPE_INDEX] = typed;
-      return next;
-    });
-  };
-
+  const typed = useTypewriter(seed, !reduce);
   const title = defaultTitle(locale);
-  const fiveCard = (
-    <LandingCard
-      grid={5}
-      theme="lavanda"
-      title={title}
-      cells={cells5}
-      live
-      interactive
-      typingIndex={typingOn ? TYPE_INDEX : null}
-      typingText={typingOn ? typed : undefined}
-      onChange={onChange5}
-      onInteract={onInteract}
-    />
-  );
 
   return (
     <div className="lp" data-lang={locale}>
@@ -239,7 +124,7 @@ export function Landing() {
       <header className="lp-bar">
         <Link href="/" className="lp-brand">
           <Mark size={22} />
-          <span>Bingo 2027</span>
+          <Wordmark />
         </Link>
         <LangToggle />
       </header>
@@ -252,8 +137,16 @@ export function Landing() {
         </Link>
 
         <div className="lp-pair">
-          <div className="lp-slot is-left" ref={heroSlotRef}>
-            {reduce ? fiveCard : <CardGhost grid={5} />}
+          <div className="lp-slot is-left">
+            <LandingCard
+              grid={5}
+              theme="lavanda"
+              title={title}
+              cells={[...PREVIEW_5[locale]]}
+              live
+              typingIndex={!reduce ? TYPE_INDEX : null}
+              typingText={!reduce ? typed : undefined}
+            />
           </div>
           <div className="lp-slot is-right">
             <LandingCard
@@ -270,46 +163,13 @@ export function Landing() {
         </div>
       </section>
 
-      <div className="lp-runway" ref={runwayRef} aria-hidden="true" />
-
-      <section className="lp-edit" id="write">
-        <div className="lp-edit-card" ref={landSlotRef}>
-          {reduce ? (
-            <LandingCard
-              grid={5}
-              theme="lavanda"
-              title={title}
-              cells={cells5}
-              live
-              interactive
-              typingIndex={typingOn ? TYPE_INDEX : null}
-              typingText={typingOn ? typed : undefined}
-              onChange={onChange5}
-              onInteract={onInteract}
-            />
-          ) : (
-            <CardGhost grid={5} />
-          )}
-        </div>
-        <div className="lp-edit-copy">
-          <h2>{copy.editLead}</h2>
-          <Link className="lp-edit-cta" href="/crear">
-            {copy.editCta}
-          </Link>
-        </div>
-      </section>
-
-      {!reduce ? (
-        <div className="lp-flyer" ref={flyerRef}>
-          {fiveCard}
-        </div>
-      ) : null}
-
       <footer className="lp-foot">
-        <a href={KOFI_URL} rel="noreferrer" target="_blank">
-          <IconCoffee size={14} />
-          {copy.kofi}
-        </a>
+        <p>
+          {copy.madeWith}{" "}
+          <a href={KOFI_URL} rel="noreferrer" target="_blank">
+            Ko-fi
+          </a>
+        </p>
       </footer>
     </div>
   );

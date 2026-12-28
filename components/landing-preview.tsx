@@ -9,6 +9,7 @@ import {
 import { cellCount, isCenter, maxChars } from "@/lib/board";
 import { drawBackground } from "@/lib/backgrounds";
 import { useCopy } from "@/store/use-locale";
+import { BoardLockup } from "./board-title";
 import { IconStar } from "./icons";
 
 export const PREVIEW_5 = {
@@ -258,9 +259,12 @@ function Cell({
     const bounce = pop ? " is-pop" : "";
     const line = lined && done ? " in-line" : "";
     return (
-      <div className={`lp-cell${mark}${bounce}${line}`}>
+      <div className={`lp-cell${mark}${bounce}${line}${typing != null ? " is-typing" : ""}`}>
         {done ? <span className="lp-tick">✓</span> : null}
-        <span>{shown}</span>
+        <span>
+          {shown}
+          {typing != null ? <i className="lp-caret" aria-hidden="true" /> : null}
+        </span>
       </div>
     );
   }
@@ -311,7 +315,9 @@ export function LandingCard({
     >
       {live ? <CardFluid id={theme} live={live} /> : <div className="lp-card-fill" />}
       <div className="lp-card-chrome">
-        <p className="lp-card-title">{title}</p>
+        <div className="lp-card-title">
+          <BoardLockup title={title} compact />
+        </div>
         <div className="lp-board" data-grid={grid}>
           {Array.from({ length: count }, (_, i) => (
             <Cell
@@ -320,9 +326,7 @@ export function LandingCard({
               grid={grid}
               text={cells[i] ?? ""}
               interactive={interactive}
-              typing={
-                interactive && typingIndex === i ? typingText : undefined
-              }
+              typing={typingIndex === i ? typingText : undefined}
               done={checked?.has(i)}
               pop={popIndex === i}
               lined={lined}

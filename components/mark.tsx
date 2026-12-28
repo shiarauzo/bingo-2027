@@ -3,25 +3,59 @@ export function Mark({ size = 28 }: { size?: number }) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 28 28"
+      viewBox="0 0 32 32"
       aria-hidden="true"
       className="mark"
     >
-      <rect width="28" height="28" rx="6" fill="var(--text)" />
-      <g fill="var(--bg)">
-        <rect x="5" y="5" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="12" y="5" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="19" y="5" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="5" y="12" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="19" y="12" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="5" y="19" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="12" y="19" width="4" height="4" rx="0.6" opacity="0.35" />
-        <rect x="19" y="19" width="4" height="4" rx="0.6" opacity="0.35" />
-      </g>
+      <rect
+        x="2.2"
+        y="2.2"
+        width="12.2"
+        height="12.2"
+        rx="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect
+        x="17.6"
+        y="2.2"
+        width="12.2"
+        height="12.2"
+        rx="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect
+        x="2.2"
+        y="17.6"
+        width="12.2"
+        height="12.2"
+        rx="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <rect x="17.6" y="17.6" width="12.2" height="12.2" rx="3" fill="currentColor" />
       <path
-        d="M14 10.2 14.9 12.4l2.4.2-1.8 1.6.6 2.3L14 15.3l-2.1 1.2.6-2.3-1.8-1.6 2.4-.2z"
-        fill="var(--bg)"
+        className="mark-check"
+        d="M20.4 24.05l2.15 2.15 4.35-4.7"
+        fill="none"
+        stroke="var(--bg)"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+export function Wordmark() {
+  return (
+    <span className="wordmark">
+      Bingo
+      <span className="wordmark-year">27</span>
+    </span>
   );
 }

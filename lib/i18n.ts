@@ -51,6 +51,7 @@ export type Copy = {
   editLead: string;
   editCta: string;
   kofi: string;
+  madeWith: string;
   pills: string[];
   marks: string[];
   navHow: string;
@@ -163,10 +164,11 @@ export const COPY: Record<Locale, Copy> = {
     heroTitle: "Tu 2027 en un tablero de bingo",
     heroLine1: "Tu 2027 en un",
     heroLine2: "tablero de bingo",
-    heroSub: "Escríbelo. Llévalo en la pantalla.",
+    heroSub: "Un bingo para lo que sí quieres hacer este año, listo para ponerlo de fondo.",
     editLead: "Toca cualquier casilla para escribir y editar tu bingo",
     editCta: "Abrir el editor",
-    kofi: "Apóyame en Ko-fi",
+    kofi: "Ko-fi",
+    madeWith: "Hecho con ❤",
     pills: ["4×4 o 5×5", "Fondos fluidos", "Wallpapers", "Sin registro"],
     marks: [
       "4×4 y 5×5",
@@ -325,10 +327,11 @@ export const COPY: Record<Locale, Copy> = {
     heroTitle: "Your 2027 on a bingo board",
     heroLine1: "Your 2027 on a",
     heroLine2: "bingo board",
-    heroSub: "Write it. Keep it on your lock screen.",
+    heroSub: "A bingo card for what you actually want this year, ready for your wallpaper.",
     editLead: "Tap any square to write your own goals",
     editCta: "Open the editor",
-    kofi: "Support me on Ko-fi",
+    kofi: "Ko-fi",
+    madeWith: "Made with ❤",
     pills: ["4×4 or 5×5", "Fluid backgrounds", "Wallpapers", "No sign-up"],
     marks: [
       "4×4 & 5×5",
