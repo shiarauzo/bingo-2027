@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import {
+  Bricolage_Grotesque,
   Inter,
   Inter_Tight,
   JetBrains_Mono,
@@ -27,6 +28,12 @@ const tight = Inter_Tight({
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin", "latin-ext"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const grotesk = Space_Grotesk({
@@ -94,7 +101,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${tight.variable} ${jakarta.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
+      className={`${inter.variable} ${tight.variable} ${jakarta.variable} ${bricolage.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         {children}

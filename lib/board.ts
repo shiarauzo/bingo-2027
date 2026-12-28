@@ -59,9 +59,9 @@ export type ThemeId =
   | "lima"
   | "oceano";
 
-export type FontId = "clara" | "jakarta" | "grotesk" | "mono";
+export type FontId = "bricolage" | "clara" | "jakarta" | "grotesk" | "mono";
 
-const FONT_IDS: FontId[] = ["clara", "jakarta", "grotesk", "mono"];
+const FONT_IDS: FontId[] = ["bricolage", "clara", "jakarta", "grotesk", "mono"];
 
 const FONT_ALIASES: Record<string, FontId> = {
   editorial: "clara",
@@ -120,7 +120,7 @@ export function defaultBoard(): BoardState {
     done: emptyDone(5),
     locked: emptyLocked(5),
     theme: "papel",
-    font: "clara",
+    font: "bricolage",
     background: defaultBackground(),
     accentLocked: false,
   };

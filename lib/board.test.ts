@@ -230,6 +230,14 @@ describe("share round-trip", () => {
   });
 });
 
+describe("new board defaults", () => {
+  it("starts on Rosa fluid and Bricolage Grotesque", () => {
+    const board = defaultBoard();
+    expect(board.font).toBe("bricolage");
+    expect(board.background).toEqual({ kind: "fluid", id: "rosa" });
+  });
+});
+
 describe("sanitizeBoard", () => {
   it("rejects garbage and keeps center free", () => {
     expect(sanitizeBoard(null)).toBeNull();
@@ -243,7 +251,14 @@ describe("sanitizeBoard", () => {
 
   it("ships only sans and mono typefaces", () => {
     expect(FONTS.every((font) => !/serif|newsreader|times|georgia/i.test(`${font.family} ${font.id}`))).toBe(true);
-    expect(FONTS.map((font) => font.id)).toEqual(["clara", "jakarta", "grotesk", "mono"]);
+    expect(FONTS.map((font) => font.id)).toEqual([
+      "bricolage",
+      "clara",
+      "jakarta",
+      "grotesk",
+      "mono",
+    ]);
+    expect(FONTS[0]?.family).toMatch(/grotesque/i);
   });
 
   it("maps old serif presets onto sans fonts", () => {
@@ -286,6 +301,8 @@ describe("adaptive accents", () => {
     const ocean = accentForBackground({ kind: "fluid", id: "ocean" });
     const sunset = accentForBackground({ kind: "fluid", id: "sunset" });
     const peach = accentForBackground({ kind: "fluid", id: "peach" });
+    const rosa = accentForBackground({ kind: "fluid", id: "rosa" });
+    const celeste = accentForBackground({ kind: "fluid", id: "celeste" });
     const crema = accentForBackground({ kind: "solid", id: "crema" });
     expect(aurora.free.toLowerCase()).not.toBe("#c45c26");
     expect(aurora.free.toLowerCase()).toBe("#3d4a72");
@@ -293,6 +310,8 @@ describe("adaptive accents", () => {
     expect(ocean.free.toLowerCase()).toBe("#0e7a86");
     expect(sunset.free.toLowerCase()).toBe("#d46a4a");
     expect(peach.free.toLowerCase()).toBe("#d46a4a");
+    expect(rosa.free.toLowerCase()).toBe("#e07a9a");
+    expect(celeste.free.toLowerCase()).toBe("#5b7fcb");
     expect(crema.free.toLowerCase()).toBe("#1c1916");
   });
 

@@ -39,8 +39,8 @@ export function BackgroundPicker({ value, onChange }: Props) {
               if (value.kind === kind.id) return;
               if (kind.id === "solid") onChange({ kind: "solid", id: "crema" });
               if (kind.id === "gradient")
-                onChange({ kind: "gradient", id: "hora-dorada" });
-              if (kind.id === "fluid") onChange({ kind: "fluid", id: "aurora" });
+                onChange({ kind: "gradient", id: "rosa-fija" });
+              if (kind.id === "fluid") onChange({ kind: "fluid", id: "rosa" });
             }}
           >
             {kind.label}

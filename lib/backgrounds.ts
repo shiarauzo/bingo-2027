@@ -20,7 +20,7 @@ export type BlobSpec = {
 const HEX = /^#([0-9a-fA-F]{6})$/;
 
 export function defaultBackground(): BackgroundState {
-  return { kind: "solid", id: "crema" };
+  return { kind: "fluid", id: "rosa" };
 }
 
 export function isHex(value: string): boolean {
@@ -87,6 +87,18 @@ const TEAL: AccentTone = {
   accent: "#2EC4C8",
 };
 
+const ROSE: AccentTone = {
+  free: "#E07A9A",
+  freeText: "#FFF8FB",
+  accent: "#D47294",
+};
+
+const SKY: AccentTone = {
+  free: "#5B7FCB",
+  freeText: "#F4F8FF",
+  accent: "#6B8FD6",
+};
+
 const CORAL: AccentTone = {
   free: "#D46A4A",
   freeText: "#FFF6F0",
@@ -128,6 +140,32 @@ export type GradientPreset = {
 };
 
 export const GRADIENTS: GradientPreset[] = [
+  {
+    id: "rosa-fija",
+    label: "Rosa",
+    ink: "dark",
+    style: "mesh",
+    base: "#FFF5F8",
+    css: "radial-gradient(at 18% 22%, #FFD6E8cc, transparent 52%), radial-gradient(at 82% 28%, #F6D8FFcc, transparent 50%), radial-gradient(at 48% 84%, #FFE3D8cc, transparent 52%), #FFF5F8",
+    blobs: [
+      { color: "#FFD6E8", x: 0.18, y: 0.22, r: 0.55 },
+      { color: "#F6D8FF", x: 0.82, y: 0.28, r: 0.5 },
+      { color: "#FFE3D8", x: 0.48, y: 0.84, r: 0.52 },
+    ],
+  },
+  {
+    id: "celeste-fija",
+    label: "Celeste",
+    ink: "dark",
+    style: "mesh",
+    base: "#EEF8FF",
+    css: "radial-gradient(at 20% 18%, #BFE9FFcc, transparent 52%), radial-gradient(at 84% 30%, #D7E3FFcc, transparent 50%), radial-gradient(at 42% 86%, #C7F2FFcc, transparent 52%), #EEF8FF",
+    blobs: [
+      { color: "#BFE9FF", x: 0.2, y: 0.18, r: 0.55 },
+      { color: "#D7E3FF", x: 0.84, y: 0.3, r: 0.5 },
+      { color: "#C7F2FF", x: 0.42, y: 0.86, r: 0.52 },
+    ],
+  },
   {
     id: "hora-dorada",
     label: "Hora dorada",
@@ -272,6 +310,22 @@ export type FluidPreset = {
 
 export const FLUIDS: FluidPreset[] = [
   {
+    id: "rosa",
+    label: "Rosa",
+    ink: "dark",
+    base: "#FFF5F8",
+    colors: ["#FFD6E8", "#F6D8FF", "#FFE3D8", "#FFC2DC"],
+    blend: "multiply",
+  },
+  {
+    id: "celeste",
+    label: "Celeste",
+    ink: "dark",
+    base: "#EEF8FF",
+    colors: ["#BFE9FF", "#D7E3FF", "#C7F2FF", "#D4ECFF"],
+    blend: "multiply",
+  },
+  {
     id: "aurora",
     label: "Aurora",
     ink: "light",
@@ -357,6 +411,8 @@ const ACCENTS: Record<string, AccentTone> = {
   "solid:hielo": SLATE,
   "solid:vino": { free: "#E8B4C0", freeText: "#2A1018", accent: "#F0C4CE" },
   "solid:grafito": { free: "#C5D0DA", freeText: "#0E1116", accent: "#D4DCE4" },
+  "gradient:rosa-fija": ROSE,
+  "gradient:celeste-fija": SKY,
   "gradient:hora-dorada": CORAL,
   "gradient:atardecer": { free: "#E85D4C", freeText: "#FFF5F0", accent: "#F07A68" },
   "gradient:menta": TEAL,
@@ -367,6 +423,8 @@ const ACCENTS: Record<string, AccentTone> = {
   "gradient:aurora-fija": INDIGO,
   "gradient:oceano-fijo": TEAL,
   "gradient:cielito": SLATE,
+  "fluid:rosa": ROSE,
+  "fluid:celeste": SKY,
   "fluid:aurora": INDIGO,
   "fluid:sunset": CORAL,
   "fluid:ocean": TEAL,

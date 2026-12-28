@@ -116,7 +116,7 @@ async function ensureFonts(familyStack: string) {
   const sizes = [24, 48, 72];
   await Promise.race([
     Promise.all(
-      sizes.map((size) => document.fonts.load(`500 ${size}px ${family}`)),
+      sizes.map((size) => document.fonts.load(`600 ${size}px ${family}`)),
     ),
     new Promise<void>((resolve) => window.setTimeout(resolve, 800)),
   ]);
@@ -373,8 +373,8 @@ function drawBoard(
       ctx.fillStyle = theme.done;
     } else if (glass) {
       ctx.fillStyle = inkLight
-        ? "rgba(255,255,255,0.16)"
-        : "rgba(255,251,244,0.7)";
+        ? "rgba(255,255,255,0.18)"
+        : "rgba(255,255,255,0.84)";
     } else {
       ctx.fillStyle = theme.surface;
     }
@@ -389,8 +389,8 @@ function drawBoard(
     } else if (!done) {
       ctx.strokeStyle = glass
         ? inkLight
-          ? "rgba(255,255,255,0.28)"
-          : "rgba(28,25,22,0.16)"
+          ? "rgba(255,255,255,0.32)"
+          : "rgba(255,255,255,0.92)"
         : theme.line;
       ctx.lineWidth = Math.max(2, cell * 0.012);
       roundRect(ctx, cx, cy, cell, cell, radius);
@@ -422,7 +422,11 @@ function drawBoard(
         maxSize: cell * 0.2,
         lineHeight: 1.15,
       });
-      ctx.fillStyle = done ? theme.doneText : theme.text;
+      ctx.fillStyle = done
+        ? theme.doneText
+        : inkLight
+          ? "#ffffff"
+          : "#1e1b2e";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `500 ${fitted.fontSize}px ${family}`;

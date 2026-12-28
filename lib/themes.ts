@@ -116,6 +116,12 @@ export const FONTS: {
   cssVar: string;
 }[] = [
   {
+    id: "bricolage",
+    label: "Bricolage",
+    family: "Bricolage Grotesque",
+    cssVar: "--font-bricolage",
+  },
+  {
     id: "clara",
     label: "Clara",
     family: "Inter",

@@ -111,6 +111,20 @@ select {
   -webkit-backdrop-filter: blur(16px);
 }
 
+.app[data-ink="light"][data-glass="true"] .cell:not(.cell-free):not(.is-done) {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.app[data-ink="dark"][data-glass="true"] .cell:not(.cell-free):not(.is-done) {
+  background: rgba(255, 255, 255, 0.84);
+  color: #1e1b2e;
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
 .btn:not(.btn-primary):not(.btn-danger),
 .segment {
   background: color-mix(in srgb, var(--surface) 72%, transparent);
@@ -266,8 +280,8 @@ select {
   align-items: center;
   width: fit-content;
   max-width: 100%;
-  padding: 8px 22px 6px;
-  margin: 4px 0 18px;
+  padding: 20px 26px 16px;
+  margin: 8px 0 22px;
   border-radius: 16px;
 }
 
@@ -393,9 +407,9 @@ select {
 .title-input {
   font-family: var(--board-font);
   font-size: clamp(26px, 6.4vw, 40px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   margin-top: 0;
 }
 
@@ -1246,8 +1260,8 @@ select {
   }
 
   .masthead {
-    margin: 0 0 16px;
-    padding: 10px 18px 8px;
+    margin: 0 0 18px;
+    padding: 16px 18px 14px;
   }
 
   .board {

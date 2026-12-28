@@ -18,46 +18,140 @@ body:has(.lp) {
   overflow-x: clip;
 }
 
-.lp-glow {
+.lp-aura {
   position: absolute;
-  inset: -10% 0 auto;
-  height: 58vh;
+  inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(58% 48% at 10% -6%, rgba(120, 210, 245, 0.4), transparent 72%),
-    radial-gradient(52% 44% at 90% -8%, rgba(188, 172, 255, 0.36), transparent 70%),
-    radial-gradient(42% 32% at 50% 0%, rgba(186, 228, 255, 0.2), transparent 70%);
 }
 
-.lp-mosaic {
+.lp-aura::after {
+  content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 0;
-  display: grid;
-  grid-template-columns: repeat(18, 1fr);
-  gap: 10px;
-  height: 340px;
-  padding: 12px 14px 0;
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, #000 0%, #000 16%, transparent 100%);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    #000 16%,
-    transparent 100%
+  inset: 10% 18% 16% 16%;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    #ffffff 0%,
+    #ffffff 46%,
+    transparent 78%
   );
 }
 
-.lp-mosaic span {
-  aspect-ratio: 1;
-  border-radius: 22%;
+.lp-silk {
+  position: absolute;
+  pointer-events: none;
 }
 
-.lp-mosaic span.is-sparkle {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+.lp-silk.is-right {
+  top: -12%;
+  right: -6%;
+  width: 42%;
+  height: 124%;
+  background:
+    linear-gradient(
+      268deg,
+      rgba(167, 243, 208, 0.55) 0%,
+      rgba(254, 240, 138, 0.42) 22%,
+      rgba(187, 247, 208, 0.18) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 90% 42% at 88% 16%,
+      rgba(254, 240, 138, 0.72) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 80% 48% at 100% 68%,
+      rgba(167, 243, 208, 0.58) 0%,
+      transparent 72%
+    );
+  filter: blur(32px);
+}
+
+.lp-silk.is-left {
+  top: 8%;
+  left: -10%;
+  width: 28%;
+  height: 70%;
+  background:
+    linear-gradient(
+      92deg,
+      rgba(253, 230, 138, 0.38) 0%,
+      rgba(187, 247, 208, 0.22) 36%,
+      transparent 74%
+    );
+  filter: blur(36px);
+  opacity: 0.7;
+}
+
+.lp-bloom {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+}
+
+.lp-bloom.is-tl {
+  top: -26%;
+  left: -16%;
+  width: 42vw;
+  height: 48vh;
+  background: radial-gradient(circle at 55% 50%, #bbf7d0 0%, transparent 64%);
+  opacity: 0.38;
+}
+
+.lp-bloom.is-tr {
+  top: -22%;
+  right: -12%;
+  width: 50vw;
+  height: 58vh;
+  background:
+    radial-gradient(circle at 68% 32%, #fef08a 0%, transparent 58%),
+    radial-gradient(circle at 82% 64%, #a7f3d0 0%, transparent 56%);
+  opacity: 0.62;
+}
+
+.lp-bloom.is-r {
+  top: 18%;
+  right: -22%;
+  width: 36vw;
+  height: 78vh;
+  background: radial-gradient(ellipse at 32% 48%, #bbf7d0 0%, transparent 66%);
+  opacity: 0.46;
+}
+
+.lp-bloom.is-br {
+  right: -8%;
+  bottom: -26%;
+  width: 46vw;
+  height: 48vh;
+  background: radial-gradient(circle at 48% 38%, #fde68a 0%, transparent 62%);
+  opacity: 0.4;
+}
+
+.lp-bloom.is-bl {
+  bottom: -22%;
+  left: -18%;
+  width: 34vw;
+  height: 40vh;
+  background: radial-gradient(circle at 52% 42%, #fef08a 0%, transparent 64%);
+  opacity: 0.24;
+}
+
+.lp-rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lp-rays path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 0.18;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 1.1px rgba(254, 240, 138, 0.55))
+    drop-shadow(0 0 1.8px rgba(167, 243, 208, 0.65));
 }
 
 .lp-bar {
@@ -309,6 +403,7 @@ body:has(.lp) {
   overflow: hidden;
   border-radius: 22px;
   isolation: isolate;
+  font-family: var(--font-bricolage), var(--font-tight), sans-serif;
   box-shadow:
     0 22px 50px rgba(20, 28, 48, 0.18),
     0 2px 8px rgba(20, 28, 48, 0.06);
@@ -324,25 +419,29 @@ body:has(.lp) {
 }
 
 .lp-card-fill {
-  background: #04151c;
+  background: #fff5f8;
+}
+
+.lp-card[data-theme="celeste"] .lp-card-fill {
+  background: #eef8ff;
 }
 
 .lp-card-chrome {
   position: relative;
   z-index: 1;
-  padding: 16px 14px 14px;
+  padding: 28px 20px 20px;
 }
 
 .lp-card-title {
-  height: 24px;
-  margin: 0 0 10px;
+  height: 32px;
+  margin: 0 0 18px;
   overflow: hidden;
-  color: #ffffff;
-  font-family: var(--font-tight), sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 24px;
+  color: #1e1b2e;
+  font-family: var(--font-bricolage), var(--font-tight), sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 32px;
   text-align: center;
   white-space: nowrap;
 }
@@ -360,12 +459,12 @@ body:has(.lp) {
 }
 
 .lp-ghost {
-  padding: 16px 14px 14px;
+  padding: 28px 20px 20px;
 }
 
 .lp-ghost-title {
-  height: 24px;
-  margin-bottom: 10px;
+  height: 32px;
+  margin-bottom: 18px;
 }
 
 .lp-ghost-board {
@@ -380,11 +479,11 @@ body:has(.lp) {
   min-height: 0;
   aspect-ratio: 1;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: #1e1b2e;
   text-align: center;
   cursor: default;
 }
@@ -397,7 +496,7 @@ button.lp-cell {
 }
 
 button.lp-cell:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.92);
 }
 
 button.lp-cell:active {
@@ -406,31 +505,38 @@ button.lp-cell:active {
 }
 
 .lp-cell span {
-  font-size: clamp(7.5px, 1.15vw, 11px);
-  font-weight: 500;
+  font-size: clamp(8px, 1.2vw, 12px);
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
 
 .lp-cell.is-free {
   gap: 2px;
-  background: rgba(255, 255, 255, 0.22);
+  background: #e07a9a;
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff8fb;
   font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   cursor: default;
+}
+
+.lp-card[data-theme="celeste"] .lp-cell.is-free {
+  background: #5b7fcb;
+  color: #f4f8ff;
 }
 
 .lp-cell.is-edit {
   resize: none;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.22);
-  outline: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  outline: 1px solid rgba(30, 27, 46, 0.18);
   outline-offset: 0;
-  color: #ffffff;
+  color: #1e1b2e;
   font-family: inherit;
-  font-size: clamp(7.5px, 1.15vw, 11px);
-  font-weight: 500;
+  font-size: clamp(8px, 1.2vw, 12px);
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
   text-align: center;

@@ -16,43 +16,28 @@ import { KOFI_URL } from "@/lib/kofi";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 
 const TYPE_INDEX = 6;
-const COLS = 18;
-const ROWS = 7;
 
-function mix(a: number[], b: number[], t: number) {
-  return a.map((v, i) => Math.round(v + (b[i]! - v) * t));
-}
-
-function hash(n: number) {
-  const x = Math.sin(n * 12.9898) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-function Mosaic() {
-  const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
-    const c = i % COLS;
-    const r = Math.floor(i / COLS);
-    const t = c / (COLS - 1);
-    const [red, g, b] = mix([142, 196, 240], [214, 186, 245], t);
-    const sparkle = hash(i + 3) > 0.86 && r < 3;
-    const opacity = Math.max(0.06, 0.78 - r * 0.11) * (0.82 + hash(i) * 0.28);
-    return { i, red, g, b, sparkle, opacity };
-  });
-
+function EdgeGlow() {
   return (
-    <div className="lp-mosaic" aria-hidden="true">
-      {tiles.map((tile) => (
-        <span
-          key={tile.i}
-          className={tile.sparkle ? "is-sparkle" : undefined}
-          style={{
-            background: tile.sparkle
-              ? `linear-gradient(160deg, #ffffff, rgb(${tile.red} ${tile.g} ${tile.b}))`
-              : `rgb(${tile.red} ${tile.g} ${tile.b})`,
-            opacity: tile.sparkle ? Math.min(1, tile.opacity + 0.18) : tile.opacity,
-          }}
-        />
-      ))}
+    <div className="lp-aura" aria-hidden="true">
+      <span className="lp-silk is-right" />
+      <span className="lp-silk is-left" />
+      <span className="lp-bloom is-tl" />
+      <span className="lp-bloom is-tr" />
+      <span className="lp-bloom is-r" />
+      <span className="lp-bloom is-br" />
+      <span className="lp-bloom is-bl" />
+      <svg
+        className="lp-rays"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+      >
+        <path d="M 94 -6 C 104 16 88 38 97 58 C 104 74 90 90 98 112" />
+        <path d="M 97 -8 C 108 20 90 44 98 70 C 104 88 94 100 99 114" />
+        <path d="M 91 4 C 100 28 84 52 94 78 C 98 90 92 102 96 110" />
+        <path d="M 99 -4 C 110 24 96 50 100 78" />
+        <path d="M 6 18 C -2 40 10 62 4 86" />
+      </svg>
     </div>
   );
 }
@@ -205,7 +190,7 @@ export function Landing() {
   const fiveCard = (
     <LandingCard
       grid={5}
-      theme="aurora"
+      theme="rosa"
       title={title}
       cells={cells5}
       live
@@ -219,8 +204,7 @@ export function Landing() {
 
   return (
     <div className="lp" data-lang={locale}>
-      <div className="lp-glow" aria-hidden="true" />
-      <Mosaic />
+      <EdgeGlow />
 
       <header className="lp-bar">
         <Link href="/" className="lp-brand">
@@ -244,7 +228,7 @@ export function Landing() {
           <div className="lp-slot is-right">
             <LandingCard
               grid={4}
-              theme="ocean"
+              theme="celeste"
               title={title}
               cells={[...PREVIEW_4[locale]]}
               live
@@ -258,7 +242,7 @@ export function Landing() {
           {reduce ? (
             <LandingCard
               grid={5}
-              theme="aurora"
+              theme="rosa"
               title={title}
               cells={cells5}
               live
