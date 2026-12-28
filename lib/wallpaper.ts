@@ -3,10 +3,15 @@ import {
   getFluidTime,
   luminance,
   resolveBackground,
+  resolvedAccent,
+  rgba,
+  type AccentTone,
 } from "./backgrounds";
 import { CELL_COUNT, GRID, isCenter, type BoardState } from "./board";
 import { canvasMeasure, fitText } from "./fit-text";
+import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
+import { useLocaleStore } from "@/store/use-locale";
 
 export type WallpaperPresetId = "phone" | "desktop" | "square" | "story";
 
@@ -224,6 +229,11 @@ export async function renderWallpaper(
   if (!ctx) throw new Error("No se pudo crear el lienzo");
 
   const resolvedBg = resolveBackground(board.background);
+  const tone = resolvedAccent(board.background, board.accentLocked, {
+    free: theme.free,
+    freeText: theme.freeText,
+    accent: theme.accent,
+  });
   drawBackground(
     ctx,
     preset.width,
@@ -281,7 +291,7 @@ export async function renderWallpaper(
   const titleY = originY + L.kickerSize + 16 + L.titleSize * 0.85;
   drawCenteredText(
     ctx,
-    board.title || "Mi Bingo 2027",
+    board.title || defaultTitle(useLocaleStore.getState().locale),
     cx,
     titleY,
     contentW,
@@ -313,6 +323,7 @@ export async function renderWallpaper(
     L.gap,
     resolvedBg.glass,
     inkLight,
+    tone,
   );
 
   return await new Promise((resolve, reject) => {
@@ -335,6 +346,7 @@ function drawBoard(
   gap: number,
   glass: boolean,
   inkLight: boolean,
+  tone: AccentTone,
 ) {
   const cell = (size - gap * (GRID - 1)) / GRID;
   const radius = Math.max(10, cell * 0.08);
@@ -349,7 +361,7 @@ function drawBoard(
     const free = isCenter(i);
 
     if (free) {
-      ctx.fillStyle = theme.free;
+      ctx.fillStyle = glass ? rgba(tone.free, 0.82) : tone.free;
     } else if (done) {
       ctx.fillStyle = theme.done;
     } else if (glass) {
@@ -362,7 +374,12 @@ function drawBoard(
     roundRect(ctx, cx, cy, cell, cell, radius);
     ctx.fill();
 
-    if (!free && !done) {
+    if (free) {
+      ctx.strokeStyle = rgba(tone.freeText, 0.32);
+      ctx.lineWidth = Math.max(1.5, cell * 0.01);
+      roundRect(ctx, cx, cy, cell, cell, radius);
+      ctx.stroke();
+    } else if (!done) {
       ctx.strokeStyle = glass
         ? inkLight
           ? "rgba(255,255,255,0.28)"
@@ -375,14 +392,18 @@ function drawBoard(
 
     const pad = cell * 0.1;
     if (free) {
-      ctx.fillStyle = theme.freeText;
+      ctx.fillStyle = tone.freeText;
       const starR = cell * 0.16;
       drawStar(ctx, cx + cell / 2, cy + cell * 0.42, starR);
       ctx.fill();
       ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, ui-sans-serif, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Libre", cx + cell / 2, cy + cell * 0.7);
+      ctx.fillText(
+        COPY[useLocaleStore.getState().locale].free,
+        cx + cell / 2,
+        cy + cell * 0.7,
+      );
     } else {
       const text = board.cells[i] ?? "";
       const fitted = fitText({

@@ -7,6 +7,7 @@ import {
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
+import { useCopy } from "@/store/use-locale";
 import { Sheet } from "./sheet";
 
 type Props = {
@@ -21,21 +22,29 @@ const RATIO: Record<WallpaperPresetId, string> = {
   story: "9 / 16",
 };
 
+const WALL_LABEL: Record<WallpaperPresetId, "wallPhone" | "wallDesktop" | "wallPost" | "wallStory"> = {
+  phone: "wallPhone",
+  desktop: "wallDesktop",
+  square: "wallPost",
+  story: "wallStory",
+};
+
 export function DownloadDialog({ open, onOpenChange }: Props) {
   const board = useBoardStore((s) => s);
+  const copy = useCopy();
 
   const save = async (id: WallpaperPresetId) => {
     try {
       await downloadWallpaper(board, id);
-      toast.success("Wallpaper descargado");
+      toast.success(copy.wallpaperSaved);
     } catch {
-      toast.error("No se pudo descargar");
+      toast.error(copy.wallpaperFail);
     }
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Descargar">
-      <p className="dialog-copy">Elige el tamaño. Sale un PNG nítido.</p>
+    <Sheet open={open} onOpenChange={onOpenChange} title={copy.downloadTitle}>
+      <p className="dialog-copy">{copy.downloadBody}</p>
       <div className="download-grid">
         {WALLPAPER_PRESETS.map((preset) => (
           <button
@@ -48,7 +57,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
               className="download-shape"
               style={{ aspectRatio: RATIO[preset.id] }}
             />
-            <span className="download-label">{preset.label}</span>
+            <span className="download-label">{copy[WALL_LABEL[preset.id]]}</span>
             <span className="download-size">
               {preset.width} × {preset.height}
             </span>

@@ -15,14 +15,21 @@ import {
   shuffleOneCell,
   snapshotBoard,
 } from "./board";
-import { uniqueGoalCount } from "./goals";
+import { GOALS_EN, GOALS_ES, uniqueGoalCount } from "./goals";
+import { detectLocale, defaultTitle, isDefaultTitle } from "./i18n";
 import { FONTS } from "./themes";
+import {
+  accentForBackground,
+  resolvedAccent,
+} from "./backgrounds";
 import {
   decodeBoard,
   encodeBoard,
   hashForBoard,
   boardFromHash,
   readShareHash,
+  readShareLocation,
+  readShareSearch,
   shareUrl,
 } from "./share";
 
@@ -35,8 +42,39 @@ function rngFrom(seed: number): () => number {
 }
 
 describe("goals", () => {
-  it("has at least 150 unique ideas", () => {
-    expect(uniqueGoalCount()).toBeGreaterThanOrEqual(150);
+  it("has at least 150 unique ideas in Spanish and English", () => {
+    expect(uniqueGoalCount("es")).toBeGreaterThanOrEqual(150);
+    expect(uniqueGoalCount("en")).toBeGreaterThanOrEqual(150);
+    expect(GOALS_EN).toHaveLength(GOALS_ES.length);
+  });
+
+  it("fills from the English pool when asked", () => {
+    const board = defaultBoard();
+    const { cells } = fillEmptyCells(
+      board.cells,
+      board.locked,
+      rngFrom(3),
+      GOALS_EN,
+    );
+    expect(GOALS_EN).toContain(cells[0]);
+    expect(GOALS_ES).not.toContain(cells[0]);
+  });
+});
+
+describe("locale", () => {
+  it("treats es* as Spanish and everything else as English", () => {
+    expect(detectLocale("es-PE")).toBe("es");
+    expect(detectLocale("es")).toBe("es");
+    expect(detectLocale("en-US")).toBe("en");
+    expect(detectLocale("fr-FR")).toBe("en");
+  });
+
+  it("knows the default titles in both languages", () => {
+    expect(isDefaultTitle("Mi Bingo 2027")).toBe(true);
+    expect(isDefaultTitle("My 2027 Bingo")).toBe(true);
+    expect(isDefaultTitle("Metas de Vale")).toBe(false);
+    expect(defaultTitle("en")).toBe("My 2027 Bingo");
+    expect(defaultTitle("es")).toBe("Mi Bingo 2027");
   });
 });
 
@@ -146,6 +184,36 @@ describe("share round-trip", () => {
     const url = shareUrl(board, "https://bingo-2027-seven.vercel.app");
     expect(url.startsWith("https://bingo-2027-seven.vercel.app#b=")).toBe(true);
     expect(url).not.toContain("bingo-2027.vercel.app");
+    expect(url).not.toContain("/crear");
+  });
+
+  it("opens a shared board from the query string", () => {
+    const board = defaultBoard();
+    board.cells[3] = "Bailar salsa";
+    const encoded = encodeBoard(board);
+    const fromQuery = readShareSearch(`?b=${encoded}`);
+    expect(fromQuery.kind).toBe("board");
+    if (fromQuery.kind === "board") {
+      expect(fromQuery.board.cells[3]).toBe("Bailar salsa");
+    }
+    const fromLocation = readShareLocation({
+      hash: "",
+      search: `?b=${encoded}`,
+    });
+    expect(fromLocation.kind).toBe("board");
+  });
+
+  it("lets a hash win over a query payload", () => {
+    const hashed = defaultBoard();
+    hashed.cells[1] = "Del hash";
+    const queried = defaultBoard();
+    queried.cells[1] = "Del query";
+    const read = readShareLocation({
+      hash: hashForBoard(hashed),
+      search: `?b=${encodeBoard(queried)}`,
+    });
+    expect(read.kind).toBe("board");
+    if (read.kind === "board") expect(read.board.cells[1]).toBe("Del hash");
   });
 
   it("round-trips a custom fluid background", () => {
@@ -206,6 +274,46 @@ describe("undo history", () => {
     const past = history[0];
     expect(past.cells[0]).toBe("Antes");
     expect(board.cells[0]).toBe("Después");
+  });
+});
+
+describe("adaptive accents", () => {
+  it("picks a cool indigo for Aurora and electric violet for Midnight", () => {
+    const aurora = accentForBackground({ kind: "fluid", id: "aurora" });
+    const midnight = accentForBackground({ kind: "fluid", id: "midnight" });
+    const ocean = accentForBackground({ kind: "fluid", id: "ocean" });
+    const sunset = accentForBackground({ kind: "fluid", id: "sunset" });
+    const peach = accentForBackground({ kind: "fluid", id: "peach" });
+    const crema = accentForBackground({ kind: "solid", id: "crema" });
+    expect(aurora.free.toLowerCase()).not.toBe("#c45c26");
+    expect(aurora.free.toLowerCase()).toBe("#3d4a72");
+    expect(midnight.free.toLowerCase()).toBe("#6d4dff");
+    expect(ocean.free.toLowerCase()).toBe("#0e7a86");
+    expect(sunset.free.toLowerCase()).toBe("#d46a4a");
+    expect(peach.free.toLowerCase()).toBe("#d46a4a");
+    expect(crema.free.toLowerCase()).toBe("#1c1916");
+  });
+
+  it("keeps the theme accent only when the user locked it", () => {
+    const theme = {
+      free: "#C45C26",
+      freeText: "#FFFBF4",
+      accent: "#C45C26",
+    };
+    const auto = resolvedAccent({ kind: "fluid", id: "aurora" }, false, theme);
+    const locked = resolvedAccent({ kind: "fluid", id: "aurora" }, true, theme);
+    expect(auto.free.toLowerCase()).toBe("#3d4a72");
+    expect(locked.free).toBe("#C45C26");
+  });
+
+  it("round-trips an explicit accent lock in the share payload", () => {
+    const board = defaultBoard();
+    board.background = { kind: "fluid", id: "aurora" };
+    board.accentLocked = true;
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored?.accentLocked).toBe(true);
+    const unlocked = defaultBoard();
+    expect(decodeBoard(encodeBoard(unlocked))?.accentLocked).toBe(false);
   });
 });
 

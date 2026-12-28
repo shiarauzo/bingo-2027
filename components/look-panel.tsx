@@ -3,6 +3,7 @@
 import type { BackgroundState } from "@/lib/backgrounds";
 import type { FontId, ThemeId } from "@/lib/board";
 import { FONTS, THEMES } from "@/lib/themes";
+import { useCopy } from "@/store/use-locale";
 import { BackgroundPicker } from "./bg-picker";
 
 type Props = {
@@ -22,9 +23,10 @@ export function LookPanel({
   onFont,
   onBackground,
 }: Props) {
+  const copy = useCopy();
   return (
     <div className="look">
-      <div className="swatches" role="group" aria-label="Tema">
+      <div className="swatches" role="group" aria-label={copy.theme}>
         {THEMES.map((item) => (
           <button
             key={item.id}
@@ -38,7 +40,7 @@ export function LookPanel({
         ))}
       </div>
       <BackgroundPicker value={background} onChange={onBackground} />
-      <div className="fonts" role="group" aria-label="Letra">
+      <div className="fonts" role="group" aria-label={copy.letter}>
         {FONTS.map((item) => (
           <button
             key={item.id}

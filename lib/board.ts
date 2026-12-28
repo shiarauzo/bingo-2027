@@ -3,7 +3,7 @@ import {
   defaultBackground,
   sanitizeBackground,
 } from "./backgrounds";
-import { GOALS } from "./goals";
+import { GOALS_ES } from "./goals";
 
 export const GRID = 5;
 export const CELL_COUNT = GRID * GRID;
@@ -46,6 +46,7 @@ export type BoardState = {
   theme: ThemeId;
   font: FontId;
   background: BackgroundState;
+  accentLocked: boolean;
 };
 
 export type Rng = () => number;
@@ -61,6 +62,7 @@ export function defaultBoard(): BoardState {
     theme: "papel",
     font: "clara",
     background: defaultBackground(),
+    accentLocked: false,
   };
 }
 
@@ -88,17 +90,22 @@ export function usedGoals(cells: string[], skipIndex?: number): Set<string> {
   return used;
 }
 
-function pickUnused(used: Set<string>, rng: Rng): string | null {
-  const pool = GOALS.filter((goal) => !used.has(goal));
-  if (pool.length === 0) return null;
-  const index = Math.floor(rng() * pool.length);
-  return pool[index] ?? null;
+function pickUnused(
+  used: Set<string>,
+  rng: Rng,
+  pool: readonly string[],
+): string | null {
+  const open = pool.filter((goal) => !used.has(goal));
+  if (open.length === 0) return null;
+  const index = Math.floor(rng() * open.length);
+  return open[index] ?? null;
 }
 
 export function fillEmptyCells(
   cells: string[],
   locked: boolean[],
   rng: Rng = Math.random,
+  pool: readonly string[] = GOALS_ES,
 ): { cells: string[]; filled: number } {
   const next = [...cells];
   const used = usedGoals(next);
@@ -106,7 +113,7 @@ export function fillEmptyCells(
   for (const i of editableIndexes()) {
     if (locked[i]) continue;
     if (next[i]?.trim()) continue;
-    const goal = pickUnused(used, rng);
+    const goal = pickUnused(used, rng, pool);
     if (!goal) break;
     next[i] = goal;
     used.add(goal);
@@ -120,6 +127,7 @@ export function rerollUnlockedCells(
   cells: string[],
   locked: boolean[],
   rng: Rng = Math.random,
+  pool: readonly string[] = GOALS_ES,
 ): { cells: string[]; changed: number } {
   const next = [...cells];
   const used = new Set<string>();
@@ -129,7 +137,7 @@ export function rerollUnlockedCells(
   let changed = 0;
   for (const i of editableIndexes()) {
     if (locked[i]) continue;
-    const goal = pickUnused(used, rng);
+    const goal = pickUnused(used, rng, pool);
     if (!goal) break;
     if (next[i] !== goal) changed += 1;
     next[i] = goal;
@@ -143,13 +151,14 @@ export function shuffleOneCell(
   cells: string[],
   index: number,
   rng: Rng = Math.random,
+  pool: readonly string[] = GOALS_ES,
 ): string[] {
   if (isCenter(index)) return cells;
   const next = [...cells];
   const used = usedGoals(next, index);
   const current = next[index]?.trim();
   if (current) used.add(current);
-  const goal = pickUnused(used, rng);
+  const goal = pickUnused(used, rng, pool);
   if (goal) next[index] = goal;
   next[CENTER_INDEX] = "";
   return next;
@@ -279,5 +288,6 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
     theme,
     font,
     background: sanitizeBackground(data.background),
+    accentLocked: Boolean(data.accentLocked),
   };
 }

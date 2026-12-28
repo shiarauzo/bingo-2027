@@ -1,17 +1,25 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
-import { resolveBackground } from "@/lib/backgrounds";
+import {
+  accentVars,
+  resolveBackground,
+  resolvedAccent,
+} from "@/lib/backgrounds";
 import {
   completedLines,
   emptyCount,
   filledCount,
   markedCount,
 } from "@/lib/board";
+import { defaultTitle, isDefaultTitle } from "@/lib/i18n";
 import { toastUndo } from "@/lib/undo-toast";
 import { THEMES, getFont, themeVars } from "@/lib/themes";
 import { useBoardStore } from "@/store/use-board";
+import { useCopy, useLocaleStore } from "@/store/use-locale";
 import { BingoBurst } from "./bingo-burst";
 import { BingoGrid } from "./bingo-grid";
 import { CellEditor } from "./cell-editor";
@@ -19,8 +27,8 @@ import { ClearDialog } from "./clear-dialog";
 import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
 import { IconDownload, IconShare } from "./icons";
-import { LookTrigger } from "./look-trigger";
 import { Mark } from "./mark";
+import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
 
 export function BingoApp() {
@@ -30,6 +38,7 @@ export function BingoApp() {
   const theme = useBoardStore((s) => s.theme);
   const font = useBoardStore((s) => s.font);
   const background = useBoardStore((s) => s.background);
+  const accentLocked = useBoardStore((s) => s.accentLocked);
   const mode = useBoardStore((s) => s.mode);
   const readOnly = useBoardStore((s) => s.readOnly);
   const done = useBoardStore((s) => s.done);
@@ -46,15 +55,22 @@ export function BingoApp() {
   const shareError = useBoardStore((s) => s.shareError);
   const dismissShareError = useBoardStore((s) => s.dismissShareError);
   const undo = useBoardStore((s) => s.undo);
+  const copy = useCopy();
 
+  const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [cellIndex, setCellIndex] = useState<number | null>(null);
 
   useEffect(() => {
+    useLocaleStore.getState().hydrate();
     useBoardStore.getState().hydrate();
+    const locale = useLocaleStore.getState().locale;
+    const current = useBoardStore.getState();
+    if (isDefaultTitle(current.title)) current.setTitle(defaultTitle(locale));
     const onHash = () => useBoardStore.getState().hydrate();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -69,15 +85,20 @@ export function BingoApp() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, [contenteditable='true']")) return;
       event.preventDefault();
-      if (undo()) toast("Deshecho");
+      if (undo()) toast(copy.undone);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo]);
+  }, [undo, copy.undone]);
 
   const themeDef = THEMES.find((t) => t.id === theme) ?? THEMES[0];
   const fontDef = getFont(font);
   const resolvedBg = resolveBackground(background);
+  const tone = resolvedAccent(background, accentLocked, {
+    free: themeDef.free,
+    freeText: themeDef.freeText,
+    accent: themeDef.accent,
+  });
   const bingoLines = completedLines(done);
   const vacancies = emptyCount(cells);
   const filled = filledCount(cells);
@@ -85,20 +106,20 @@ export function BingoApp() {
 
   const onRandom = () => {
     if (vacancies === 0) {
-      toast("No hay casillas vacías");
+      toast(copy.noEmpty);
       return;
     }
     const added = fillEmpty();
-    toastUndo(added === 1 ? "Llené 1 casilla" : `Llené ${added} casillas`);
+    toastUndo(copy.filledToast(added));
   };
 
   const onReroll = () => {
     const changed = rerollAll();
-    if (changed) toastUndo("Nuevas metas");
-    else toast("Nada que cambiar");
+    if (changed) toastUndo(copy.newGoals);
+    else toast(copy.nothingToChange);
   };
 
-  const lookProps = {
+  const look = {
     theme,
     font,
     background,
@@ -117,6 +138,7 @@ export function BingoApp() {
       style={
         {
           ...themeVars(themeDef),
+          ...accentVars(tone),
           "--board-font": `var(${fontDef.cssVar})`,
           "--scene":
             resolvedBg.color ??
@@ -134,18 +156,27 @@ export function BingoApp() {
     >
       <AppBackground background={background} />
       <header className="top">
-        <div className="brand glass">
+        <Link href="/" className="brand glass">
           <Mark />
           <span className="brand-name">Bingo 2027</span>
-        </div>
+        </Link>
         <div className="top-actions">
+          {mode === "check" && !readOnly ? (
+            <button
+              type="button"
+              className="btn mode-pill"
+              onClick={() => setMode("edit")}
+            >
+              {copy.mark} {marked}/24
+            </button>
+          ) : null}
           <button
             type="button"
             className="btn"
             onClick={() => setShareOpen(true)}
           >
             <IconShare size={16} />
-            Compartir
+            {copy.share}
           </button>
           <button
             type="button"
@@ -153,29 +184,64 @@ export function BingoApp() {
             onClick={() => setDownloadOpen(true)}
           >
             <IconDownload size={16} />
-            Descargar
+            {copy.download}
           </button>
+          {readOnly ? null : (
+            <MoreMenu
+              open={moreOpen}
+              onOpenChange={(next) => {
+                setMoreOpen(next);
+                if (!next) setLookOpen(false);
+              }}
+              mode={mode}
+              filled={filled}
+              marked={marked}
+              lookOpen={lookOpen}
+              onLookOpenChange={setLookOpen}
+              onMode={setMode}
+              onRandom={() => {
+                onRandom();
+                setMoreOpen(false);
+              }}
+              onReroll={() => {
+                onReroll();
+                setMoreOpen(false);
+              }}
+              onClear={() => {
+                setMoreOpen(false);
+                setClearOpen(true);
+              }}
+              look={look}
+            />
+          )}
         </div>
       </header>
 
       {shareError ? (
         <div className="banner glass" role="alert">
-          <p>Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.</p>
+          <p>{copy.shareError}</p>
           <button
             type="button"
             className="btn btn-primary"
             onClick={dismissShareError}
           >
-            Quitar el enlace
+            {copy.dismissShare}
           </button>
         </div>
       ) : null}
 
       {readOnly ? (
         <div className="banner glass">
-          <p>Estás viendo un bingo compartido.</p>
-          <button type="button" className="btn btn-primary" onClick={startMine}>
-            Haz el tuyo
+          <p>{copy.sharedBanner}</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              startMine();
+              router.push("/crear");
+            }}
+          >
+            {copy.makeMine}
           </button>
         </div>
       ) : null}
@@ -188,10 +254,10 @@ export function BingoApp() {
                 className="title-input"
                 value={title}
                 maxLength={48}
-                aria-label="Título del bingo"
+                aria-label={copy.titleAria}
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => {
-                  if (!title.trim()) setTitle("Mi Bingo 2027");
+                  if (!title.trim()) setTitle(defaultTitle(useLocaleStore.getState().locale));
                 }}
               />
               <span className="char-count">{title.length}/48</span>
@@ -205,8 +271,8 @@ export function BingoApp() {
                 className="name-input"
                 value={name}
                 maxLength={40}
-                aria-label="Nombre o handle, opcional"
-                placeholder="tu nombre o @handle"
+                aria-label={copy.nameAria}
+                placeholder={copy.namePlaceholder}
                 onChange={(e) => setName(e.target.value)}
               />
               <span className="char-count">{name.length}/40</span>
@@ -227,71 +293,13 @@ export function BingoApp() {
           aria-live="polite"
         >
           {bingoLines.length === 1
-            ? "Bingo"
+            ? copy.bingo
             : bingoLines.length > 1
-              ? `${bingoLines.length} líneas`
+              ? copy.lines(bingoLines.length)
               : mode === "check" && !readOnly
-                ? "Toca una casilla cuando la cumplas"
+                ? copy.markHint
                 : "\u00a0"}
         </p>
-
-        {readOnly ? null : (
-          <div className="dock glass">
-            <span
-              className="stat"
-              aria-live="polite"
-              aria-label={
-                mode === "check"
-                  ? `${marked} de 24 casillas marcadas`
-                  : `${filled} de 24 casillas con meta`
-              }
-            >
-              {mode === "check" ? `${marked}/24` : `${filled}/24`}
-            </span>
-            <div className="segment" role="group" aria-label="Modo">
-              <button
-                type="button"
-                className={mode === "edit" ? "is-on" : ""}
-                aria-pressed={mode === "edit"}
-                onClick={() => setMode("edit")}
-              >
-                Editar
-              </button>
-              <button
-                type="button"
-                className={mode === "check" ? "is-on" : ""}
-                aria-pressed={mode === "check"}
-                onClick={() => setMode("check")}
-              >
-                Marcar
-              </button>
-            </div>
-            <div className="dock-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={onRandom}
-              >
-                Aleatorio
-              </button>
-              <button type="button" className="btn" onClick={onReroll}>
-                Rellenar todo
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setClearOpen(true)}
-              >
-                Limpiar
-              </button>
-              <LookTrigger
-                open={lookOpen}
-                onOpenChange={setLookOpen}
-                {...lookProps}
-              />
-            </div>
-          </div>
-        )}
       </main>
 
       <BingoBurst lines={bingoLines.length} ready={hydrated} />

@@ -1,0 +1,155 @@
+"use client";
+
+import { Popover } from "@base-ui/react/popover";
+import type { BackgroundState } from "@/lib/backgrounds";
+import type { FontId, ThemeId } from "@/lib/board";
+import type { Mode } from "@/store/use-board";
+import { useCopy } from "@/store/use-locale";
+import { IconMore } from "./icons";
+import { LangToggle } from "./lang-toggle";
+import { LookPanel } from "./look-panel";
+import { Sheet, useNarrow } from "./sheet";
+
+type LookProps = {
+  theme: ThemeId;
+  font: FontId;
+  background: BackgroundState;
+  onTheme: (id: ThemeId) => void;
+  onFont: (id: FontId) => void;
+  onBackground: (next: BackgroundState) => void;
+};
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  mode: Mode;
+  filled: number;
+  marked: number;
+  lookOpen: boolean;
+  onLookOpenChange: (open: boolean) => void;
+  onMode: (mode: Mode) => void;
+  onRandom: () => void;
+  onReroll: () => void;
+  onClear: () => void;
+  look: LookProps;
+};
+
+function MoreBody({
+  mode,
+  filled,
+  marked,
+  lookOpen,
+  onLookOpenChange,
+  onMode,
+  onRandom,
+  onReroll,
+  onClear,
+  look,
+}: Omit<Props, "open" | "onOpenChange">) {
+  const copy = useCopy();
+  const progress = mode === "check" ? `${marked}/24` : `${filled}/24`;
+  const progressLabel =
+    mode === "check" ? copy.markedOf(marked) : copy.filledOf(filled);
+
+  return (
+    <div className="more">
+      <div className="more-mode">
+        <div className="segment" role="group" aria-label={copy.mode}>
+          <button
+            type="button"
+            className={mode === "edit" ? "is-on" : ""}
+            aria-pressed={mode === "edit"}
+            onClick={() => onMode("edit")}
+          >
+            {copy.edit}
+          </button>
+          <button
+            type="button"
+            className={mode === "check" ? "is-on" : ""}
+            aria-pressed={mode === "check"}
+            onClick={() => onMode("check")}
+          >
+            {copy.mark}
+          </button>
+        </div>
+        <span className="stat" aria-live="polite" aria-label={progressLabel}>
+          {progress}
+        </span>
+      </div>
+      <div className="more-list">
+        <button type="button" className="more-row" onClick={onRandom}>
+          <span>{copy.random}</span>
+          <span className="more-hint">{copy.randomHint}</span>
+        </button>
+        <button type="button" className="more-row" onClick={onReroll}>
+          {copy.fillAll}
+        </button>
+        <button
+          type="button"
+          className={`more-row ${lookOpen ? "is-on" : ""}`}
+          aria-expanded={lookOpen}
+          onClick={() => onLookOpenChange(!lookOpen)}
+        >
+          {copy.look}
+        </button>
+        {lookOpen ? (
+          <div className="more-look">
+            <LookPanel {...look} />
+          </div>
+        ) : null}
+        <button type="button" className="more-row more-danger" onClick={onClear}>
+          {copy.clear}
+        </button>
+        <div className="more-lang">
+          <LangToggle />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function MoreMenu(props: Props) {
+  const { open, onOpenChange } = props;
+  const copy = useCopy();
+  const narrow = useNarrow();
+  const body = <MoreBody {...props} />;
+
+  if (narrow) {
+    return (
+      <>
+        <button
+          type="button"
+          className="btn more-btn"
+          aria-label={copy.more}
+          aria-expanded={open}
+          onClick={() => onOpenChange(true)}
+        >
+          <IconMore size={18} />
+        </button>
+        <Sheet open={open} onOpenChange={onOpenChange} title={copy.boardMenu}>
+          {body}
+        </Sheet>
+      </>
+    );
+  }
+
+  return (
+    <Popover.Root open={open} onOpenChange={onOpenChange}>
+      <Popover.Trigger className="btn more-btn" aria-label={copy.more} aria-expanded={open}>
+        <IconMore size={18} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          className="more-pos"
+          side="bottom"
+          align="end"
+          sideOffset={8}
+        >
+          <Popover.Popup className="more-pop" aria-label={copy.more}>
+            {body}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

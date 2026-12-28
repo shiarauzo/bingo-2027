@@ -90,6 +90,16 @@ export function IconX({ size, className }: IconProps) {
   );
 }
 
+export function IconMore({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
 export function IconStar({ size, className }: IconProps) {
   return (
     <svg

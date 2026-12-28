@@ -20,7 +20,9 @@ import {
   snapshotBoard,
 } from "@/lib/board";
 import type { BackgroundState } from "@/lib/backgrounds";
-import { readShareHash } from "@/lib/share";
+import { goalsFor } from "@/lib/goals";
+import { readShareLocation } from "@/lib/share";
+import { useLocaleStore } from "./use-locale";
 
 export type Mode = "edit" | "check";
 
@@ -62,6 +64,7 @@ function persist(board: BoardState, readOnly: boolean) {
     theme: board.theme,
     font: board.font,
     background: board.background,
+    accentLocked: board.accentLocked,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -89,7 +92,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   shareError: false,
   hydrate: () => {
     if (typeof window === "undefined") return;
-    const shared = readShareHash(window.location.hash);
+    const shared = readShareLocation(window.location);
     if (shared.kind === "board") {
       set({
         ...shared.board,
@@ -195,7 +198,13 @@ export const useBoardStore = create<Store>((set, get) => ({
   fillEmpty: () => {
     if (get().readOnly) return 0;
     remember(get, set);
-    const { cells, filled } = fillEmptyCells(get().cells, get().locked);
+    const pool = goalsFor(useLocaleStore.getState().locale);
+    const { cells, filled } = fillEmptyCells(
+      get().cells,
+      get().locked,
+      Math.random,
+      pool,
+    );
     set({ cells });
     persist({ ...get() }, false);
     return filled;
@@ -203,7 +212,13 @@ export const useBoardStore = create<Store>((set, get) => ({
   rerollAll: () => {
     if (get().readOnly) return 0;
     remember(get, set);
-    const { cells, changed } = rerollUnlockedCells(get().cells, get().locked);
+    const pool = goalsFor(useLocaleStore.getState().locale);
+    const { cells, changed } = rerollUnlockedCells(
+      get().cells,
+      get().locked,
+      Math.random,
+      pool,
+    );
     set({ cells });
     persist({ ...get() }, false);
     return changed;
@@ -211,7 +226,8 @@ export const useBoardStore = create<Store>((set, get) => ({
   shuffleCell: (index) => {
     if (get().readOnly || isCenter(index)) return;
     remember(get, set);
-    const cells = shuffleOneCell(get().cells, index);
+    const pool = goalsFor(useLocaleStore.getState().locale);
+    const cells = shuffleOneCell(get().cells, index, Math.random, pool);
     set({ cells });
     persist({ ...get() }, false);
   },
@@ -224,7 +240,7 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   setTheme: (theme) => {
     if (get().readOnly) return;
-    set({ theme });
+    set({ theme, accentLocked: true });
     persist({ ...get() }, false);
   },
   setFont: (font) => {
@@ -234,13 +250,13 @@ export const useBoardStore = create<Store>((set, get) => ({
   },
   setBackground: (background) => {
     if (get().readOnly) return;
-    set({ background });
+    set({ background, accentLocked: false });
     persist({ ...get() }, false);
   },
   setMode: (mode) => set({ mode }),
   startMine: () => {
     if (typeof window !== "undefined") {
-      history.replaceState(null, "", window.location.pathname);
+      history.replaceState(null, "", "/crear");
     }
     const local = loadLocal();
     set({

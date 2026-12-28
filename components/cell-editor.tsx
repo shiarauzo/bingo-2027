@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { CENTER_INDEX, MAX_CHARS, isCenter } from "@/lib/board";
 import { toastUndo } from "@/lib/undo-toast";
 import { useBoardStore } from "@/store/use-board";
+import { useCopy } from "@/store/use-locale";
 import { IconDice, IconLock } from "./icons";
 import { Sheet } from "./sheet";
 
@@ -31,6 +32,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
   const clearCell = useBoardStore((s) => s.clearCell);
   const shuffleCell = useBoardStore((s) => s.shuffleCell);
   const toggleLock = useBoardStore((s) => s.toggleLock);
+  const copy = useCopy();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
       onOpenChange={(next) => {
         if (!next) onIndexChange(null);
       }}
-      title={index == null ? "Casilla" : `Casilla ${cellNumber(index)}`}
+      title={index == null ? copy.cell : copy.cellN(cellNumber(index))}
     >
       {index == null ? null : (
         <>
@@ -59,8 +61,8 @@ export function CellEditor({ index, onIndexChange }: Props) {
               maxLength={MAX_CHARS}
               rows={4}
               enterKeyHint="done"
-              aria-label={`Meta de la casilla ${cellNumber(index)}`}
-              placeholder="Escribe la meta"
+              aria-label={copy.cellGoalAria(cellNumber(index))}
+              placeholder={copy.writeGoal}
               onChange={(e) => setCell(index, e.target.value)}
             />
             <span className="char-count is-visible">
@@ -74,7 +76,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
               onClick={() => shuffleCell(index)}
             >
               <IconDice size={16} />
-              Otra
+              {copy.another}
             </button>
             <button
               type="button"
@@ -82,10 +84,10 @@ export function CellEditor({ index, onIndexChange }: Props) {
               onClick={() => {
                 if (!text) return;
                 clearCell(index);
-                toastUndo("Casilla vacía");
+                toastUndo(copy.emptyCell);
               }}
             >
-              Borrar
+              {copy.erase}
             </button>
             <button
               type="button"
@@ -94,7 +96,7 @@ export function CellEditor({ index, onIndexChange }: Props) {
               onClick={() => toggleLock(index)}
             >
               <IconLock size={16} />
-              {locked ? "Fija" : "Fijar"}
+              {locked ? copy.locked : copy.lock}
             </button>
           </div>
           <div className="dialog-actions">
@@ -103,14 +105,14 @@ export function CellEditor({ index, onIndexChange }: Props) {
               className="btn"
               onClick={() => onIndexChange(nextEditable(index))}
             >
-              Siguiente
+              {copy.next}
             </button>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => onIndexChange(null)}
             >
-              Listo
+              {copy.done}
             </button>
           </div>
         </>
