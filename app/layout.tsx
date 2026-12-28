@@ -88,7 +88,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full">
         {children}
         <Toaster
-          position="bottom-center"
+          position="top-center"
           duration={2400}
           toastOptions={{
             style: {

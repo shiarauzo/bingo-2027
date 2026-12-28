@@ -58,27 +58,28 @@ export function BingoCell({
         getComputedStyle(box).fontFamily ||
         (family.includes(" ") ? `"${family}"` : family);
       const raw = canvasMeasure(ctx, quote, 500);
-      const measureAt = (size: number, value: string) => {
-        const width = raw(size, value);
-        const guess = value.length * size * 0.52;
-        return Math.max(width, guess) * 1.12;
-      };
+      const measureAt = (size: number, value: string) => raw(size, value) * 1.2;
       const fitted = fitText({
         text: text || "",
         maxWidth: w,
         maxHeight: h,
         measureAt,
-        minSize: 8,
-        maxSize: Math.min(18, h * 0.3),
+        minSize: 7,
+        maxSize: Math.min(17, h * 0.36),
+        lineHeight: 1.12,
       });
       box.style.setProperty("--cell-size", `${fitted.fontSize}px`);
       if (field) field.style.fontSize = `${fitted.fontSize}px`;
       const label = box.querySelector(".cell-text") as HTMLElement | null;
-      if (label) label.style.fontSize = `${fitted.fontSize}px`;
+      if (label) {
+        label.style.fontSize = `${fitted.fontSize}px`;
+        label.textContent = fitted.lines.join("\n") || text;
+      }
     };
 
     apply();
     const later = window.setTimeout(apply, 420);
+    void document.fonts.ready.then(apply);
     const ro = new ResizeObserver(apply);
     ro.observe(box);
     return () => {

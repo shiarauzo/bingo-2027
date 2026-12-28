@@ -57,7 +57,7 @@ export function fitText(options: {
     const lines = wrapLines((t) => measureAt(size, t), text, maxWidth);
     const height = Math.max(lines.length, 1) * size * lineHeight;
     const widthOk = lines.every((line) => measureAt(size, line) <= maxWidth + 0.5);
-    if (widthOk && height <= maxHeight && lines.length <= 4) {
+    if (widthOk && height <= maxHeight && lines.length <= 5) {
       best = size;
       bestLines = lines;
       lo = size;

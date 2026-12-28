@@ -516,8 +516,10 @@ select {
   overflow: hidden;
   user-select: text;
   -webkit-user-select: text;
-  word-break: normal;
-  overflow-wrap: break-word;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  white-space: pre-wrap;
+  hyphens: none;
 }
 
 .cell-input {
@@ -1090,6 +1092,14 @@ select {
 }
 
 @media (max-width: 640px) {
+  .board {
+    gap: 4px;
+  }
+
+  .cell {
+    padding: 4px;
+  }
+
   .dock {
     position: sticky;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
