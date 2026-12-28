@@ -140,24 +140,29 @@ export function BingoApp() {
       className="app"
       data-theme={theme}
       data-font={font}
+      data-grid={grid}
       data-ink={resolvedBg.ink}
       data-glass={resolvedBg.glass ? "true" : "false"}
       style={
         {
           ...themeVars(themeDef),
           ...accentVars(tone),
+          ...(resolvedBg.ink === "light"
+            ? {
+                "--text": "#F4EFE6",
+                "--muted": "#C8C2B8",
+                "--surface": "#1B1A17",
+                "--line": "rgba(255,255,255,0.16)",
+                "--bg": "#11100E",
+              }
+            : {}),
           "--board-font": `var(${fontDef.cssVar})`,
           "--scene":
             resolvedBg.color ??
             resolvedBg.fluid?.base ??
             resolvedBg.gradient?.base ??
             themeDef.bg,
-          background:
-            background.kind === "solid"
-              ? resolvedBg.color
-              : background.kind === "gradient"
-                ? resolvedBg.css
-                : "transparent",
+          background: "transparent",
         } as CSSProperties
       }
     >

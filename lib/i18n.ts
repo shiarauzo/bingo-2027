@@ -134,7 +134,14 @@ export type Copy = {
   bgSolid: string;
   bgGradient: string;
   bgFluid: string;
+  bgWallpapers: string;
   bgColor: string;
+  bgRandom: string;
+  bgBlur: string;
+  bgPastel: string;
+  bgDark: string;
+  bgSunset: string;
+  bgRadiant: string;
   yours: string;
   anotherColor: string;
   removeColor: string;
@@ -288,10 +295,17 @@ export const COPY: Record<Locale, Copy> = {
     theme: "Tema",
     letter: "Letra",
     bgKind: "Tipo de fondo",
-    bgSolid: "Color",
-    bgGradient: "Degradado",
-    bgFluid: "Fluido",
+    bgSolid: "Colores",
+    bgGradient: "Degradados",
+    bgFluid: "Fondos",
+    bgWallpapers: "Fondos",
     bgColor: "Color de fondo",
+    bgRandom: "Fondo aleatorio",
+    bgBlur: "Desenfoque",
+    bgPastel: "Pastel",
+    bgDark: "Oscuro",
+    bgSunset: "Atardecer",
+    bgRadiant: "Radiante",
     yours: "Tuya",
     anotherColor: "Otro color",
     removeColor: "Quitar",
@@ -443,10 +457,17 @@ export const COPY: Record<Locale, Copy> = {
     theme: "Theme",
     letter: "Typeface",
     bgKind: "Background type",
-    bgSolid: "Color",
-    bgGradient: "Gradient",
-    bgFluid: "Fluid",
+    bgSolid: "Colors",
+    bgGradient: "Gradients",
+    bgFluid: "Wallpapers",
+    bgWallpapers: "Wallpapers",
     bgColor: "Background color",
+    bgRandom: "Pick random background",
+    bgBlur: "Background blur",
+    bgPastel: "Pastel",
+    bgDark: "Dark / macOS",
+    bgSunset: "Sunset",
+    bgRadiant: "Radiant",
     yours: "Yours",
     anotherColor: "Another color",
     removeColor: "Remove",
