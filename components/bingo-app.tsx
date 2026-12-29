@@ -142,6 +142,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   return (
     <div
       className={`app${readOnly ? " is-shared" : ""}`}
+      data-mode={mode}
       data-theme={theme}
       data-font={font}
       data-grid={grid}

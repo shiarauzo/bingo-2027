@@ -138,7 +138,7 @@ export function BingoBurst({
     setShow(true);
     setTick((n) => n + 1);
     window.clearTimeout(hide.current);
-    hide.current = window.setTimeout(() => setShow(false), 1880);
+    hide.current = window.setTimeout(() => setShow(false), 2300);
 
     if (reduce) return;
 
@@ -222,9 +222,14 @@ export function BingoBurst({
     <>
       <canvas ref={canvasRef} className="bingo-burst" aria-hidden="true" />
       {show ? (
-        <p key={tick} className="bingo-callout">
-          {copy.bingo}
-        </p>
+        <div key={tick} className="bingo-callouts" data-bingo="" aria-hidden="true">
+          <p className="bingo-callout is-left">
+            <span className="bingo-callout-word">{copy.bingo}</span>
+          </p>
+          <p className="bingo-callout is-right">
+            <span className="bingo-callout-word">{copy.bingo}</span>
+          </p>
+        </div>
       ) : null}
     </>
   );

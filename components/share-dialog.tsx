@@ -217,7 +217,7 @@ export function ShareDialog({ open, onOpenChange }: Props) {
         )}
       </div>
       <p className="share-dl-label">{copy.downloadWallpaper}</p>
-      <WallpaperSizes />
+      <WallpaperSizes compact />
     </Sheet>
   );
 }

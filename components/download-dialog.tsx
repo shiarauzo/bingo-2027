@@ -29,7 +29,7 @@ const WALL_LABEL: Record<WallpaperPresetId, "wallPhone" | "wallDesktop" | "wallP
   story: "wallStory",
 };
 
-export function WallpaperSizes() {
+export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
   const board = useBoardStore((s) => s);
   const copy = useCopy();
 
@@ -41,6 +41,26 @@ export function WallpaperSizes() {
       toast.error(copy.wallpaperFail);
     }
   };
+
+  if (compact) {
+    const chips = WALLPAPER_PRESETS.filter(
+      (preset) => preset.id === "phone" || preset.id === "desktop",
+    );
+    return (
+      <div className="download-row">
+        {chips.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            className="download-chip"
+            onClick={() => save(preset.id)}
+          >
+            {copy[WALL_LABEL[preset.id]]} {preset.width}×{preset.height}
+          </button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="download-grid">
