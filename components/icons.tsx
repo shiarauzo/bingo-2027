@@ -64,6 +64,25 @@ export function IconShare({ size, className }: IconProps) {
   );
 }
 
+export function IconPhone({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <rect x="7" y="2" width="10" height="20" rx="2.4" />
+      <path d="M11 18h2" />
+    </Svg>
+  );
+}
+
+export function IconDisplay({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8" />
+      <path d="M12 16v4" />
+    </Svg>
+  );
+}
+
 export function IconDownload({ size, className }: IconProps) {
   return (
     <Svg size={size} className={className}>

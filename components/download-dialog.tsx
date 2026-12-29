@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
 import { PACKS, stickersIn, type StickerPackId } from "@/lib/stickers";
@@ -13,6 +13,7 @@ import {
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
 import { useStickerStore } from "@/store/use-stickers";
+import { IconCheck, IconDisplay, IconPhone, IconSparkle } from "./icons";
 import { Sheet } from "./sheet";
 import { StickerArt } from "./sticker-art";
 import { StickerStage } from "./sticker-stage";
@@ -39,14 +40,40 @@ const WALL_LABEL: Record<
   story: "wallStory",
 };
 
-const PACK_LABEL: Record<
-  StickerPackId,
-  "packGroovy" | "packPixel" | "packKawaii"
-> = {
+const PACK_LABEL: Record<StickerPackId, "packGroovy" | "packKawaii"> = {
   groovy: "packGroovy",
-  pixel: "packPixel",
   kawaii: "packKawaii",
 };
+
+function RadioCard({
+  selected,
+  label,
+  onSelect,
+  children,
+}: {
+  selected: boolean;
+  label: string;
+  onSelect: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      className={`radio-card${selected ? " is-on" : ""}`}
+      onClick={onSelect}
+    >
+      <span className="radio-card-icon">{children}</span>
+      <span className="radio-card-label">{label}</span>
+      {selected ? (
+        <span className="radio-card-check" aria-hidden="true">
+          <IconCheck size={11} />
+        </span>
+      ) : null}
+    </button>
+  );
+}
 
 function extras() {
   const { placed, on } = useStickerStore.getState();
@@ -167,72 +194,80 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
           ratio={RATIO[format]}
           format={format === "desktop" ? "desktop" : "phone"}
         />
-        <div className="segment download-formats" role="group" aria-label={copy.downloadTitle}>
-          <button
-            type="button"
-            className={format === "phone" ? "is-on" : ""}
-            aria-pressed={format === "phone"}
-            onClick={() => setFormat("phone")}
+        <div
+          className="radio-cards"
+          role="radiogroup"
+          aria-label={copy.downloadTitle}
+        >
+          <RadioCard
+            selected={format === "phone"}
+            label={copy.wallPhone}
+            onSelect={() => setFormat("phone")}
           >
-            {copy.wallPhone}
-          </button>
-          <button
-            type="button"
-            className={format === "desktop" ? "is-on" : ""}
-            aria-pressed={format === "desktop"}
-            onClick={() => setFormat("desktop")}
+            <IconPhone size={18} />
+          </RadioCard>
+          <RadioCard
+            selected={format === "desktop"}
+            label={copy.wallDesktop}
+            onSelect={() => setFormat("desktop")}
           >
-            {copy.wallDesktop}
-          </button>
+            <IconDisplay size={18} />
+          </RadioCard>
         </div>
-        <div className="sticker-bar">
-          <p className="look-label">{copy.stickers}</p>
-          <div className="segment" role="group" aria-label={copy.stickers}>
-            <button
-              type="button"
-              className={on ? "is-on" : ""}
-              aria-pressed={on}
-              onClick={() => setOn(true)}
-            >
-              {copy.stickersOn}
-            </button>
-            <button
-              type="button"
-              className={!on ? "is-on" : ""}
-              aria-pressed={!on}
-              onClick={() => setOn(false)}
-            >
-              {copy.stickersOff}
-            </button>
+        <div className="radio-cards" role="radiogroup" aria-label={copy.stickers}>
+          <RadioCard
+            selected={on}
+            label={copy.stickersOn}
+            onSelect={() => setOn(true)}
+          >
+            <IconSparkle size={18} />
+          </RadioCard>
+          <RadioCard
+            selected={!on}
+            label={copy.stickersOff}
+            onSelect={() => setOn(false)}
+          >
+            <span className="radio-card-off" />
+          </RadioCard>
+        </div>
+        {on ? (
+          <div
+            className="radio-cards"
+            role="radiogroup"
+            aria-label={copy.stickers}
+          >
+            {PACKS.map((id) => {
+              const preview = stickersIn(id)[0];
+              return (
+                <RadioCard
+                  key={id}
+                  selected={pack === id}
+                  label={copy[PACK_LABEL[id]]}
+                  onSelect={() => setPack(id)}
+                >
+                  {preview ? <StickerArt id={preview.id} size={32} /> : null}
+                </RadioCard>
+              );
+            })}
           </div>
-        </div>
-        <div className="segment sticker-packs" role="tablist" aria-label={copy.stickers}>
-          {PACKS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              className={pack === id ? "is-on" : ""}
-              aria-selected={pack === id}
-              onClick={() => setPack(id)}
-            >
-              {copy[PACK_LABEL[id]]}
-            </button>
-          ))}
-        </div>
-        <div className="sticker-tray">
-          {stickersIn(pack).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="sticker-chip"
-              aria-label={copy.stickerAdd}
-              onClick={() => add(item.id, format === "desktop" ? "desktop" : "phone")}
-            >
-              <StickerArt id={item.id} size={52} />
-            </button>
-          ))}
-        </div>
+        ) : null}
+        {on ? (
+          <div className="sticker-tray">
+            {stickersIn(pack).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="sticker-chip"
+                aria-label={copy.stickerAdd}
+                onClick={() =>
+                  add(item.id, format === "desktop" ? "desktop" : "phone")
+                }
+              >
+                <StickerArt id={item.id} size={56} />
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="download-row">
           <button
             type="button"
