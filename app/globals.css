@@ -2222,6 +2222,7 @@ span.critter {
 .sticker-art {
   display: block;
   overflow: visible;
+  pointer-events: none;
 }
 
 .sticker-chip {
