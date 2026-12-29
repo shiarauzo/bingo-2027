@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bingo-2027-seven.vercel.app"
+        }
+      ],
+      "destination": "https://mybingo27.vercel.app/:path*",
+      "permanent": true
+    }
+  ]
+}

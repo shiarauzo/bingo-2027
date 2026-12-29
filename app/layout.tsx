@@ -12,7 +12,7 @@ import {
 } from "next/font/google";
 import { Toaster } from "sonner";
 import { PostHogInit } from "@/components/posthog-init";
-import { SITE } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./landing.css";
 
@@ -50,7 +50,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: "Bingo 2027",
     description:
       "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     title: "Bingo 2027",
     description:
       "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
-    url: SITE,
+    url: SITE_URL,
     siteName: "Bingo 2027",
     locale: "en_US",
     type: "website",

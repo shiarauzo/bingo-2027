@@ -126,7 +126,7 @@ describe("short share", () => {
   });
 
   it("puts only the short url in X and WhatsApp intents", () => {
-    const url = "https://bingo-2027-seven.vercel.app/b/ab3dk2p";
+    const url = "https://mybingo27.vercel.app/b/ab3dk2p";
     const tweet = tweetIntent(url);
     const wa = whatsappIntent(url);
     expect(tweet).toBe(
@@ -254,9 +254,9 @@ describe("share round-trip", () => {
 
   it("builds share links from the page origin", () => {
     const board = defaultBoard();
-    const url = shareUrl(board, "https://bingo-2027-seven.vercel.app");
-    expect(url.startsWith("https://bingo-2027-seven.vercel.app#b=")).toBe(true);
-    expect(url).not.toContain("bingo-2027.vercel.app");
+    const url = shareUrl(board, "https://mybingo27.vercel.app");
+    expect(url.startsWith("https://mybingo27.vercel.app#b=")).toBe(true);
+    expect(url).not.toContain("bingo-2027-seven.vercel.app");
     expect(url).not.toContain("/crear");
   });
 

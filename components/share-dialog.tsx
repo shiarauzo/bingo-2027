@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
 import { packBoard } from "@/lib/board";
+import { SITE_URL } from "@/lib/site";
 import { copyText, hashForBoard } from "@/lib/share";
 import { tweetIntent, whatsappIntent } from "@/lib/share-intent";
 import { isShortId } from "@/lib/short-id";
@@ -61,8 +62,7 @@ export function ShareDialog({ open, onOpenChange }: Props) {
         if (!cancelled && data.url) setShortUrl(data.url);
       } catch {
         if (!cancelled) {
-          const origin = window.location.origin;
-          setShortUrl(`${origin}${hashForBoard(payload)}`);
+          setShortUrl(`${SITE_URL}${hashForBoard(payload)}`);
         }
       }
     })();

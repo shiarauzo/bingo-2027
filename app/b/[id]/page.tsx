@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { BingoApp } from "@/components/bingo-app";
 import { loadBoard } from "@/lib/boards";
-import { SITE } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: board.title,
       description: label,
-      url: `${SITE}/b/${id}`,
+      url: `${SITE_URL}/b/${id}`,
       type: "website",
     },
     twitter: {
