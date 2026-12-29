@@ -178,14 +178,14 @@ function layoutFor(preset: WallpaperPreset): Layout {
   switch (preset.id) {
     case "phone":
       return {
-        padX: 72,
-        safeTop: 340,
-        safeBottom: 200,
-        board: 980,
-        gap: 10,
-        titleSize: 72,
-        nameSize: 28,
-        kickerSize: 22,
+        padX: 56,
+        safeTop: 560,
+        safeBottom: 220,
+        board: 1070,
+        gap: 12,
+        titleSize: 64,
+        nameSize: 26,
+        kickerSize: 20,
       };
     case "story":
       return {
@@ -200,14 +200,14 @@ function layoutFor(preset: WallpaperPreset): Layout {
       };
     case "desktop":
       return {
-        padX: 160,
-        safeTop: 80,
+        padX: 140,
+        safeTop: 64,
         safeBottom: 80,
-        board: 920,
-        gap: 12,
-        titleSize: 84,
-        nameSize: 28,
-        kickerSize: 22,
+        board: 1360,
+        gap: 14,
+        titleSize: 72,
+        nameSize: 26,
+        kickerSize: 20,
       };
     case "square":
       return {
@@ -392,12 +392,7 @@ export async function renderWallpaper(
   const availableH = preset.height - L.safeTop - L.safeBottom;
   const headerH = L.titleSize * 1.5 + (board.name.trim() ? L.nameSize + 36 : 16);
   const stackH = headerH + 28 + boardSize;
-  let originY: number;
-  if (preset.id === "phone" || preset.id === "story") {
-    originY = Math.max(L.safeTop, preset.height - L.safeBottom - stackH);
-  } else {
-    originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
-  }
+  const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
