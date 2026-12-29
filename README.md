@@ -48,7 +48,8 @@ PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
 - Inglés y español, con detector de idioma y palanca EN / ES
 - Grilla 4×4 o 5×5. El 5×5 guarda el centro Libre
 - Título (por defecto “Mi Bingo 2027”) y nombre o handle opcional
-- Menú `⋯`: grilla, Editar / Marcar, Aleatorio, Apariencia y Limpiar
+- En el editor: Editar / Marcar a la izquierda; Aleatorio, Compartir y `⋯` a la derecha
+- Menú `⋯`: grilla, Apariencia y Limpiar
 - Aleatorio llena solo las casillas vacías, sin repetir. Libre se queda en el centro
 - En el celular, cada casilla se edita en una hoja, sin tapar el tablero
 - Limpiar, con confirmación y deshacer

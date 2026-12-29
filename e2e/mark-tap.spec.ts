@@ -8,12 +8,7 @@ test.use({
 });
 
 async function switchToMark(page: import("@playwright/test").Page) {
-  await page.locator(".more-btn").tap();
-  const menu = page.locator(".more-pop, .sheet-popup");
-  await expect(menu).toBeVisible();
-  await menu.getByRole("button", { name: "Mark" }).tap();
-  await menu.getByRole("button", { name: "Close" }).tap();
-  await expect(menu).toBeHidden();
+  await page.locator(".mode-toggle").getByRole("button", { name: "Mark" }).tap();
   await expect(page.locator(".app")).toHaveAttribute("data-mode", "check");
   await expect(page.getByText("Tap a square when you do it")).toBeVisible();
 }

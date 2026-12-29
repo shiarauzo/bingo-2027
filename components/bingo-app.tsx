@@ -25,10 +25,11 @@ import { BingoGrid } from "./bingo-grid";
 import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
 import { AppBackground } from "./fluid-bg";
-import { IconShare } from "./icons";
+import { IconDice, IconShare } from "./icons";
 import { BoardLockup } from "./board-title";
 import { CritterAvatar } from "./critter";
 import { Mark, Wordmark } from "./mark";
+import { ModeToggle } from "./mode-toggle";
 import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
 
@@ -180,11 +181,19 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
         </header>
       ) : (
         <header className="top">
-          <Link href="/" className="brand">
-            <Mark />
-            <Wordmark />
-          </Link>
+          <ModeToggle mode={mode} onMode={setMode} />
           <div className="top-actions">
+            <button
+              type="button"
+              className="btn random-btn"
+              disabled={vacancies === 0}
+              aria-label={copy.random}
+              title={copy.random}
+              onClick={onRandom}
+            >
+              <IconDice size={16} />
+              <span className="random-label">{copy.random}</span>
+            </button>
             <button
               type="button"
               className="btn btn-primary"
@@ -194,7 +203,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               }}
             >
               <IconShare size={16} />
-              {copy.share}
+              <span className="share-label">{copy.share}</span>
             </button>
             <MoreMenu
               open={moreOpen}
@@ -207,11 +216,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               marked={marked}
               lookOpen={lookOpen}
               onLookOpenChange={setLookOpen}
-              onMode={setMode}
-              onRandom={() => {
-                onRandom();
-                setMoreOpen(false);
-              }}
               onClear={() => {
                 setMoreOpen(false);
                 setClearOpen(true);

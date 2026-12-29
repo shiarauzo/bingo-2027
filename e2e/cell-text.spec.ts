@@ -52,12 +52,8 @@ async function setCell(page: Page, index: number, value: string) {
 }
 
 async function switchMode(page: Page, mode: "edit" | "check") {
-  await page.locator(".more-btn").click({ force: true });
-  const menu = page.locator(".more-pop, .sheet-popup");
-  await expect(menu).toBeVisible();
-  const index = mode === "check" ? 1 : 0;
-  await menu.locator(".segment button").nth(index).click();
-  await page.keyboard.press("Escape");
+  const label = mode === "check" ? "Mark" : "Edit";
+  await page.locator(".mode-toggle").getByRole("button", { name: label }).click();
   await expect(page.locator(".app")).toHaveAttribute(
     "data-mode",
     mode === "check" ? "check" : "edit",
