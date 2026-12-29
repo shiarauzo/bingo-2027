@@ -26,7 +26,7 @@ import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
 import { AppBackground } from "./fluid-bg";
 import { DownloadDialog } from "./download-dialog";
-import { IconDice, IconDownload } from "./icons";
+import { IconDownload, IconRefresh } from "./icons";
 import { BoardLockup } from "./board-title";
 import { CritterAvatar } from "./critter";
 import { Mark, Wordmark } from "./mark";
@@ -197,7 +197,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               title={copy.random}
               onClick={onRandom}
             >
-              <IconDice size={16} />
+              <IconRefresh size={18} />
               <span className="random-label">{copy.random}</span>
             </button>
             <button

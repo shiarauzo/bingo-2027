@@ -23,9 +23,13 @@ test("landing and editor header controls share one height on mobile", async ({
   const more = await page
     .locator(".more-btn")
     .evaluate((el) => el.getBoundingClientRect().height);
+  const fill = await page
+    .locator(".random-btn")
+    .evaluate((el) => el.getBoundingClientRect().height);
 
   expect(Math.round(landing)).toBe(40);
   expect(Math.round(mode)).toBe(40);
   expect(Math.round(share)).toBe(40);
   expect(Math.round(more)).toBe(40);
+  expect(Math.round(fill)).toBe(40);
 });

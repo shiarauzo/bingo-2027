@@ -227,7 +227,7 @@ select {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-.btn:not(.btn-primary):not(.btn-danger),
+.btn:not(.btn-primary):not(.btn-danger):not(.random-btn),
 .segment {
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   backdrop-filter: blur(16px);
@@ -279,6 +279,20 @@ select {
 .top .mode-toggle button {
   padding: 0 11px;
   font-size: 13px;
+}
+
+.random-btn {
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  opacity: 0.72;
+}
+
+.random-btn:active {
+  transform: scale(0.94);
 }
 
 .random-btn .random-label,
@@ -522,7 +536,22 @@ span.critter {
     transform 120ms var(--ease-out),
     background-color 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+    color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.btn.random-btn {
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  opacity: 0.72;
+}
+
+.btn.random-btn:active {
+  transform: scale(0.94);
 }
 
 .btn:active {
@@ -2081,6 +2110,11 @@ span.critter {
   display: none;
 }
 
+.sticker-art {
+  display: block;
+  overflow: visible;
+}
+
 .sticker-chip {
   flex: 0 0 auto;
   width: 56px;
@@ -2139,8 +2173,13 @@ span.critter {
     background: color-mix(in srgb, var(--text) 8%, transparent);
   }
 
-  .btn:hover {
+  .btn:hover:not(.random-btn) {
     background: color-mix(in srgb, var(--surface) 70%, var(--text) 12%);
+  }
+
+  .btn.random-btn:hover:not(:disabled) {
+    background: transparent;
+    opacity: 1;
   }
 
   .btn-primary:hover,
