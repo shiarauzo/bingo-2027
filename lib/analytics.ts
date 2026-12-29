@@ -18,6 +18,7 @@ export type TrackProps = {
   board_color_changed: { id: string };
   font_changed: { id: string };
   share_opened: undefined;
+  download_opened: undefined;
   share_native: undefined;
   link_copied: undefined;
   share_whatsapp: undefined;

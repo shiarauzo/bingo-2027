@@ -30,6 +30,7 @@ type Props = {
   marked: number;
   lookOpen: boolean;
   onLookOpenChange: (open: boolean) => void;
+  onShare: () => void;
   onClear: () => void;
   look: LookProps;
 };
@@ -40,6 +41,7 @@ function MoreBody({
   marked,
   lookOpen,
   onLookOpenChange,
+  onShare,
   onClear,
   look,
 }: Omit<Props, "open" | "onOpenChange">) {
@@ -57,6 +59,9 @@ function MoreBody({
         {progress}
       </p>
       <div className="more-list">
+        <button type="button" className="more-row" onClick={onShare}>
+          {copy.share}
+        </button>
         <div className="more-grid">
           <GridToggle grid={look.grid} onGrid={look.onGrid} />
         </div>

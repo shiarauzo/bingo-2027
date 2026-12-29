@@ -31,7 +31,10 @@ test("Random lives in the header and the menu has no fill or mode controls", asy
   await expect(page.locator(".random-btn")).toBeVisible();
   await expect(page.locator(".mode-toggle")).toBeVisible();
   await expect(page.locator(".top .brand")).toHaveCount(0);
+  await expect(page.locator(".top .btn-primary")).toContainText(/Download|Descargar/);
+  await expect(page.locator(".top").getByRole("button", { name: "Share" })).toHaveCount(0);
   const menu = await openMenu(page);
+  await expect(menu.getByRole("button", { name: "Share" })).toBeVisible();
   await expect(menu.getByRole("button", { name: "Random" })).toHaveCount(0);
   await expect(menu.getByRole("button", { name: "Fill all" })).toHaveCount(0);
   await expect(menu.getByRole("button", { name: "Rellenar todo" })).toHaveCount(0);
@@ -45,12 +48,15 @@ test("the header stays on one row at 390px", async ({ page }) => {
   await expect(page.locator(".top")).toBeVisible();
   const mode = await page.locator(".mode-toggle").boundingBox();
   const fill = await page.locator(".random-btn").boundingBox();
+  const download = await page.locator(".top .btn-primary").boundingBox();
   const more = await page.locator(".more-btn").boundingBox();
   expect(mode).toBeTruthy();
   expect(fill).toBeTruthy();
+  expect(download).toBeTruthy();
   expect(more).toBeTruthy();
   expect(Math.abs((mode?.y ?? 0) - (more?.y ?? 0))).toBeLessThan(2);
   expect(Math.abs((fill?.y ?? 0) - (more?.y ?? 0))).toBeLessThan(2);
+  expect(Math.abs((download?.y ?? 0) - (more?.y ?? 0))).toBeLessThan(2);
   expect((more?.x ?? 0) + (more?.width ?? 0)).toBeLessThanOrEqual(390);
 });
 

@@ -25,7 +25,8 @@ import { BingoGrid } from "./bingo-grid";
 import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
 import { AppBackground } from "./fluid-bg";
-import { IconDice, IconShare } from "./icons";
+import { DownloadDialog } from "./download-dialog";
+import { IconDice, IconDownload } from "./icons";
 import { BoardLockup } from "./board-title";
 import { CritterAvatar } from "./critter";
 import { Mark, Wordmark } from "./mark";
@@ -62,6 +63,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const undo = useBoardStore((s) => s.undo);
   const copy = useCopy();
   const [shareOpen, setShareOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -200,14 +202,14 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             </button>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary dl-btn"
               onClick={() => {
-                track("share_opened");
-                setShareOpen(true);
+                track("download_opened");
+                setDownloadOpen(true);
               }}
             >
-              <IconShare size={16} />
-              <span className="share-label">{copy.share}</span>
+              <IconDownload size={16} />
+              <span className="dl-label">{copy.download}</span>
             </button>
             <MoreMenu
               open={moreOpen}
@@ -220,6 +222,11 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               marked={marked}
               lookOpen={lookOpen}
               onLookOpenChange={setLookOpen}
+              onShare={() => {
+                setMoreOpen(false);
+                track("share_opened");
+                setShareOpen(true);
+              }}
               onClear={() => {
                 setMoreOpen(false);
                 setClearOpen(true);
@@ -335,6 +342,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
       </main>
 
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
+      <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
       <ClearDialog open={clearOpen} onOpenChange={setClearOpen} />
       <CellEditor index={cellIndex} onIndexChange={setCellIndex} />
     </div>
