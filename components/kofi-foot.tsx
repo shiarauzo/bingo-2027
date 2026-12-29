@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { KOFI_URL } from "@/lib/kofi";
 import { useCopy } from "@/store/use-locale";
 import { IconCoffee } from "./icons";
@@ -19,6 +20,7 @@ export function KofiFoot({ variant = "app" }: Props) {
         href={KOFI_URL}
         rel="noreferrer"
         target="_blank"
+        onClick={() => track("kofi_clicked")}
       >
         <IconCoffee size={13} />
         {copy.kofiSupport}

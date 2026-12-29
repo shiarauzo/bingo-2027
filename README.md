@@ -76,9 +76,19 @@ npm run build
 
 Los tableros compartidos viven en Vercel Blob, con un id corto. La producción está en [bingo-2027-seven.vercel.app](https://bingo-2027-seven.vercel.app).
 
+## Analytics
+
+Vercel Web Analytics y Speed Insights van en el layout. Los eventos de producto van a PostHog, solo si `NEXT_PUBLIC_POSTHOG_KEY` está definida (`NEXT_PUBLIC_POSTHOG_HOST` por defecto `https://us.i.posthog.com`). Sin la key, PostHog no carga.
+
+El SDK habla con `/ingest` (rewrite a PostHog) para no perder eventos por adblock. Respeta Do Not Track y Global Privacy Control. UTM las captura PostHog. `?ref=producthunt` se guarda como `ref`.
+
+Nunca se manda texto de casillas, títulos, nombres ni handles. Solo conteos, tamaños e ids de tema, fondo y letra. Autocapture está apagado.
+
+Eventos: `landing_cta_clicked`, `board_created`, `board_size_changed`, `random_filled`, `cell_marked`, `bingo_line`, `blackout`, `background_changed`, `board_color_changed`, `font_changed`, `share_opened`, `share_native`, `link_copied`, `share_whatsapp`, `share_x`, `wallpaper_downloaded`, `shared_view_opened`, `make_yours_clicked`, `kofi_clicked`, `lang_changed`.
+
 ## Stack
 
-Next.js (App Router), TypeScript, Tailwind, Zustand, Base UI, Sonner, lz-string.
+Next.js (App Router), TypeScript, Tailwind, Zustand, Base UI, Sonner, lz-string, Vercel Analytics, PostHog.
 
 ## Licencia
 

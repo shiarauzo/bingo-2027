@@ -13,6 +13,7 @@ import {
   markedCount,
   type BoardState,
 } from "@/lib/board";
+import { track } from "@/lib/analytics";
 import { defaultTitle, isDefaultTitle } from "@/lib/i18n";
 import { toastUndo } from "@/lib/undo-toast";
 import { THEMES, getFont, themeVars } from "@/lib/themes";
@@ -77,6 +78,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
         history: [],
         shareError: false,
       });
+      track("shared_view_opened");
       return;
     }
     useBoardStore.getState().hydrate();
@@ -170,7 +172,10 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
           <Link
             href="/crear"
             className="btn btn-primary"
-            onClick={() => startMine()}
+            onClick={() => {
+              track("make_yours_clicked", { from: "shared" });
+              startMine();
+            }}
           >
             {copy.makeMine}
           </Link>
@@ -185,7 +190,10 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => setShareOpen(true)}
+              onClick={() => {
+                track("share_opened");
+                setShareOpen(true);
+              }}
             >
               <IconShare size={16} />
               {copy.share}

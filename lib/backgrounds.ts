@@ -703,6 +703,17 @@ export function resolvedAccent(
   return locked ? theme : accentForBackground(bg);
 }
 
+export function backgroundGroup(bg: BackgroundState): BgGroup {
+  if (bg.kind === "solid") {
+    return (SOLIDS.find((item) => item.id === bg.id) ?? SOLIDS[0]).group;
+  }
+  if (bg.kind === "gradient") {
+    return (GRADIENTS.find((item) => item.id === bg.id) ?? GRADIENTS[0]).group;
+  }
+  if (bg.id === "custom") return customFluid(bg.colors ?? []).group;
+  return (FLUIDS.find((item) => item.id === bg.id) ?? FLUIDS[0]).group;
+}
+
 export function resolveBackground(bg: BackgroundState): {
   ink: Ink;
   glass: boolean;

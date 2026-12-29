@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import {
   WALLPAPER_PRESETS,
   downloadWallpaper,
@@ -36,6 +37,9 @@ export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) 
   const save = async (id: WallpaperPresetId) => {
     try {
       await downloadWallpaper(board, id);
+      if (id === "phone" || id === "desktop") {
+        track("wallpaper_downloaded", { format: id });
+      }
       toast.success(copy.wallpaperSaved);
     } catch {
       toast.error(copy.wallpaperFail);

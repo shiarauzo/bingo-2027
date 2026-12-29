@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import {
   Bricolage_Grotesque,
   Inter,
@@ -9,6 +11,7 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import { Toaster } from "sonner";
+import { PostHogInit } from "@/components/posthog-init";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 import "./landing.css";
@@ -95,6 +98,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full">
         {children}
         <Toaster position="bottom-right" theme="system" />
+        <Analytics />
+        <SpeedInsights />
+        <PostHogInit />
       </body>
     </html>
   );

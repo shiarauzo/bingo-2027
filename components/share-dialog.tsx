@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { packBoard } from "@/lib/board";
 import { copyText, hashForBoard } from "@/lib/share";
 import { tweetIntent, whatsappIntent } from "@/lib/share-intent";
@@ -100,8 +101,10 @@ export function ShareDialog({ open, onOpenChange }: Props) {
   const copyLink = async () => {
     if (!shortUrl) return;
     const ok = await copyText(shortUrl);
-    if (ok) toast(copy.linkCopied);
-    else toast.error(copy.copyByHand);
+    if (ok) {
+      track("link_copied");
+      toast(copy.linkCopied);
+    } else toast.error(copy.copyByHand);
   };
 
   const nativeShare = async () => {
@@ -113,14 +116,17 @@ export function ShareDialog({ open, onOpenChange }: Props) {
         const withFile = { files: [file], url: shortUrl } satisfies ShareData;
         if (navigator.canShare?.(withFile)) {
           await navigator.share(withFile);
+          track("share_native");
           return;
         }
         const withText = { files: [file], text: shortUrl } satisfies ShareData;
         if (navigator.canShare?.(withText)) {
           await navigator.share(withText);
+          track("share_native");
           return;
         }
         await navigator.share({ url: shortUrl });
+        track("share_native");
         return;
       }
     } catch {
@@ -192,6 +198,7 @@ export function ShareDialog({ open, onOpenChange }: Props) {
             target="_blank"
             rel="noreferrer"
             aria-label="WhatsApp"
+            onClick={() => track("share_whatsapp")}
           >
             <IconWhatsApp size={18} />
           </a>
@@ -207,6 +214,7 @@ export function ShareDialog({ open, onOpenChange }: Props) {
             target="_blank"
             rel="noreferrer"
             aria-label="X"
+            onClick={() => track("share_x")}
           >
             <IconBrandX size={16} />
           </a>

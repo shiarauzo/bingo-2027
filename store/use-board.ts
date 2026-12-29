@@ -14,8 +14,10 @@ import {
   clearBoard,
   defaultBoard,
   fillEmptyCells,
+  filledCount,
   gridOf,
   isCenter,
+  markedCount,
   pushHistory,
   rerollUnlockedCells,
   resizeGrid,
@@ -23,7 +25,15 @@ import {
   shuffleOneCell,
   snapshotBoard,
 } from "@/lib/board";
-import type { BackgroundState } from "@/lib/backgrounds";
+import {
+  backgroundGroup,
+  type BackgroundState,
+} from "@/lib/backgrounds";
+import {
+  noteExistingBoard,
+  track,
+  trackBoardCreated,
+} from "@/lib/analytics";
 import { type CritterId, critterFor, rerollCritter } from "@/lib/critters";
 import { goalsFor } from "@/lib/goals";
 import { readShareLocation } from "@/lib/share";
@@ -121,6 +131,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     }
     if (shared.kind === "bad") {
       const local = loadLocal();
+      if (filledCount(local.cells) > 0) noteExistingBoard();
       set({
         ...local,
         readOnly: false,
@@ -133,6 +144,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     }
     if (get().hydrated) return;
     const local = loadLocal();
+    if (filledCount(local.cells) > 0) noteExistingBoard();
     set({
       ...local,
       readOnly: false,
@@ -185,6 +197,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     if (center != null) cells[center] = "";
     set({ cells });
     persist({ ...get() }, false);
+    if (cells[index]?.trim()) trackBoardCreated();
   },
   clearCell: (index) => {
     const grid = asGrid(get().grid);
@@ -208,6 +221,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     freezeDone(done, grid);
     set({ done });
     persist({ ...get() }, false);
+    if (done[index]) track("cell_marked", { count: markedCount(done) });
   },
   toggleLock: (index) => {
     if (get().readOnly || isCenter(index, asGrid(get().grid))) return;
@@ -228,6 +242,10 @@ export const useBoardStore = create<Store>((set, get) => ({
     );
     set({ cells });
     persist({ ...get() }, false);
+    if (filled) {
+      trackBoardCreated();
+      track("random_filled");
+    }
     return filled;
   },
   rerollAll: () => {
@@ -242,6 +260,10 @@ export const useBoardStore = create<Store>((set, get) => ({
     );
     set({ cells });
     persist({ ...get() }, false);
+    if (changed) {
+      trackBoardCreated();
+      track("random_filled");
+    }
     return changed;
   },
   shuffleCell: (index) => {
@@ -251,6 +273,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     const cells = shuffleOneCell(get().cells, index, Math.random, pool);
     set({ cells });
     persist({ ...get() }, false);
+    if (cells[index]?.trim()) trackBoardCreated();
   },
   clear: () => {
     if (get().readOnly) return;
@@ -263,16 +286,22 @@ export const useBoardStore = create<Store>((set, get) => ({
     if (get().readOnly) return;
     set({ theme, accentLocked: true });
     persist({ ...get() }, false);
+    track("board_color_changed", { id: theme });
   },
   setFont: (font) => {
     if (get().readOnly) return;
     set({ font });
     persist({ ...get() }, false);
+    track("font_changed", { id: font });
   },
   setBackground: (background) => {
     if (get().readOnly) return;
     set({ background, accentLocked: false });
     persist({ ...get() }, false);
+    track("background_changed", {
+      group: backgroundGroup(background),
+      id: background.id,
+    });
   },
   setCritter: (critter) => {
     if (get().readOnly) return;
@@ -294,6 +323,7 @@ export const useBoardStore = create<Store>((set, get) => ({
     const next = resizeGrid(get(), grid);
     set({ ...next });
     persist(next, false);
+    track("board_size_changed", { size: grid });
   },
   setMode: (mode) => set({ mode }),
   startMine: () => {
