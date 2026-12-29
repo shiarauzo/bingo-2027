@@ -451,9 +451,10 @@ button.lp-cell:active {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  overflow-wrap: normal;
-  word-break: keep-all;
-  hyphens: none;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
   white-space: normal;
 }
 
@@ -469,10 +470,6 @@ button.lp-cell:active {
   background: var(--lp-done);
   color: var(--lp-done-text);
   border-color: transparent;
-}
-
-.lp-cell.is-done .lp-cell-text {
-  padding: 6px 12px 2px 2px;
 }
 
 .lp-cell.is-done.in-line {
@@ -555,6 +552,8 @@ button.lp-cell:active {
   overflow-wrap: break-word;
   word-break: normal;
   white-space: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .lp-caret {

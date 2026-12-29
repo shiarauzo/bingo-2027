@@ -30,10 +30,9 @@ import { FONTS } from "./themes";
 import {
   FLUIDS,
   accentForBackground,
-  clampBlur,
+  pickerItems,
   resolvedAccent,
   sanitizeBackground,
-  withBlur,
 } from "./backgrounds";
 import { KOFI_URL } from "./kofi";
 import {
@@ -494,23 +493,8 @@ describe("cell limits", () => {
   });
 });
 
-describe("background blur and dark waves", () => {
-  it("clamps blur and drops zero from the payload", () => {
-    expect(clampBlur(-4)).toBe(0);
-    expect(clampBlur(12.4)).toBe(12);
-    expect(clampBlur(40)).toBe(24);
-    expect(withBlur({ kind: "fluid", id: "obsidian" }, 0)).toEqual({
-      kind: "fluid",
-      id: "obsidian",
-    });
-    expect(withBlur({ kind: "fluid", id: "obsidian" }, 8)).toEqual({
-      kind: "fluid",
-      id: "obsidian",
-      blur: 8,
-    });
-  });
-
-  it("keeps Obsidian, Carbon and blur in a share link", () => {
+describe("backgrounds", () => {
+  it("keeps Obsidian, Carbon and Sunset in the picker", () => {
     expect(FLUIDS.map((item) => item.id)).toEqual(
       expect.arrayContaining([
         "obsidian",
@@ -519,22 +503,48 @@ describe("background blur and dark waves", () => {
         "solar",
         "radiant",
         "emerald",
+        "sunset",
       ]),
     );
     expect(FLUIDS.find((item) => item.id === "obsidian")?.ink).toBe("light");
-    expect(FLUIDS.find((item) => item.id === "carbon")?.tone).toBe("dark");
+    expect(FLUIDS.find((item) => item.id === "carbon")?.group).toBe("dark");
+    expect(FLUIDS.find((item) => item.id === "sunset")?.group).toBe("vivid");
+    const keys = pickerItems().map((item) => `${item.kind}:${item.id}`);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        "fluid:sunset",
+        "gradient:atardecer",
+        "gradient:rosa-fija",
+        "fluid:rosa",
+      ]),
+    );
+  });
+
+  it("applies sunset and rosa gradients and drops blur from old links", () => {
+    expect(sanitizeBackground({ kind: "fluid", id: "sunset" })).toEqual({
+      kind: "fluid",
+      id: "sunset",
+    });
+    expect(sanitizeBackground({ kind: "gradient", id: "rosa-fija" })).toEqual({
+      kind: "gradient",
+      id: "rosa-fija",
+    });
+    expect(sanitizeBackground({ kind: "gradient", id: "atardecer" })).toEqual({
+      kind: "gradient",
+      id: "atardecer",
+    });
     const board = defaultBoard();
-    board.background = { kind: "fluid", id: "obsidian", blur: 12 };
+    board.background = { kind: "gradient", id: "atardecer", blur: 12 };
     const restored = decodeBoard(encodeBoard(board));
     expect(restored?.background).toEqual({
-      kind: "fluid",
-      id: "obsidian",
-      blur: 12,
+      kind: "gradient",
+      id: "atardecer",
     });
-    expect(sanitizeBackground({ kind: "fluid", id: "carbon", blur: 99 })).toEqual({
+    expect(
+      sanitizeBackground({ kind: "fluid", id: "carbon", blur: 99 }),
+    ).toEqual({
       kind: "fluid",
       id: "carbon",
-      blur: 24,
     });
   });
 });

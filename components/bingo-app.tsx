@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import {
@@ -62,8 +61,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const dismissShareError = useBoardStore((s) => s.dismissShareError);
   const undo = useBoardStore((s) => s.undo);
   const copy = useCopy();
-
-  const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
@@ -151,7 +148,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
 
   return (
     <div
-      className="app"
+      className={`app${readOnly ? " is-shared" : ""}`}
       data-theme={theme}
       data-font={font}
       data-grid={grid}
@@ -181,38 +178,53 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
       }
     >
       <AppBackground background={background} />
-      <header className="top">
-        <Link href="/" className="brand">
-          <Mark />
-          <Wordmark />
-        </Link>
-        <div className="top-actions">
-          {mode === "check" && !readOnly ? (
+      {readOnly ? (
+        <header className="share-bar">
+          <Link href="/" className="brand">
+            <Mark />
+            <Wordmark />
+          </Link>
+          <p className="share-bar-copy">{copy.sharedBanner}</p>
+          <Link
+            href="/crear"
+            className="btn btn-primary"
+            onClick={() => startMine()}
+          >
+            {copy.makeMine}
+          </Link>
+        </header>
+      ) : (
+        <header className="top">
+          <Link href="/" className="brand">
+            <Mark />
+            <Wordmark />
+          </Link>
+          <div className="top-actions">
+            {mode === "check" ? (
+              <button
+                type="button"
+                className="btn mode-pill"
+                onClick={() => setMode("edit")}
+              >
+                {copy.mark} {marked}/{total}
+              </button>
+            ) : null}
             <button
               type="button"
-              className="btn mode-pill"
-              onClick={() => setMode("edit")}
+              className="btn"
+              onClick={() => setShareOpen(true)}
             >
-              {copy.mark} {marked}/{total}
+              <IconShare size={16} />
+              {copy.share}
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setShareOpen(true)}
-          >
-            <IconShare size={16} />
-            {copy.share}
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setDownloadOpen(true)}
-          >
-            <IconDownload size={16} />
-            {copy.download}
-          </button>
-          {readOnly ? null : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setDownloadOpen(true)}
+            >
+              <IconDownload size={16} />
+              {copy.download}
+            </button>
             <MoreMenu
               open={moreOpen}
               onOpenChange={(next) => {
@@ -239,9 +251,9 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               }}
               look={look}
             />
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
 
       {shareError ? (
         <div className="banner glass" role="alert">
@@ -252,22 +264,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             onClick={dismissShareError}
           >
             {copy.dismissShare}
-          </button>
-        </div>
-      ) : null}
-
-      {readOnly ? (
-        <div className="banner glass">
-          <p>{copy.sharedBanner}</p>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              startMine();
-              router.push("/crear");
-            }}
-          >
-            {copy.makeMine}
           </button>
         </div>
       ) : null}

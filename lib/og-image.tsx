@@ -310,7 +310,7 @@ function MiniCard({
                     fontFamily: "Bricolage Grotesque",
                     letterSpacing: "-0.03em",
                     textAlign: "center",
-                    padding: on ? "12px 3px 4px" : "4px 3px",
+                    padding: "4px 3px",
                     position: "relative",
                     gap: free ? 1 : 0,
                   }}

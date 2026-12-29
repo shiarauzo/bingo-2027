@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { packBoard } from "@/lib/board";
 import { copyText, hashForBoard } from "@/lib/share";
@@ -9,7 +9,7 @@ import { isShortId } from "@/lib/short-id";
 import { renderWallpaper } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
-import { IconCopy, IconShare } from "./icons";
+import { IconBrandX, IconCopy, IconShare, IconWhatsApp } from "./icons";
 import { Sheet } from "./sheet";
 
 type Props = {
@@ -27,14 +27,21 @@ function isShortShare(url: string) {
   }
 }
 
+function pillLabel(url: string) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.pathname.startsWith("/b/")) return parsed.pathname;
+    if (parsed.hash) return parsed.hash;
+    return `${parsed.host}${parsed.pathname}`;
+  } catch {
+    return url;
+  }
+}
+
 export function ShareDialog({ open, onOpenChange }: Props) {
   const copy = useCopy();
   const [shortUrl, setShortUrl] = useState("");
-  const canShare = useSyncExternalStore(
-    () => () => {},
-    () => typeof navigator !== "undefined" && "share" in navigator,
-    () => false,
-  );
+  const [preview, setPreview] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -62,6 +69,29 @@ export function ShareDialog({ open, onOpenChange }: Props) {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    let objectUrl = "";
+    (async () => {
+      try {
+        const blob = await renderWallpaper(useBoardStore.getState(), "square");
+        objectUrl = URL.createObjectURL(blob);
+        if (cancelled) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+        setPreview(objectUrl);
+      } catch {
+        if (!cancelled) setPreview("");
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [open]);
+
   const short = isShortShare(shortUrl);
   const tweet = short ? tweetIntent(shortUrl) : undefined;
   const wa = short ? whatsappIntent(shortUrl) : undefined;
@@ -74,7 +104,7 @@ export function ShareDialog({ open, onOpenChange }: Props) {
   };
 
   const nativeShare = async () => {
-    if (!short) return;
+    if (!shortUrl) return;
     try {
       const blob = await renderWallpaper(useBoardStore.getState(), "square");
       const file = new File([blob], "bingo-2027.png", { type: "image/png" });
@@ -102,55 +132,87 @@ export function ShareDialog({ open, onOpenChange }: Props) {
     <Sheet
       open={open}
       onOpenChange={(next) => {
-        if (!next) setShortUrl("");
+        if (!next) {
+          setShortUrl("");
+          setPreview("");
+        }
         onOpenChange(next);
       }}
       title={copy.shareTitle}
     >
-      <p className="dialog-copy">{copy.shareBody}</p>
-      <label className="share-link">
-        <span className="sr-only">{copy.link}</span>
-        <input
-          className="share-link-input"
-          readOnly
-          value={shortUrl}
-          onFocus={(e) => e.currentTarget.select()}
+      {preview ? (
+        <img
+          className="share-thumb"
+          src={preview}
+          alt=""
+          width={88}
+          height={88}
         />
-      </label>
+      ) : (
+        <div className="share-thumb is-wait" aria-hidden="true" />
+      )}
+      <p className="dialog-copy">{copy.shareBody}</p>
+      <div className="share-pill">
+        <code>{shortUrl ? pillLabel(shortUrl) : "…"}</code>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={copyLink}
+          disabled={!shortUrl}
+          aria-label={copy.copyLink}
+        >
+          <IconCopy size={16} />
+        </button>
+      </div>
       <div className="share-actions">
-        {canShare ? (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={nativeShare}
-            disabled={!short}
-          >
-            <IconShare size={16} />
-            {copy.share}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={nativeShare}
+          disabled={!shortUrl}
+        >
+          <IconShare size={16} />
+          {copy.share}
+        </button>
         <button
           type="button"
           className="btn"
           onClick={copyLink}
           disabled={!shortUrl}
         >
-          <IconCopy size={16} />
           {copy.copyLink}
         </button>
+      </div>
+      <div className="share-social">
         {wa ? (
-          <a className="btn" href={wa} target="_blank" rel="noreferrer">
-            WhatsApp
+          <a
+            className="share-brand"
+            href={wa}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="WhatsApp"
+          >
+            <IconWhatsApp size={18} />
           </a>
         ) : (
-          <span className="btn is-off">WhatsApp</span>
+          <span className="share-brand is-off" aria-hidden="true">
+            <IconWhatsApp size={18} />
+          </span>
         )}
         {tweet ? (
-          <a className="btn" href={tweet} target="_blank" rel="noreferrer">
-            X
+          <a
+            className="share-brand"
+            href={tweet}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="X"
+          >
+            <IconBrandX size={16} />
           </a>
         ) : (
-          <span className="btn is-off">X</span>
+          <span className="share-brand is-off" aria-hidden="true">
+            <IconBrandX size={16} />
+          </span>
         )}
       </div>
     </Sheet>

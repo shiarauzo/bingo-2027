@@ -1,5 +1,4 @@
 import {
-  clampBlur,
   drawBackground,
   getFluidTime,
   resolveBackground,
@@ -323,31 +322,14 @@ export async function renderWallpaper(
     freeText: theme.freeText,
     accent: theme.accent,
   });
-  const blur = clampBlur(board.background.blur);
-  if (blur > 0) {
-    const extra = blur * 3;
-    ctx.save();
-    ctx.filter = `blur(${blur}px)`;
-    ctx.translate(-extra, -extra);
-    drawBackground(
-      ctx,
-      preset.width + extra * 2,
-      preset.height + extra * 2,
-      board.background,
-      getFluidTime(),
-      false,
-    );
-    ctx.restore();
-  } else {
-    drawBackground(
-      ctx,
-      preset.width,
-      preset.height,
-      board.background,
-      getFluidTime(),
-      false,
-    );
-  }
+  drawBackground(
+    ctx,
+    preset.width,
+    preset.height,
+    board.background,
+    getFluidTime(),
+    false,
+  );
   const inkLight = resolvedBg.ink === "light";
   const titleColor = theme.text;
   const mutedColor = theme.muted;
@@ -480,7 +462,7 @@ function drawBoard(
     } else {
       const text = board.cells[i] ?? "";
       const fontSize = grid === 4 ? cell * 0.155 : cell * 0.132;
-      const textPad = done ? pad * 1.8 : pad;
+      const textPad = pad;
       const lines = wrapLines(
         (t) => measureAt(fontSize, t),
         text,
