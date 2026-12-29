@@ -317,6 +317,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
                 className="name-input"
                 value={name}
                 maxLength={40}
+                size={Math.max(8, (name || copy.namePlaceholder).length)}
                 aria-label={copy.nameAria}
                 placeholder={copy.namePlaceholder}
                 onChange={(e) => setName(e.target.value)}
