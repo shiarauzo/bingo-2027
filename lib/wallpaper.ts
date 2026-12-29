@@ -23,6 +23,7 @@ import { canvasMeasure, layoutCellText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
+import { drawWatermark } from "./watermark";
 import { useLocaleStore } from "@/store/use-locale";
 
 export type WallpaperPresetId = "phone" | "desktop" | "square" | "story";
@@ -426,6 +427,8 @@ export async function renderWallpaper(
     chrome,
     tone,
   );
+
+  drawWatermark(ctx, preset.width, preset.height, chrome.ink);
 
   return await new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
