@@ -156,6 +156,37 @@ function StarSvg({ color, size = 18 }: { color: string; size?: number }) {
   );
 }
 
+function OgWatermark({ color, check }: { color: string; check: string }) {
+  const host = SITE_URL.replace(/^https?:\/\//, "");
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "absolute",
+        left: 0,
+        bottom: 20,
+        width: 1200,
+        justifyContent: "center",
+        alignItems: "center",
+        gap: 8,
+      }}
+    >
+      <MarkSvg size={18} ink={color} check={check} />
+      <div
+        style={{
+          display: "flex",
+          fontSize: 14,
+          fontWeight: 500,
+          letterSpacing: "-0.02em",
+          color,
+        }}
+      >
+        {host}
+      </div>
+    </div>
+  );
+}
+
 function MarkSvg({ size = 52, ink = INK, check = CREAM }: { size?: number; ink?: string; check?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32">
@@ -517,6 +548,7 @@ export function SiteOg() {
           />
         </div>
       </div>
+      <OgWatermark color="rgba(28,25,22,0.48)" check={CREAM} />
     </div>
   );
 }
@@ -780,6 +812,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
           ))}
         </div>
       </div>
+      <OgWatermark color={muted} check={bg} />
     </div>
   );
 }

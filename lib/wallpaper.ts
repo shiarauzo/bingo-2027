@@ -23,6 +23,8 @@ import { canvasMeasure, layoutCellText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
+import { drawStickers, type PlacedSticker } from "./stickers";
+import { drawWatermark } from "./watermark";
 import { useLocaleStore } from "@/store/use-locale";
 
 export type WallpaperPresetId = "phone" | "desktop" | "square" | "story";
@@ -165,60 +167,90 @@ type Layout = {
   padX: number;
   safeTop: number;
   safeBottom: number;
-  board: number;
   gap: number;
   titleSize: number;
   nameSize: number;
-  kickerSize: number;
+  cellAspect: number;
+  boardGap: number;
+  boardFill: number;
 };
 
 function layoutFor(preset: WallpaperPreset): Layout {
   switch (preset.id) {
     case "phone":
       return {
-        padX: 72,
-        safeTop: 340,
-        safeBottom: 200,
-        board: 980,
-        gap: 10,
-        titleSize: 72,
+        padX: 48,
+        safeTop: 520,
+        safeBottom: 210,
+        gap: 12,
+        titleSize: 96,
         nameSize: 28,
-        kickerSize: 22,
+        cellAspect: 0.72,
+        boardGap: 40,
+        boardFill: 1,
       };
     case "story":
       return {
         padX: 64,
         safeTop: 220,
         safeBottom: 160,
-        board: 920,
         gap: 10,
-        titleSize: 64,
+        titleSize: 80,
         nameSize: 26,
-        kickerSize: 20,
+        cellAspect: 0.84,
+        boardGap: 36,
+        boardFill: 1,
       };
     case "desktop":
       return {
         padX: 160,
-        safeTop: 80,
-        safeBottom: 80,
-        board: 920,
-        gap: 12,
-        titleSize: 84,
+        safeTop: 148,
+        safeBottom: 128,
+        gap: 14,
+        titleSize: 104,
         nameSize: 28,
-        kickerSize: 22,
+        cellAspect: 1,
+        boardGap: 80,
+        boardFill: 0.84,
       };
     case "square":
       return {
         padX: 56,
-        safeTop: 48,
-        safeBottom: 48,
-        board: 760,
+        safeTop: 56,
+        safeBottom: 56,
         gap: 8,
-        titleSize: 52,
+        titleSize: 64,
         nameSize: 22,
-        kickerSize: 18,
+        cellAspect: 1,
+        boardGap: 28,
+        boardFill: 1,
       };
   }
+}
+
+export function wallpaperLayout(presetId: WallpaperPresetId) {
+  const preset = getPreset(presetId);
+  return { ...layoutFor(preset), width: preset.width, height: preset.height };
+}
+
+export function fitBoard(
+  maxW: number,
+  maxH: number,
+  grid: number,
+  gap: number,
+  aspect: number,
+) {
+  const cellH = Math.min(
+    (maxH - gap * (grid - 1)) / grid,
+    (maxW - gap * (grid - 1)) / (grid * aspect),
+  );
+  const cellW = cellH * aspect;
+  return {
+    width: cellW * grid + gap * (grid - 1),
+    height: cellH * grid + gap * (grid - 1),
+    cellW,
+    cellH,
+  };
 }
 
 function drawCritter(
@@ -255,6 +287,7 @@ function drawTitleLockup(
   family: string,
   ink: "dark" | "light",
   critter: CritterId | null,
+  after = 28,
 ): number {
   const pieces = titlePieces(title);
   const gap = sizes.title * 0.18;
@@ -339,9 +372,9 @@ function drawTitleLockup(
       ctx.fillText(handle, contentX, 0);
     }
     ctx.restore();
-    next = tagY + tagH + 28;
+    next = tagY + tagH + after;
   } else {
-    next += 28;
+    next += after;
   }
   return next;
 }
@@ -349,6 +382,7 @@ function drawTitleLockup(
 export async function renderWallpaper(
   board: BoardState,
   presetId: WallpaperPresetId,
+  extras: { stickers?: PlacedSticker[] } = {},
 ): Promise<Blob> {
   const preset = getPreset(presetId);
   const theme = getTheme(board.theme);
@@ -383,18 +417,21 @@ export async function renderWallpaper(
 
   const L = layoutFor(preset);
   const contentW = preset.width - L.padX * 2;
-  const boardSize = Math.min(L.board, contentW);
   const cx = preset.width / 2;
-
+  const grid = asGrid(board.grid);
   const availableH = preset.height - L.safeTop - L.safeBottom;
-  const headerH = L.titleSize * 1.5 + (board.name.trim() ? L.nameSize + 36 : 16);
-  const stackH = headerH + 28 + boardSize;
-  let originY: number;
-  if (preset.id === "phone" || preset.id === "story") {
-    originY = Math.max(L.safeTop, preset.height - L.safeBottom - stackH);
-  } else {
-    originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
-  }
+  const headerH =
+    L.titleSize * 1.42 + (board.name.trim() ? L.nameSize + 44 : 8);
+  const maxBoardH = Math.max(120, availableH - headerH - L.boardGap);
+  let boardBox = fitBoard(
+    contentW,
+    maxBoardH * L.boardFill,
+    grid,
+    L.gap,
+    L.cellAspect,
+  );
+  const stackH = headerH + L.boardGap + boardBox.height;
+  const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -410,9 +447,14 @@ export async function renderWallpaper(
     `${ui}, ui-sans-serif, sans-serif`,
     chrome.ink,
     critterFor(board.name, board.critter),
+    L.boardGap,
   );
 
-  const boardX = (preset.width - boardSize) / 2;
+  const room = preset.height - L.safeBottom - boardY;
+  if (boardBox.height > room) {
+    boardBox = fitBoard(contentW, Math.max(80, room), grid, L.gap, L.cellAspect);
+  }
+  const boardX = (preset.width - boardBox.width) / 2;
   drawBoard(
     ctx,
     board,
@@ -421,11 +463,17 @@ export async function renderWallpaper(
     ui,
     boardX,
     boardY,
-    boardSize,
+    boardBox.width,
+    boardBox.height,
     L.gap,
     chrome,
     tone,
   );
+
+  if (extras.stickers?.length) {
+    await drawStickers(ctx, preset.width, preset.height, extras.stickers);
+  }
+  drawWatermark(ctx, preset.width, preset.height, chrome.ink);
 
   return await new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -443,7 +491,8 @@ function drawBoard(
   ui: string,
   x: number,
   y: number,
-  size: number,
+  width: number,
+  height: number,
   gap: number,
   chrome: ReturnType<typeof chromeForBackground>,
   tone: AccentTone,
@@ -452,15 +501,17 @@ function drawBoard(
   const inkLight = chrome.ink === "light";
   const grid = asGrid(board.grid);
   const n = cellCount(grid);
-  const cell = (size - gap * (grid - 1)) / grid;
+  const cellW = (width - gap * (grid - 1)) / grid;
+  const cellH = (height - gap * (grid - 1)) / grid;
+  const cell = Math.min(cellW, cellH);
   const radius = Math.max(10, cell * 0.08);
   const measureAt = canvasMeasure(ctx, family, 500);
 
   for (let i = 0; i < n; i++) {
     const col = i % grid;
     const row = Math.floor(i / grid);
-    const cx = x + col * (cell + gap);
-    const cy = y + row * (cell + gap);
+    const cx = x + col * (cellW + gap);
+    const cy = y + row * (cellH + gap);
     const done = board.done[i];
     const free = isCenter(i, grid);
 
@@ -475,13 +526,13 @@ function drawBoard(
     } else {
       ctx.fillStyle = chrome.cell;
     }
-    roundRect(ctx, cx, cy, cell, cell, radius);
+    roundRect(ctx, cx, cy, cellW, cellH, radius);
     ctx.fill();
 
     if (free) {
       ctx.strokeStyle = rgba(tone.freeText, 0.32);
       ctx.lineWidth = Math.max(1.5, cell * 0.01);
-      roundRect(ctx, cx, cy, cell, cell, radius);
+      roundRect(ctx, cx, cy, cellW, cellH, radius);
       ctx.stroke();
     } else if (!done) {
       ctx.strokeStyle = glass
@@ -492,7 +543,7 @@ function drawBoard(
           ? "rgba(255,255,255,0.16)"
           : theme.line;
       ctx.lineWidth = Math.max(2, cell * 0.012);
-      roundRect(ctx, cx, cy, cell, cell, radius);
+      roundRect(ctx, cx, cy, cellW, cellH, radius);
       ctx.stroke();
     }
 
@@ -500,24 +551,24 @@ function drawBoard(
     if (free) {
       ctx.fillStyle = tone.freeText;
       const starR = cell * 0.16;
-      drawStar(ctx, cx + cell / 2, cy + cell * 0.42, starR);
+      drawStar(ctx, cx + cellW / 2, cy + cellH * 0.42, starR);
       ctx.fill();
       ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, ui-sans-serif, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(
         COPY[useLocaleStore.getState().locale].free,
-        cx + cell / 2,
-        cy + cell * 0.7,
+        cx + cellW / 2,
+        cy + cellH * 0.7,
       );
     } else {
       const text = board.cells[i] ?? "";
       const textPad = pad;
-      const maxWidth = cell - textPad * 2;
+      const maxWidth = cellW - textPad * 2;
       const { fontSize, lines } = layoutCellText({
         text,
         maxWidth,
-        maxHeight: cell - textPad * 2,
+        maxHeight: cellH - textPad * 2,
         measureAt,
         minSize: Math.max(8, cell * 0.07),
         maxSize: grid === 4 ? cell * 0.155 : cell * 0.132,
@@ -527,12 +578,12 @@ function drawBoard(
       ctx.textBaseline = "middle";
       ctx.font = `500 ${fontSize}px ${family}`;
       const lineH = fontSize * 1.18;
-      const start = cy + cell / 2 - ((Math.max(lines.length, 1) - 1) * lineH) / 2;
+      const start = cy + cellH / 2 - ((Math.max(lines.length, 1) - 1) * lineH) / 2;
       (lines.length ? lines : [""]).forEach((line, li) => {
-        ctx.fillText(line, cx + cell / 2, start + li * lineH);
+        ctx.fillText(line, cx + cellW / 2, start + li * lineH);
       });
       if (done) {
-        drawCheckBadge(ctx, cx, cy, cell, theme.doneText, theme.done);
+        drawCheckBadge(ctx, cx, cy, cellW, theme.doneText, theme.done);
       }
     }
   }
@@ -574,6 +625,7 @@ export async function renderBoardPreview(
     pad,
     pad,
     boardSize,
+    boardSize,
     Math.max(6, boardSize * 0.018),
     chrome,
     tone,
@@ -590,8 +642,9 @@ export async function renderBoardPreview(
 export async function downloadWallpaper(
   board: BoardState,
   presetId: WallpaperPresetId,
+  extras: { stickers?: PlacedSticker[] } = {},
 ) {
-  const blob = await renderWallpaper(board, presetId);
+  const blob = await renderWallpaper(board, presetId, extras);
   const preset = getPreset(presetId);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

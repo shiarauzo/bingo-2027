@@ -1,0 +1,311 @@
+export type StickerPackId = "groovy" | "kawaii";
+
+export type StickerId =
+  | "gsmile"
+  | "gdaisy"
+  | "gvibes"
+  | "grainbow"
+  | "gnice"
+  | "glol"
+  | "gyear"
+  | "gdice"
+  | "kface"
+  | "kstar"
+  | "kheart"
+  | "kcloud"
+  | "kmoon"
+  | "kfly"
+  | "kbee"
+  | "klady";
+
+export type StickerDef = {
+  id: StickerId;
+  pack: StickerPackId;
+};
+
+export type PlacedSticker = {
+  id: string;
+  sticker: StickerId;
+  x: number;
+  y: number;
+  tilt: number;
+  scale: number;
+  surface: "phone" | "desktop";
+};
+
+export const STICKER_SCALE_MIN = 0.5;
+export const STICKER_SCALE_MAX = 2.5;
+
+export function clampScale(value: number) {
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(STICKER_SCALE_MAX, Math.max(STICKER_SCALE_MIN, value));
+}
+
+export const STICKERS: StickerDef[] = [
+  { id: "gsmile", pack: "groovy" },
+  { id: "gdaisy", pack: "groovy" },
+  { id: "gvibes", pack: "groovy" },
+  { id: "grainbow", pack: "groovy" },
+  { id: "gnice", pack: "groovy" },
+  { id: "glol", pack: "groovy" },
+  { id: "gyear", pack: "groovy" },
+  { id: "gdice", pack: "groovy" },
+  { id: "kface", pack: "kawaii" },
+  { id: "kstar", pack: "kawaii" },
+  { id: "kheart", pack: "kawaii" },
+  { id: "kcloud", pack: "kawaii" },
+  { id: "kmoon", pack: "kawaii" },
+  { id: "kfly", pack: "kawaii" },
+  { id: "kbee", pack: "kawaii" },
+  { id: "klady", pack: "kawaii" },
+];
+
+export const PACKS: StickerPackId[] = ["groovy", "kawaii"];
+
+export function stickersIn(pack: StickerPackId): StickerDef[] {
+  return STICKERS.filter((item) => item.pack === pack);
+}
+
+const INK = "#2C2458";
+const FONT = "ui-rounded, Nunito, 'Arial Black', sans-serif";
+
+export const STICKER_VIEWBOX = "-8 -8 96 96";
+export const STICKER_CUT_RADIUS = 4.8;
+
+function scallop(cx: number, cy: number, r: number, petals = 14, bump = 3.4) {
+  const parts: string[] = [];
+  for (let i = 0; i < petals; i++) {
+    const a0 = (i / petals) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 1) / petals) * Math.PI * 2 - Math.PI / 2;
+    const mx = cx + Math.cos((a0 + a1) / 2) * (r + bump);
+    const my = cy + Math.sin((a0 + a1) / 2) * (r + bump);
+    const x1 = cx + Math.cos(a1) * r;
+    const y1 = cy + Math.sin(a1) * r;
+    if (i === 0) {
+      parts.push(`M${n(cx + Math.cos(a0) * r)} ${n(cy + Math.sin(a0) * r)}`);
+    }
+    parts.push(`Q${n(mx)} ${n(my)} ${n(x1)} ${n(y1)}`);
+  }
+  return `${parts.join("")}z`;
+}
+
+function n(value: number) {
+  return Math.round(value * 10) / 10;
+}
+
+const INNER: Record<StickerId, string> = {
+  gsmile: `
+    <circle cx="40" cy="40" r="27" fill="#FFE14A" stroke="${INK}" stroke-width="3.4"/>
+    <ellipse cx="30" cy="34" rx="4.6" ry="7.8" fill="#3B8CFF"/>
+    <ellipse cx="50" cy="34" rx="4.6" ry="7.8" fill="#3B8CFF"/>
+    <path d="M26 49c5.4 10 22.6 10 28 0" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`,
+  gdaisy: `
+    <g fill="#FFF7EC" stroke="#4EA3FF" stroke-width="2.6" stroke-linejoin="round">
+      <ellipse cx="40" cy="16" rx="8" ry="13"/>
+      <ellipse cx="40" cy="64" rx="8" ry="13"/>
+      <ellipse cx="16" cy="40" rx="13" ry="8"/>
+      <ellipse cx="64" cy="40" rx="13" ry="8"/>
+      <ellipse cx="22" cy="22" rx="9" ry="12" transform="rotate(-40 22 22)"/>
+      <ellipse cx="58" cy="22" rx="9" ry="12" transform="rotate(40 58 22)"/>
+      <ellipse cx="22" cy="58" rx="9" ry="12" transform="rotate(40 22 58)"/>
+      <ellipse cx="58" cy="58" rx="9" ry="12" transform="rotate(-40 58 58)"/>
+    </g>
+    <circle cx="40" cy="40" r="13" fill="#FFE14A" stroke="${INK}" stroke-width="2.4"/>
+    <circle cx="35.5" cy="38" r="2" fill="${INK}"/>
+    <circle cx="44.5" cy="38" r="2" fill="${INK}"/>
+    <path d="M35 45c2.8 3.6 7.2 3.6 10 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+  gvibes: `
+    <circle cx="40" cy="40" r="30" fill="#C9B8FF" stroke="#7A5CFF" stroke-width="3.2"/>
+    <circle cx="40" cy="36" r="16" fill="#FFE14A" stroke="${INK}" stroke-width="2.6"/>
+    <circle cx="34" cy="33" r="2.6" fill="${INK}"/>
+    <circle cx="46" cy="33" r="2.6" fill="${INK}"/>
+    <path d="M32 41c3.2 5.4 12.8 5.4 16 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="40" y="66" text-anchor="middle" fill="#4A2F9E" font-size="9" font-weight="800" font-family="${FONT}">VIBES</text>`,
+  grainbow: `
+    <path d="M16 54A24 24 0 0 1 64 54" fill="none" stroke="#FF5A6A" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M19.2 57A20.8 20.8 0 0 1 60.8 57" fill="none" stroke="#FF9A2E" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M22.6 60A17.4 17.4 0 0 1 57.4 60" fill="none" stroke="#FFE14A" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M26 63A14 14 0 0 1 54 63" fill="none" stroke="#5ED4B8" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M29.4 66A10.6 10.6 0 0 1 50.6 66" fill="none" stroke="#6EA8FF" stroke-width="6.2" stroke-linecap="round"/>`,
+  gnice: `
+    <path d="${scallop(40, 40, 26, 16, 4.4)}" fill="#5ED4B8" stroke="${INK}" stroke-width="2.8"/>
+    <circle cx="40" cy="36" r="14" fill="#FFE14A"/>
+    <text x="40" y="41" text-anchor="middle" fill="${INK}" font-size="13" font-weight="800" font-family="${FONT}">NICE</text>`,
+  glol: `
+    <rect x="8" y="22" width="64" height="36" rx="12" fill="#FFF1A8" stroke="#FF7A12" stroke-width="3.6"/>
+    <text x="40" y="47" text-anchor="middle" fill="#FF7A12" font-size="22" font-weight="800" font-family="${FONT}">LOL</text>`,
+  gyear: `
+    <rect x="10" y="24" width="60" height="32" rx="16" fill="#FF7AAB" stroke="${INK}" stroke-width="3.4"/>
+    <text x="40" y="47" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="${FONT}">2027</text>`,
+  gdice: `
+    <path d="M40 14l20 10v26L40 60 20 50V24z" fill="#FF9AC8" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M40 14l20 10-20 10L20 24z" fill="#FFC1DC"/>
+    <path d="M40 34l20-10v26L40 60z" fill="#E56A9C"/>
+    <path d="M32 42c1.8-3.4 7-3.2 8 1.2 1-4.4 6.2-4.6 8-1.2C46.6 48 40 53 40 53s-6.6-5-8-11z" fill="#E23B4A" stroke="${INK}" stroke-width="1.5"/>
+    <circle cx="48" cy="22" r="2.1" fill="${INK}"/>
+    <circle cx="56" cy="28" r="2.1" fill="${INK}"/>
+    <circle cx="52" cy="40" r="2.1" fill="#fff"/>
+    <circle cx="58" cy="46" r="2.1" fill="#fff"/>`,
+  kface: `
+    <circle cx="40" cy="40" r="28" fill="#FFE08A" stroke="#E0B84A" stroke-width="3"/>
+    <circle cx="29" cy="37" r="3.4" fill="#2A241C"/>
+    <circle cx="51" cy="37" r="3.4" fill="#2A241C"/>
+    <circle cx="30.6" cy="35.6" r="1.1" fill="#fff"/>
+    <circle cx="52.6" cy="35.6" r="1.1" fill="#fff"/>
+    <path d="M28 50c5.6 8 18.4 8 24 0" fill="none" stroke="#2A241C" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="22" cy="47" rx="5.2" ry="3.2" fill="#FF8A9E"/>
+    <ellipse cx="58" cy="47" rx="5.2" ry="3.2" fill="#FF8A9E"/>`,
+  kstar: `
+    <path d="M40 12l7 18H66L51.6 41.6l5.6 18.4L40 48.4 22.8 60l5.6-18.4L14 30h19z" fill="#FFD24A" stroke="#E0A800" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="34" cy="34" r="2.4" fill="#2A241C"/>
+    <circle cx="46" cy="34" r="2.4" fill="#2A241C"/>
+    <path d="M33 41c3.4 4.4 10.6 4.4 14 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>`,
+  kheart: `
+    <path d="M40 62S16 44 16 28C16 19.4 23.2 13 31 13c4.8 0 7.4 2.4 9 5.4 1.6-3 4.2-5.4 9-5.4 7.8 0 15 6.4 15 15 0 16-24 34-24 34z" fill="#FF5C82" stroke="#D63A5C" stroke-width="2.6"/>
+    <ellipse cx="28" cy="26" rx="7" ry="4.4" fill="#FFB3C4"/>`,
+  kcloud: `
+    <path d="M21 54h32c7 0 12-5.4 12-11.4S59 32 53 31.2C52.2 23.4 45.4 17 37.4 17c-6.2 0-11.6 3.6-14.2 8.8C21.4 24.2 18.8 23.6 16.6 23.6 9.8 23.6 5 28.6 5 35.4 5 45 12.2 54 21 54z" fill="#F4F7FF" stroke="#8FA0D4" stroke-width="2.6"/>
+    <circle cx="31" cy="36" r="2.6" fill="#2A241C"/>
+    <circle cx="45" cy="36" r="2.6" fill="#2A241C"/>
+    <path d="M31 43c3.6 4.2 10.4 4.2 14 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>`,
+  kmoon: `
+    <path d="M48 12a26 26 0 1 0 8 48A24 24 0 0 1 48 12z" fill="#FFE08A" stroke="#E0B84A" stroke-width="2.6"/>
+    <circle cx="36" cy="36" r="2.8" fill="#2A241C"/>
+    <circle cx="37.4" cy="34.6" r="0.9" fill="#fff"/>
+    <path d="M33 45c3.2 4 8.8 4 12 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="30" cy="42" rx="4" ry="2.4" fill="#FF8A9E"/>`,
+  kfly: `
+    <ellipse cx="24" cy="32" rx="18" ry="20" fill="#FF9AC8" stroke="${INK}" stroke-width="2.4"/>
+    <ellipse cx="56" cy="32" rx="18" ry="20" fill="#C9B8FF" stroke="${INK}" stroke-width="2.4"/>
+    <ellipse cx="28" cy="54" rx="13" ry="14" fill="#FFC1DC" stroke="${INK}" stroke-width="2.2"/>
+    <ellipse cx="52" cy="54" rx="13" ry="14" fill="#E4D8FF" stroke="${INK}" stroke-width="2.2"/>
+    <circle cx="22" cy="28" r="5.5" fill="#FFE14A"/>
+    <circle cx="58" cy="28" r="5.5" fill="#FFE14A"/>
+    <ellipse cx="40" cy="44" rx="5.2" ry="22" fill="${INK}"/>
+    <circle cx="38.2" cy="38" r="1.7" fill="#fff"/>
+    <circle cx="41.8" cy="38" r="1.7" fill="#fff"/>
+    <path d="M36 22Q30 10 24 10" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M44 22Q50 10 56 10" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="24" cy="10" r="2.6" fill="#FF7AA8"/>
+    <circle cx="56" cy="10" r="2.6" fill="#FF7AA8"/>`,
+  kbee: `
+    <ellipse cx="30" cy="22" rx="13" ry="16" fill="#F4F7FF" stroke="#8FA0D4" stroke-width="2.2" transform="rotate(-28 30 22)"/>
+    <ellipse cx="50" cy="22" rx="13" ry="16" fill="#F4F7FF" stroke="#8FA0D4" stroke-width="2.2" transform="rotate(28 50 22)"/>
+    <ellipse cx="40" cy="48" rx="22" ry="18" fill="#FFE14A" stroke="${INK}" stroke-width="2.6"/>
+    <path d="M24 42c8-2.2 24-2.2 32 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M24 54c8 2.2 24 2.2 32 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="31" cy="44" r="2.8" fill="${INK}"/>
+    <circle cx="49" cy="44" r="2.8" fill="${INK}"/>
+    <circle cx="32.4" cy="42.6" r="0.9" fill="#fff"/>
+    <circle cx="50.4" cy="42.6" r="0.9" fill="#fff"/>
+    <path d="M34 58c3.4 4 8.6 4 12 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M32 30Q28 16 24 14" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M48 30Q52 16 56 14" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="14" r="2.2" fill="${INK}"/>
+    <circle cx="56" cy="14" r="2.2" fill="${INK}"/>`,
+  klady: `
+    <ellipse cx="40" cy="48" rx="22" ry="24" fill="#E23B4A" stroke="${INK}" stroke-width="2.6"/>
+    <path d="M40 28v40" stroke="${INK}" stroke-width="2.6"/>
+    <circle cx="30" cy="42" r="4.4" fill="${INK}"/>
+    <circle cx="50" cy="42" r="4.4" fill="${INK}"/>
+    <circle cx="31" cy="58" r="3.8" fill="${INK}"/>
+    <circle cx="49" cy="58" r="3.8" fill="${INK}"/>
+    <ellipse cx="40" cy="22" rx="14" ry="12" fill="${INK}"/>
+    <circle cx="34.5" cy="22" r="2.6" fill="#fff"/>
+    <circle cx="45.5" cy="22" r="2.6" fill="#fff"/>
+    <circle cx="35.2" cy="21.4" r="0.9" fill="${INK}"/>
+    <circle cx="46.2" cy="21.4" r="0.9" fill="${INK}"/>`,
+};
+
+function cutFilter(fid: string) {
+  return `<defs>
+    <filter id="${fid}" x="-12" y="-12" width="104" height="104" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="${STICKER_CUT_RADIUS}" result="dilate"/>
+      <feGaussianBlur in="dilate" stdDeviation="0.35" result="blur"/>
+      <feComponentTransfer in="blur" result="hard">
+        <feFuncA type="linear" slope="10" intercept="-0.2"/>
+      </feComponentTransfer>
+      <feFlood flood-color="#ffffff" result="white"/>
+      <feComposite in="white" in2="hard" operator="in" result="halo"/>
+      <feMerge>
+        <feMergeNode in="halo"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>`;
+}
+
+export function stickerMarkup(id: StickerId, fid: string) {
+  return `${cutFilter(fid)}<g filter="url(#${fid})">${INNER[id]}</g>`;
+}
+
+export function stickerInner(id: StickerId): string {
+  return stickerMarkup(id, `cut-${id}`);
+}
+
+export function stickerSvg(id: StickerId): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${STICKER_VIEWBOX}" width="256" height="256" overflow="visible">${stickerMarkup(id, `cut-${id}`)}</svg>`;
+}
+
+export function randomTilt(): number {
+  return -8 + Math.random() * 16;
+}
+
+export function stickersOn(
+  placed: PlacedSticker[],
+  surface: "phone" | "desktop",
+) {
+  return placed.filter((item) => (item.surface ?? "phone") === surface);
+}
+
+export function spawnPoint(surface: "phone" | "desktop") {
+  if (surface === "desktop") {
+    const left = Math.random() < 0.5;
+    return {
+      x: left ? 0.05 + Math.random() * 0.08 : 0.87 + Math.random() * 0.08,
+      y: 0.28 + Math.random() * 0.48,
+    };
+  }
+  const top = Math.random() < 0.72;
+  return {
+    x: 0.16 + Math.random() * 0.68,
+    y: top ? 0.045 + Math.random() * 0.07 : 0.86 + Math.random() * 0.07,
+  };
+}
+
+const decoded = new Map<StickerId, HTMLImageElement>();
+
+export async function stickerImage(id: StickerId): Promise<HTMLImageElement> {
+  const hit = decoded.get(id);
+  if (hit) return hit;
+  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stickerSvg(id))}`;
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  decoded.set(id, img);
+  return img;
+}
+
+export async function drawStickers(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  placed: PlacedSticker[],
+) {
+  const size = Math.min(width, height) * 0.13;
+  for (const item of placed) {
+    const sheet = await stickerImage(item.sticker);
+    const x = item.x * width;
+    const y = item.y * height;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((item.tilt * Math.PI) / 180);
+    ctx.shadowColor = "rgba(20, 16, 12, 0.16)";
+    ctx.shadowBlur = size * 0.1;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = size * 0.028;
+    const draw = size * (item.scale ?? 1);
+    ctx.drawImage(sheet, -draw / 2, -draw / 2, draw, draw);
+    ctx.restore();
+  }
+}

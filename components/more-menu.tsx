@@ -30,9 +30,7 @@ type Props = {
   marked: number;
   lookOpen: boolean;
   onLookOpenChange: (open: boolean) => void;
-  onMode: (mode: Mode) => void;
-  onRandom: () => void;
-  onReroll: () => void;
+  onShare: () => void;
   onClear: () => void;
   look: LookProps;
 };
@@ -43,9 +41,7 @@ function MoreBody({
   marked,
   lookOpen,
   onLookOpenChange,
-  onMode,
-  onRandom,
-  onReroll,
+  onShare,
   onClear,
   look,
 }: Omit<Props, "open" | "onOpenChange">) {
@@ -59,40 +55,16 @@ function MoreBody({
 
   return (
     <div className="more">
-      <div className="more-mode">
-        <div className="segment" role="group" aria-label={copy.mode}>
-          <button
-            type="button"
-            className={mode === "edit" ? "is-on" : ""}
-            aria-pressed={mode === "edit"}
-            onClick={() => onMode("edit")}
-          >
-            {copy.edit}
-          </button>
-          <button
-            type="button"
-            className={mode === "check" ? "is-on" : ""}
-            aria-pressed={mode === "check"}
-            onClick={() => onMode("check")}
-          >
-            {copy.mark}
-          </button>
-        </div>
-        <span className="stat" aria-live="polite" aria-label={progressLabel}>
-          {progress}
-        </span>
-      </div>
+      <p className="stat" aria-live="polite" aria-label={progressLabel}>
+        {progress}
+      </p>
       <div className="more-list">
+        <button type="button" className="more-row" onClick={onShare}>
+          {copy.share}
+        </button>
         <div className="more-grid">
           <GridToggle grid={look.grid} onGrid={look.onGrid} />
         </div>
-        <button type="button" className="more-row" onClick={onRandom}>
-          <span>{copy.random}</span>
-          <span className="more-hint">{copy.randomHint}</span>
-        </button>
-        <button type="button" className="more-row" onClick={onReroll}>
-          {copy.fillAll}
-        </button>
         <button
           type="button"
           className={`more-row ${lookOpen ? "is-on" : ""}`}

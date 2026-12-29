@@ -1,15 +1,27 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
 import {
+  PACKS,
+  stickersIn,
+  stickersOn,
+  type StickerPackId,
+} from "@/lib/stickers";
+import {
   WALLPAPER_PRESETS,
   downloadWallpaper,
+  renderWallpaper,
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
+import { useStickerStore } from "@/store/use-stickers";
+import { IconCheck, IconDisplay, IconPhone } from "./icons";
 import { Sheet } from "./sheet";
+import { StickerArt } from "./sticker-art";
+import { StickerStage } from "./sticker-stage";
 
 type Props = {
   open: boolean;
@@ -23,12 +35,56 @@ const RATIO: Record<WallpaperPresetId, string> = {
   story: "9 / 16",
 };
 
-const WALL_LABEL: Record<WallpaperPresetId, "wallPhone" | "wallDesktop" | "wallPost" | "wallStory"> = {
+const WALL_LABEL: Record<
+  WallpaperPresetId,
+  "wallPhone" | "wallDesktop" | "wallPost" | "wallStory"
+> = {
   phone: "wallPhone",
   desktop: "wallDesktop",
   square: "wallPost",
   story: "wallStory",
 };
+
+const PACK_LABEL: Record<StickerPackId, "packGroovy" | "packKawaii"> = {
+  groovy: "packGroovy",
+  kawaii: "packKawaii",
+};
+
+function RadioCard({
+  selected,
+  label,
+  onSelect,
+  children,
+}: {
+  selected: boolean;
+  label: string;
+  onSelect: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      className={`radio-card${selected ? " is-on" : ""}`}
+      onClick={onSelect}
+    >
+      <span className="radio-card-icon">{children}</span>
+      <span className="radio-card-label">{label}</span>
+      {selected ? (
+        <span className="radio-card-check" aria-hidden="true">
+          <IconCheck size={11} />
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+function extras(format: WallpaperPresetId) {
+  const surface = format === "desktop" ? "desktop" : "phone";
+  const { placed, on } = useStickerStore.getState();
+  return { stickers: on ? stickersOn(placed, surface) : [] };
+}
 
 export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
   const board = useBoardStore((s) => s);
@@ -36,7 +92,7 @@ export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) 
 
   const save = async (id: WallpaperPresetId) => {
     try {
-      await downloadWallpaper(board, id);
+      await downloadWallpaper(board, id, extras(id));
       if (id === "phone" || id === "desktop") {
         track("wallpaper_downloaded", { format: id });
       }
@@ -91,10 +147,147 @@ export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) 
 
 export function DownloadDialog({ open, onOpenChange }: Props) {
   const copy = useCopy();
+  const board = useBoardStore((s) => s);
+  const pack = useStickerStore((s) => s.pack);
+  const on = useStickerStore((s) => s.on);
+  const placed = useStickerStore((s) => s.placed);
+  const setPack = useStickerStore((s) => s.setPack);
+  const setOn = useStickerStore((s) => s.setOn);
+  const add = useStickerStore((s) => s.add);
+  const [format, setFormat] = useState<WallpaperPresetId>("phone");
+  const [preview, setPreview] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const url = preview;
+    renderWallpaper(board, format, { stickers: [] }).then((blob) => {
+      if (!live) return;
+      const next = URL.createObjectURL(blob);
+      setPreview(next);
+      if (url) URL.revokeObjectURL(url);
+    });
+    return () => {
+      live = false;
+    };
+    // Stickers overlay the preview; only rerender the board image.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, format, board.cells, board.theme, board.background, board.title, board.name, board.grid, board.done]);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const save = async (id: WallpaperPresetId) => {
+    try {
+      await downloadWallpaper(board, id, extras(id));
+      if (id === "phone" || id === "desktop") {
+        track("wallpaper_downloaded", { format: id });
+      }
+      toast.success(copy.wallpaperSaved);
+    } catch {
+      toast.error(copy.wallpaperFail);
+    }
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={copy.downloadTitle}>
-      <p className="dialog-copy">{copy.downloadBody}</p>
-      <WallpaperSizes />
+      <div className="download-studio">
+        <StickerStage
+          src={preview}
+          ratio={RATIO[format]}
+          format={format === "desktop" ? "desktop" : "phone"}
+        />
+        <div className="studio-group">
+          <p className="look-label">{copy.wallSize}</p>
+          <div
+            className="radio-cards"
+            role="radiogroup"
+            aria-label={copy.wallSize}
+          >
+            <RadioCard
+              selected={format === "phone"}
+              label={copy.wallPhone}
+              onSelect={() => setFormat("phone")}
+            >
+              <IconPhone size={18} />
+            </RadioCard>
+            <RadioCard
+              selected={format === "desktop"}
+              label={copy.wallDesktop}
+              onSelect={() => setFormat("desktop")}
+            >
+              <IconDisplay size={18} />
+            </RadioCard>
+          </div>
+        </div>
+        <div className="studio-group">
+          <p className="look-label">{copy.stickers}</p>
+          <div
+            className="radio-cards is-three"
+            role="radiogroup"
+            aria-label={copy.stickers}
+          >
+            <RadioCard
+              selected={!on}
+              label={copy.stickersNone}
+              onSelect={() => setOn(false)}
+            >
+              <span className="radio-card-off" />
+            </RadioCard>
+            {PACKS.map((id) => {
+              const peek = stickersIn(id)[0];
+              return (
+                <RadioCard
+                  key={id}
+                  selected={on && pack === id}
+                  label={copy[PACK_LABEL[id]]}
+                  onSelect={() => {
+                    setPack(id);
+                    setOn(true);
+                  }}
+                >
+                  {peek ? <StickerArt id={peek.id} size={32} /> : null}
+                </RadioCard>
+              );
+            })}
+          </div>
+        </div>
+        {on ? (
+          <div className="sticker-tray">
+            {stickersIn(pack).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="sticker-chip"
+                aria-label={copy.stickerAdd}
+                onClick={() =>
+                  add(item.id, format === "desktop" ? "desktop" : "phone")
+                }
+              >
+                <StickerArt id={item.id} size={56} />
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="download-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => save(format)}
+          >
+            {copy.download} {copy[WALL_LABEL[format]]}
+          </button>
+        </div>
+        {stickersOn(
+          placed,
+          format === "desktop" ? "desktop" : "phone",
+        ).length ? (
+          <p className="dialog-copy sticker-hint">{copy.stickerHint}</p>
+        ) : null}
+      </div>
     </Sheet>
   );
 }

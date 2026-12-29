@@ -25,12 +25,15 @@ import { BingoGrid } from "./bingo-grid";
 import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
 import { AppBackground } from "./fluid-bg";
-import { IconShare } from "./icons";
+import { DownloadDialog } from "./download-dialog";
+import { IconDownload, IconRefresh } from "./icons";
 import { BoardLockup } from "./board-title";
 import { CritterAvatar } from "./critter";
 import { Mark, Wordmark } from "./mark";
+import { ModeToggle } from "./mode-toggle";
 import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
+import { ThemePaint } from "./theme-paint";
 
 export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const hydrated = useBoardStore((s) => s.hydrated);
@@ -52,7 +55,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const setGrid = useBoardStore((s) => s.setGrid);
   const setMode = useBoardStore((s) => s.setMode);
   const fillEmpty = useBoardStore((s) => s.fillEmpty);
-  const rerollAll = useBoardStore((s) => s.rerollAll);
   const startMine = useBoardStore((s) => s.startMine);
   const storedCritter = useBoardStore((s) => s.critter);
   const rerollPet = useBoardStore((s) => s.rerollCritter);
@@ -61,6 +63,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const undo = useBoardStore((s) => s.undo);
   const copy = useCopy();
   const [shareOpen, setShareOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -121,13 +124,8 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
       return;
     }
     const added = fillEmpty();
-    toastUndo(copy.filledToast(added));
-  };
-
-  const onReroll = () => {
-    const changed = rerollAll();
-    if (changed) toastUndo(copy.newGoals);
-    else toast(copy.nothingToChange);
+    if (!added) toast(copy.noEmpty);
+    else toastUndo(copy.filledToast(added));
   };
 
   const look = {
@@ -161,6 +159,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
         } as CSSProperties
       }
     >
+      <ThemePaint color={chrome.bg} />
       <AppBackground background={background} />
       {readOnly ? (
         <header className="share-bar">
@@ -182,21 +181,35 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
         </header>
       ) : (
         <header className="top">
-          <Link href="/" className="brand">
-            <Mark />
-            <Wordmark />
-          </Link>
+          <ModeToggle
+            mode={mode}
+            onMode={(next) => {
+              if (next === "check") setCellIndex(null);
+              setMode(next);
+            }}
+          />
           <div className="top-actions">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn random-btn"
+              disabled={vacancies === 0}
+              aria-label={copy.random}
+              title={copy.random}
+              onClick={onRandom}
+            >
+              <IconRefresh size={18} />
+              <span className="random-label">{copy.random}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary dl-btn"
               onClick={() => {
-                track("share_opened");
-                setShareOpen(true);
+                track("download_opened");
+                setDownloadOpen(true);
               }}
             >
-              <IconShare size={16} />
-              {copy.share}
+              <IconDownload size={16} />
+              <span className="dl-label">{copy.download}</span>
             </button>
             <MoreMenu
               open={moreOpen}
@@ -209,14 +222,10 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               marked={marked}
               lookOpen={lookOpen}
               onLookOpenChange={setLookOpen}
-              onMode={setMode}
-              onRandom={() => {
-                onRandom();
+              onShare={() => {
                 setMoreOpen(false);
-              }}
-              onReroll={() => {
-                onReroll();
-                setMoreOpen(false);
+                track("share_opened");
+                setShareOpen(true);
               }}
               onClear={() => {
                 setMoreOpen(false);
@@ -314,7 +323,12 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             background={background}
             theme={themeDef}
           />
-          <BingoGrid onEditCell={setCellIndex} />
+          <BingoGrid
+            onEditCell={(index) => {
+              if (useBoardStore.getState().mode === "check") return;
+              setCellIndex(index);
+            }}
+          />
         </div>
 
         <p
@@ -328,6 +342,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
       </main>
 
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
+      <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
       <ClearDialog open={clearOpen} onOpenChange={setClearOpen} />
       <CellEditor index={cellIndex} onIndexChange={setCellIndex} />
     </div>

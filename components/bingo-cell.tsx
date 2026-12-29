@@ -162,11 +162,11 @@ export function BingoCell({
   }
 
   const activate = () => {
-    if (sheetEdit) {
-      openSheet();
+    if (markMode) {
+      if (!readOnly) toggleDone(index);
       return;
     }
-    if (markMode && !readOnly) toggleDone(index);
+    if (sheetEdit) openSheet();
   };
 
   const onKeyActivate = (event: KeyboardEvent<HTMLDivElement>) => {

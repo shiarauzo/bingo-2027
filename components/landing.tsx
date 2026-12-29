@@ -9,8 +9,9 @@ import { Mark, Wordmark } from "./mark";
 import { track } from "@/lib/analytics";
 import { defaultTitle } from "@/lib/i18n";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
+import { ThemePaint } from "./theme-paint";
 
-const TYPE_INDEX = 6;
+const TYPE_INDEX = 5;
 const CHECK_LINE = [0, 1, 2, 3];
 
 function EdgeGlow() {
@@ -135,6 +136,7 @@ export function Landing() {
 
   return (
     <div className="lp" data-lang={locale}>
+      <ThemePaint color="#ffffff" />
       <EdgeGlow />
 
       <header className="lp-bar">

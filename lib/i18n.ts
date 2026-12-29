@@ -71,8 +71,6 @@ export type Copy = {
   mark: string;
   mode: string;
   random: string;
-  randomHint: string;
-  fillAll: string;
   look: string;
   grid: string;
   clear: string;
@@ -93,8 +91,6 @@ export type Copy = {
   critterReroll: (label: string) => string;
   noEmpty: string;
   filledToast: (n: number) => string;
-  newGoals: string;
-  nothingToChange: string;
   undone: string;
   undo: string;
   cell: string;
@@ -143,6 +139,16 @@ export type Copy = {
   gridAria: string;
   emptyHint: string;
   previewAria: string;
+  stickers: string;
+  stickersNone: string;
+  wallSize: string;
+  packKawaii: string;
+  packGroovy: string;
+  stickerAdd: string;
+  stickerMove: string;
+  stickerRemove: string;
+  stickerScale: string;
+  stickerHint: string;
 };
 
 export const COPY: Record<Locale, Copy> = {
@@ -229,8 +235,6 @@ export const COPY: Record<Locale, Copy> = {
     mark: "Marcar",
     mode: "Modo",
     random: "Aleatorio",
-    randomHint: "llenar vacías",
-    fillAll: "Rellenar todo",
     look: "Apariencia",
     grid: "Grilla",
     clear: "Limpiar",
@@ -251,8 +255,6 @@ export const COPY: Record<Locale, Copy> = {
     critterReroll: (label) => `Cambiar animal, ahora ${label}`,
     noEmpty: "No hay casillas vacías",
     filledToast: (n) => (n === 1 ? "Llené 1 casilla" : `Llené ${n} casillas`),
-    newGoals: "Nuevas metas",
-    nothingToChange: "Nada que cambiar",
     undone: "Deshecho",
     undo: "Deshacer",
     cell: "Casilla",
@@ -290,6 +292,17 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Historia",
     wallpaperSaved: "Wallpaper descargado",
     wallpaperFail: "No se pudo descargar",
+    stickers: "Stickers",
+    stickersNone: "Sin stickers",
+    wallSize: "Tamaño",
+    packKawaii: "Kawaii",
+    packGroovy: "Groovy",
+    stickerAdd: "Poner sticker",
+    stickerMove: "Mover sticker",
+    stickerRemove: "Quitar sticker",
+    stickerScale: "Cambiar tamaño",
+    stickerHint:
+      "Arrástralo. Pellizca o usa la esquina para el tamaño. Tira afuera o toca × para quitarlo.",
     theme: "Tema",
     letter: "Letra",
     bgKind: "Fondo",
@@ -385,8 +398,6 @@ export const COPY: Record<Locale, Copy> = {
     mark: "Mark",
     mode: "Mode",
     random: "Random",
-    randomHint: "fill empty",
-    fillAll: "Fill all",
     look: "Appearance",
     grid: "Grid",
     clear: "Clear",
@@ -407,8 +418,6 @@ export const COPY: Record<Locale, Copy> = {
     critterReroll: (label) => `Change animal, currently ${label}`,
     noEmpty: "No empty squares",
     filledToast: (n) => (n === 1 ? "Filled 1 square" : `Filled ${n} squares`),
-    newGoals: "New goals",
-    nothingToChange: "Nothing to change",
     undone: "Undone",
     undo: "Undo",
     cell: "Square",
@@ -446,6 +455,17 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Story",
     wallpaperSaved: "Wallpaper saved",
     wallpaperFail: "Couldn’t download",
+    stickers: "Stickers",
+    stickersNone: "None",
+    wallSize: "Size",
+    packKawaii: "Kawaii",
+    packGroovy: "Groovy",
+    stickerAdd: "Add sticker",
+    stickerMove: "Move sticker",
+    stickerRemove: "Remove sticker",
+    stickerScale: "Resize sticker",
+    stickerHint:
+      "Drag it. Pinch or use the corner to resize. Throw it off or tap × to remove.",
     theme: "Theme",
     letter: "Typeface",
     bgKind: "Background",

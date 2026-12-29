@@ -41,6 +41,17 @@ export function IconDice({ size, className }: IconProps) {
   );
 }
 
+export function IconRefresh({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </Svg>
+  );
+}
+
 export function IconShare({ size, className }: IconProps) {
   return (
     <Svg size={size} className={className}>
@@ -49,6 +60,25 @@ export function IconShare({ size, className }: IconProps) {
       <circle cx="18" cy="19" r="3" />
       <path d="M8.6 13.5 15.4 17.5" />
       <path d="M15.4 6.5 8.6 10.5" />
+    </Svg>
+  );
+}
+
+export function IconPhone({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <rect x="7" y="2" width="10" height="20" rx="2.4" />
+      <path d="M11 18h2" />
+    </Svg>
+  );
+}
+
+export function IconDisplay({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8" />
+      <path d="M12 16v4" />
     </Svg>
   );
 }
