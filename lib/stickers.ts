@@ -126,12 +126,12 @@ const INNER: Record<StickerId, string> = {
     <path d="M32 41c3.2 5.4 12.8 5.4 16 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
     <text x="40" y="66" text-anchor="middle" fill="#4A2F9E" font-size="9" font-weight="800" font-family="${FONT}">VIBES</text>`,
   grainbow: `
-    ${white("M6 54c2-20 16-38 34-38s32 18 34 38c-6-10-20-18-34-18S12 44 6 54z")}
-    <path d="M14 54A26 26 0 0 1 66 54" fill="none" stroke="#FF5A6A" stroke-width="6.4" stroke-linecap="round"/>
-    <path d="M17.4 56.6A22.6 22.6 0 0 1 62.6 56.6" fill="none" stroke="#FF9A2E" stroke-width="6.4" stroke-linecap="round"/>
-    <path d="M21 59.2A19 19 0 0 1 59 59.2" fill="none" stroke="#FFE14A" stroke-width="6.4" stroke-linecap="round"/>
-    <path d="M24.6 61.8A15.4 15.4 0 0 1 55.4 61.8" fill="none" stroke="#5ED4B8" stroke-width="6.4" stroke-linecap="round"/>
-    <path d="M28.2 64.4A11.8 11.8 0 0 1 51.8 64.4" fill="none" stroke="#6EA8FF" stroke-width="6.4" stroke-linecap="round"/>`,
+    ${white("M10 50A30 30 0 0 1 70 50L62 68A18 18 0 0 0 18 68z")}
+    <path d="M16 54A24 24 0 0 1 64 54" fill="none" stroke="#FF5A6A" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M19.2 57A20.8 20.8 0 0 1 60.8 57" fill="none" stroke="#FF9A2E" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M22.6 60A17.4 17.4 0 0 1 57.4 60" fill="none" stroke="#FFE14A" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M26 63A14 14 0 0 1 54 63" fill="none" stroke="#5ED4B8" stroke-width="6.2" stroke-linecap="round"/>
+    <path d="M29.4 66A10.6 10.6 0 0 1 50.6 66" fill="none" stroke="#6EA8FF" stroke-width="6.2" stroke-linecap="round"/>`,
   gnice: `
     ${white(scallop(40, 40, 26, 16, 4.4))}
     <path d="${scallop(40, 40, 26, 16, 4.4)}" fill="#5ED4B8" stroke="${INK}" stroke-width="2.8"/>
