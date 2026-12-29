@@ -1,96 +1,125 @@
-# Bingo 2027
-
-Arma un bingo de metas 4×4 o 5×5, márcalo durante el año, compártelo y descárgalo de fondo.
-
-[![En vivo](https://img.shields.io/badge/en_vivo-mybingo27.vercel.app-1C1916?style=flat-square)](https://mybingo27.vercel.app)
-
-En 5×5 la casilla del centro es Libre. En 4×4 las 16 son tuyas. Las escribes tú, o las llena Aleatorio.
-
-La portada está en [/](https://mybingo27.vercel.app). El editor está en [/crear](https://mybingo27.vercel.app/crear). Un enlace corto (`/b/ab3dk2p`) abre el bingo. Los viejos `#b=` y `?b=` siguen abriendo.
-
-English and Spanish. If the browser starts with `es`, you get Spanish. Everyone else gets English, ready for Product Hunt. Switch with **EN / ES** in the nav or the `⋯` menu. Random fills goals in the language you are using.
-
-<p align="center">
-  <img src="docs/landing.jpg" alt="Portada de Bingo 2027" width="920">
-</p>
+<div align="center">
+  <img src="docs/readme/logo.png" alt="Bingo 2027 app icon" width="88">
+  <h1>Bingo 2027</h1>
+  <p><strong>Your 2027 on a bingo board</strong></p>
+  <p>
+    <a href="https://mybingo27.vercel.app"><img src="https://img.shields.io/badge/Live_site-mybingo27.vercel.app-1C1916?style=flat-square" alt="Live site"></a>
+    &nbsp;
+    <a href="https://www.producthunt.com/posts/bingo-2027"><img src="https://img.shields.io/badge/Product_Hunt-Bingo_2027-DA552F?style=flat-square&amp;logo=producthunt&amp;logoColor=white" alt="Product Hunt"></a>
+    &nbsp;
+    <a href="https://ko-fi.com/shiaradesign"><img src="https://img.shields.io/badge/Ko--fi-Support_me-C45C26?style=flat-square&amp;logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  </p>
+</div>
 
 <p align="center">
-  <img src="docs/mobile.jpg" alt="Bingo 5×5 en el celular" width="280">
-  &nbsp;
-  <img src="docs/mobile-4x4.jpg" alt="Bingo 4×4 en el celular" width="280">
-  &nbsp;
-  <img src="docs/landing-mobile.jpg" alt="Portada en el celular" width="280">
+  <img src="docs/readme/demo.gif" alt="Demo of randomly filling a bingo board, marking goals, and celebrating with confetti" width="100%">
 </p>
 
-## Fondos
+**[Bingo 2027](https://mybingo27.vercel.app) is a free bingo card for your 2027 goals, in English and Spanish.** Big dreams and little ones are equally welcome. Fill a 4×4 or 5×5 board, check off your goals throughout the year, and enjoy a little confetti whenever you get a bingo.
 
-Sólidos, degradados y fluidos. Rosa, Celeste, Lavanda y Durazno van primero. Aurora un índigo frío, Midnight un violeta, Océano un teal. Libre se ve de vidrio, no de naranja plano. Si eliges una paleta a mano, esa gana.
+Add Groovy or Kawaii stickers and download your board as a phone or desktop wallpaper (on mobile, it saves to your photos), or share a read-only link with friends. No sign-up needed. [Make your bingo →](https://mybingo27.vercel.app/crear)
 
-<p align="center">
-  <img src="docs/bg-aurora.jpg" alt="Fondo fluido aurora" width="440">
-  &nbsp;
-  <img src="docs/bg-noche.jpg" alt="Fondo fluido midnight" width="440">
-</p>
+## Features
 
-## Wallpaper
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/gallery-1-hero.png" alt="Bingo 2027 board with goals written on a lavender background" width="100%">
+      <p><strong>Write your goals</strong><br>Choose a 4×4 or 5×5 board. Write your own goals or let Random fill in the empty squares.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/gallery-2-bingo.png" alt="Mark mode celebrating a completed bingo line with confetti" width="100%">
+      <p><strong>Celebrate every bingo</strong><br>Check off goals as you complete them. Each completed line lights up with confetti.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/gallery-3-stickers.png" alt="Groovy and Kawaii sticker collections in the download studio" width="100%">
+      <p><strong>Add some stickers</strong><br>Decorate with Groovy or Kawaii stickers, or keep it clean. Move, resize, and rotate them however you like.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/gallery-4-wallpapers.png" alt="Phone and desktop wallpapers featuring a bingo board" width="100%">
+      <p><strong>Take it with you</strong><br>Download your board as a phone or desktop wallpaper. On mobile, save it straight to your photos.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/gallery-5-backgrounds.png" alt="Six bingo boards with different backgrounds and colors" width="100%">
+      <p><strong>Make it yours</strong><br>Pick a solid, gradient, or fluid background, then choose your board color and font.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/gallery-6-share-bilingual.png" alt="Read-only sharing and bingo boards in English and Spanish" width="100%">
+      <p><strong>Share it with friends</strong><br>Send a read-only link so friends can cheer you on, in English or Spanish.</p>
+    </td>
+  </tr>
+</table>
 
-PNG nítido en cuatro tamaños: celular, escritorio, post e historia.
+<details>
+<summary><strong>More about the editor</strong></summary>
 
-<p align="center">
-  <img src="docs/bingo-2027-post.png" alt="Wallpaper cuadrado" width="360">
-  &nbsp;
-  <img src="docs/bingo-2027-celular.png" alt="Wallpaper de celular" width="200">
-</p>
+- **Your board.** A 5×5 board has a Free square in the center; on a 4×4 board, all 16 squares are yours. Customize the title and add an optional name or handle.
+- **Filling in goals.** Random only fills empty squares, without repeating goals, and uses the language you're in. On mobile, each square opens in its own sheet so the board stays visible.
+- **Starting over.** Clearing the board asks for confirmation, and you can undo it.
+- **Customization.** There are five fonts to choose from, with Bricolage Grotesque as the default.
+- **Languages.** The app opens in Spanish if your browser language starts with `es`, and in English otherwise. Switch with **EN / ES** on the home page or in the editor's `⋯` menu.
+- **Saving and sharing.** Your board is saved in your browser. Share links look like `/b/ab3dk2p`, and you can send them to WhatsApp or X. Older `#b=` and `?b=` links still work.
 
-## Qué hace
+</details>
 
-- Portada aérea con brillo de borde butter-mint y dos bingos de muestra, editor en `/crear`
-- Inglés y español, con detector de idioma y palanca EN / ES
-- Grilla 4×4 o 5×5. El 5×5 guarda el centro Libre
-- Título (por defecto “Mi Bingo 2027”) y nombre o handle opcional
-- En el editor: Editar / Marcar a la izquierda; Aleatorio, Compartir y `⋯` a la derecha
-- Menú `⋯`: grilla, Apariencia y Limpiar
-- Aleatorio llena solo las casillas vacías, sin repetir. Libre se queda en el centro
-- En el celular, cada casilla se edita en una hoja, sin tapar el tablero
-- Limpiar, con confirmación y deshacer
-- Modo Marcar para ir tachando el año, y resalta las líneas de bingo
-- Paletas pastel (Rosa, Celeste, Lavanda, Durazno) más Aurora, Midnight y Océano. Cinco letras sans, Bricolage por defecto
-- Se guarda en este navegador
-- Enlace corto `/b/…` para compartir. X y WhatsApp mandan solo el link. Los viejos `#b=` y `?b=` siguen.
-- Wallpaper en PNG: celular, escritorio, post e historia
+## Tech stack
 
-## Cómo correrlo
+Next.js 16 (App Router), React 19, Tailwind CSS 4, TypeScript, PostHog, Sonner, and Vercel, with Zustand, Base UI, lz-string, and Vercel Blob.
+
+## Local development
+
+You'll need Node.js 20 or later and npm.
 
 ```bash
+git clone https://github.com/shiarauzo/bingo-2027.git
+cd bingo-2027
 npm install
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000).
 
-```bash
-npm test
-npm run lint
-npm run typecheck
-npm run build
-```
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run the unit tests |
+| `npm run test:e2e` | Run the end-to-end tests with Playwright |
+| `npm run lint` | Lint the code |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run build` | Create a production build |
+| `npm start` | Serve the production build |
 
-Los tableros compartidos viven en Vercel Blob, con un id corto. La producción está en [mybingo27.vercel.app](https://mybingo27.vercel.app). `bingo-2027-seven.vercel.app` redirige ahí. La URL canónica sale de `SITE_URL` (`NEXT_PUBLIC_SITE_URL` si la pones).
+<details>
+<summary><strong>Configuration, deployment, and analytics</strong></summary>
 
-## Analytics
+### Configuration and deployment
 
-Vercel Web Analytics y Speed Insights van en el layout. Los eventos de producto van a PostHog, solo si `NEXT_PUBLIC_POSTHOG_KEY` está definida (`NEXT_PUBLIC_POSTHOG_HOST` por defecto `https://us.i.posthog.com`). Sin la key, PostHog no carga.
+Shared boards are stored in Vercel Blob under a short ID when `BLOB_READ_WRITE_TOKEN` is set. Without it, they're stored locally in `.data/boards`.
 
-El SDK habla con `/ingest` (rewrite a PostHog) para no perder eventos por adblock. Respeta Do Not Track y Global Privacy Control. UTM las captura PostHog. `?ref=producthunt` se guarda como `ref`.
+| Variable | Purpose |
+| --- | --- |
+| `BLOB_READ_WRITE_TOKEN` | Stores shared boards in Vercel Blob |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL; defaults to `https://mybingo27.vercel.app` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Enables PostHog analytics; without it, PostHog doesn't load |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host; defaults to `https://us.i.posthog.com` |
 
-Nunca se manda texto de casillas, títulos, nombres ni handles. Solo conteos, tamaños e ids de tema, fondo y letra. Autocapture está apagado.
+Production is deployed on Vercel at [mybingo27.vercel.app](https://mybingo27.vercel.app). `bingo-2027-seven.vercel.app` redirects there.
 
-Eventos: `landing_cta_clicked`, `board_created`, `board_size_changed`, `random_filled`, `cell_marked`, `bingo_line`, `blackout`, `background_changed`, `board_color_changed`, `font_changed`, `share_opened`, `share_native`, `link_copied`, `share_whatsapp`, `share_x`, `wallpaper_downloaded`, `shared_view_opened`, `make_yours_clicked`, `kofi_clicked`, `lang_changed`.
+### Analytics and privacy
 
-## Stack
+Vercel Web Analytics and Speed Insights are included in the layout. Product events go to PostHog through the `/ingest` proxy. PostHog respects Do Not Track and Global Privacy Control, captures UTM parameters, and remembers referral parameters such as `?ref=producthunt`.
 
-Next.js (App Router), TypeScript, Tailwind, Zustand, Base UI, Sonner, lz-string, Vercel Analytics, PostHog.
+Analytics never receives the text of your goals, titles, names, or handles. Event properties are limited to counts, board sizes, and theme, background, font, and download details. Autocapture and session recording are off.
 
-## Licencia
+</details>
 
-MIT.
+---
+
+<div align="center">
+  <p>Made with ❤ by <a href="https://github.com/shiarauzo">Shiara Arauzo</a></p>
+  <p><a href="https://ko-fi.com/shiaradesign">Enjoying Bingo 2027? Support it on Ko-fi</a></p>
+  <p><sub>Released under the <a href="LICENSE">MIT License</a>.</sub></p>
+</div>
