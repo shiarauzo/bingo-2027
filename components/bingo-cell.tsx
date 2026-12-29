@@ -3,7 +3,8 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { asGrid, cellNumber, isCenter, maxChars } from "@/lib/board";
 import { useBoardStore } from "@/store/use-board";
-import { useCopy } from "@/store/use-locale";
+import { useCopy, useLocaleStore } from "@/store/use-locale";
+import { useFitCellFont } from "./use-fit-cell-font";
 import { IconCheck, IconDice, IconLock, IconStar } from "./icons";
 
 type Props = {
@@ -32,6 +33,7 @@ export function BingoCell({
   const toggleLock = useBoardStore((s) => s.toggleLock);
   const shuffleCell = useBoardStore((s) => s.shuffleCell);
   const copy = useCopy();
+  const locale = useLocaleStore((s) => s.locale);
 
   const free = isCenter(index, grid);
   const areaRef = useRef<HTMLDivElement>(null);
@@ -70,6 +72,10 @@ export function BingoCell({
   };
 
   const delay = { "--stagger": stagger } as CSSProperties;
+  const { fontSize, tight } = useFitCellFont(text, areaRef, grid);
+  const textStyle = fontSize ? ({ fontSize: `${fontSize}px` } as CSSProperties) : undefined;
+  const textClass = `cell-text${tight ? " is-tight" : ""}`;
+  const inputClass = `cell-input${tight ? " is-tight" : ""}`;
   const openSheet = () => onEditCell?.(index);
 
   if (free) {
@@ -101,7 +107,9 @@ export function BingoCell({
         onClick={() => toggleDone(index)}
       >
         <div ref={areaRef} className="cell-area">
-          <span className="cell-text">{text}</span>
+          <span className={textClass} lang={locale} style={textStyle}>
+            {text}
+          </span>
         </div>
         {done ? (
           <span className="cell-tick" aria-hidden="true">
@@ -124,7 +132,9 @@ export function BingoCell({
       >
         <div ref={areaRef} className="cell-area">
           {text ? (
-            <span className="cell-text">{text}</span>
+            <span className={textClass} lang={locale} style={textStyle}>
+              {text}
+            </span>
           ) : (
             <span className="cell-empty">{copy.goalPlaceholder}</span>
           )}
@@ -153,13 +163,15 @@ export function BingoCell({
       <div ref={areaRef} className="cell-area">
         <textarea
           ref={inputRef}
-          className="cell-input"
+          className={inputClass}
+          lang={locale}
           value={text}
           maxLength={limit}
           rows={4}
           spellCheck
           aria-label={label}
           placeholder={copy.goalPlaceholder}
+          style={textStyle}
           onChange={(e) => {
             if (pressed.current) return;
             setCell(index, e.target.value.slice(0, limit));

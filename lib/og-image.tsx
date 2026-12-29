@@ -7,6 +7,7 @@ import {
   critterPalette,
   critterPixels,
 } from "./critters";
+import { approxMeasure, layoutCellText } from "./fit-text";
 import { SITE } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
@@ -339,6 +340,7 @@ function MiniCard({
               const text = cells[i] ?? "";
               const on = marks.has(i);
               const free = grid === 5 && i === 12;
+              const layout = ogCellLayout(text, cell);
               return (
                 <div
                   key={text + i}
@@ -352,7 +354,7 @@ function MiniCard({
                     borderRadius: 8,
                     background: free ? "#C4B5E8" : on ? done : "rgba(255,255,255,0.86)",
                     color: free || on ? "#fff6ee" : ink,
-                    fontSize: grid === 4 ? 11 : 9,
+                    fontSize: free ? 9 : layout.fontSize,
                     fontWeight: 700,
                     fontFamily: "Bricolage Grotesque",
                     letterSpacing: "-0.03em",
@@ -360,6 +362,8 @@ function MiniCard({
                     padding: "4px 3px",
                     position: "relative",
                     gap: free ? 1 : 0,
+                    overflowWrap: "normal",
+                    wordBreak: "normal",
                   }}
                 >
                   {on && !free ? (
@@ -384,13 +388,19 @@ function MiniCard({
                   <div
                     style={{
                       display: "flex",
+                      flexDirection: "column",
                       width: cell - 8,
+                      alignItems: "center",
                       justifyContent: "center",
                       textAlign: "center",
                       lineHeight: 1.1,
+                      overflowWrap: "normal",
+                      wordBreak: "normal",
                     }}
                   >
-                    {free ? "Free" : text}
+                    {(free ? ["Free"] : layout.lines).map((line, li) => (
+                      <div key={`${li}-${line}`}>{line || " "}</div>
+                    ))}
                   </div>
                 </div>
               );
@@ -510,11 +520,16 @@ export function SiteOg() {
   );
 }
 
-function ogCellFont(text: string, cell: number) {
-  const n = text.length;
-  if (n > 32) return Math.max(11, Math.round(cell * 0.11));
-  if (n > 18) return Math.max(12, Math.round(cell * 0.125));
-  return Math.max(13, Math.round(cell * 0.14));
+function ogCellLayout(text: string, cell: number) {
+  const maxWidth = cell - 14;
+  return layoutCellText({
+    text,
+    maxWidth,
+    maxHeight: cell - 16,
+    measureAt: (size, value) => approxMeasure(size, value),
+    minSize: 8,
+    maxSize: Math.max(13, Math.round(cell * 0.14)),
+  });
 }
 
 function shareHost(id?: string) {
@@ -683,7 +698,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                 const free = isCenter(i, grid);
                 const done = Boolean(board.done[i] && !free);
                 const text = free ? "Free" : (board.cells[i] ?? "");
-                const fontSize = ogCellFont(text, cell);
+                const layout = ogCellLayout(text, cell);
                 return (
                   <div
                     key={i}
@@ -705,7 +720,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                         : done
                           ? theme.doneText
                           : ink,
-                      fontSize,
+                      fontSize: free ? Math.max(13, Math.round(cell * 0.14)) : layout.fontSize,
                       fontWeight: 700,
                       fontFamily: "Bricolage Grotesque",
                       letterSpacing: "-0.03em",
@@ -714,6 +729,8 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                       flexDirection: "column",
                       gap: free ? 2 : 0,
                       position: "relative",
+                      overflowWrap: "normal",
+                      wordBreak: "normal",
                     }}
                   >
                     {done ? (
@@ -738,13 +755,19 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                     <div
                       style={{
                         display: "flex",
+                        flexDirection: "column",
                         width: cell - 14,
+                        alignItems: "center",
                         justifyContent: "center",
                         textAlign: "center",
                         lineHeight: 1.15,
+                        overflowWrap: "normal",
+                        wordBreak: "normal",
                       }}
                     >
-                      {text}
+                      {(free ? ["Free"] : layout.lines).map((line, li) => (
+                        <div key={`${li}-${line}`}>{line || " "}</div>
+                      ))}
                     </div>
                   </div>
                 );

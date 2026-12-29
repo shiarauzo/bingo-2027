@@ -6,7 +6,7 @@ import { packBoard } from "@/lib/board";
 import { copyText, hashForBoard } from "@/lib/share";
 import { tweetIntent, whatsappIntent } from "@/lib/share-intent";
 import { isShortId } from "@/lib/short-id";
-import { renderWallpaper } from "@/lib/wallpaper";
+import { renderBoardPreview, renderWallpaper } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
 import { IconBrandX, IconCopy, IconShare, IconWhatsApp } from "./icons";
@@ -75,7 +75,7 @@ export function ShareDialog({ open, onOpenChange }: Props) {
     let objectUrl = "";
     (async () => {
       try {
-        const blob = await renderWallpaper(useBoardStore.getState(), "square");
+        const blob = await renderBoardPreview(useBoardStore.getState());
         objectUrl = URL.createObjectURL(blob);
         if (cancelled) {
           URL.revokeObjectURL(objectUrl);

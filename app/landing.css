@@ -451,11 +451,11 @@ button.lp-cell:active {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   word-break: normal;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  white-space: normal;
+  hyphens: none;
+  -webkit-hyphens: none;
+  white-space: pre-wrap;
 }
 
 .lp-board[data-grid="5"] .lp-cell-text {
@@ -549,11 +549,11 @@ button.lp-cell:active {
   letter-spacing: -0.03em;
   line-height: 1.2;
   text-align: center;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   word-break: normal;
-  white-space: normal;
-  hyphens: auto;
-  -webkit-hyphens: auto;
+  white-space: pre-wrap;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 .lp-caret {

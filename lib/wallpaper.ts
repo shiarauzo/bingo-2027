@@ -19,7 +19,7 @@ import {
   critterPalette,
   critterPixels,
 } from "./critters";
-import { canvasMeasure, wrapLines } from "./fit-text";
+import { canvasMeasure, layoutCellText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
@@ -513,13 +513,16 @@ function drawBoard(
       );
     } else {
       const text = board.cells[i] ?? "";
-      const fontSize = grid === 4 ? cell * 0.155 : cell * 0.132;
       const textPad = pad;
-      const lines = wrapLines(
-        (t) => measureAt(fontSize, t),
+      const maxWidth = cell - textPad * 2;
+      const { fontSize, lines } = layoutCellText({
         text,
-        cell - textPad * 2,
-      );
+        maxWidth,
+        maxHeight: cell - textPad * 2,
+        measureAt,
+        minSize: Math.max(8, cell * 0.07),
+        maxSize: grid === 4 ? cell * 0.155 : cell * 0.132,
+      });
       ctx.fillStyle = done
         ? theme.doneText
         : inkLight
@@ -531,13 +534,63 @@ function drawBoard(
       const lineH = fontSize * 1.18;
       const start = cy + cell / 2 - ((Math.max(lines.length, 1) - 1) * lineH) / 2;
       (lines.length ? lines : [""]).forEach((line, li) => {
-        ctx.fillText(line, cx + cell / 2, start + li * lineH, cell - textPad * 2);
+        ctx.fillText(line, cx + cell / 2, start + li * lineH);
       });
       if (done) {
         drawCheckBadge(ctx, cx, cy, cell, theme.doneText, theme.done);
       }
     }
   }
+}
+
+export async function renderBoardPreview(
+  board: BoardState,
+  size = 420,
+): Promise<Blob> {
+  const theme = getTheme(board.theme);
+  const font = getFont(board.font);
+  const family = resolvedFamily(font.cssVar, font.family);
+  const ui = resolvedFamily("--font-clara", "Inter");
+  await ensureFonts(family);
+  await ensureFonts(ui);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No se pudo crear el lienzo");
+
+  const resolvedBg = resolveBackground(board.background);
+  const tone = resolvedAccent(board.background, board.accentLocked, {
+    free: theme.free,
+    freeText: theme.freeText,
+    accent: theme.accent,
+  });
+  drawBackground(ctx, size, size, board.background, getFluidTime(), false);
+
+  const pad = Math.round(size * 0.08);
+  const boardSize = size - pad * 2;
+  drawBoard(
+    ctx,
+    board,
+    theme,
+    family,
+    ui,
+    pad,
+    pad,
+    boardSize,
+    Math.max(6, boardSize * 0.018),
+    resolvedBg.glass,
+    resolvedBg.ink === "light",
+    tone,
+  );
+
+  return await new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("No se pudo exportar la imagen"));
+    }, "image/png");
+  });
 }
 
 export async function downloadWallpaper(

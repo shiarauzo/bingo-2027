@@ -35,6 +35,7 @@ import {
   sanitizeBackground,
 } from "./backgrounds";
 import { KOFI_URL } from "./kofi";
+import { fitText, wrapLines } from "./fit-text";
 import {
   CRITTER_IDS,
   critterFor,
@@ -583,6 +584,41 @@ describe("pixel critters", () => {
         true,
       );
     }
+  });
+});
+
+describe("cell wrapping", () => {
+  const measure =
+    (size: number, text: string) => text.length * size * 0.6;
+
+  it("never splits a word across lines", () => {
+    const words = ["documentary", "Embroider", "something", "impulse"];
+    for (const word of words) {
+      const text = `Watch a ${word} a month`;
+      const { fontSize, lines } = fitText({
+        text,
+        maxWidth: 70,
+        maxHeight: 80,
+        measureAt: measure,
+        minSize: 8,
+        maxSize: 13,
+      });
+      expect(lines.some((line) => line.split(/\s+/).includes(word))).toBe(true);
+      expect(measure(fontSize, word)).toBeLessThanOrEqual(70.5);
+    }
+  });
+
+  it("wraps only at spaces", () => {
+    const lines = wrapLines(
+      (t) => t.length * 8,
+      "Watch a documentary a month",
+      80,
+    );
+    expect(lines.every((line) => line.split(" ").every((w) => w.length > 0))).toBe(
+      true,
+    );
+    expect(lines.join(" ")).toBe("Watch a documentary a month");
+    expect(lines.some((line) => line.includes("documentary"))).toBe(true);
   });
 });
 
