@@ -1,6 +1,7 @@
 html:has(.lp),
 body:has(.lp) {
   background: #ffffff;
+  overflow-x: hidden;
 }
 
 .lp {
@@ -13,12 +14,14 @@ body:has(.lp) {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  max-height: 100svh;
+  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   background: #ffffff;
   color: #111111;
   font-family: var(--ui);
   overflow: hidden;
+  overflow-x: hidden;
 }
 
 .lp-aura {
@@ -147,8 +150,12 @@ body:has(.lp) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 28px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 28px 12px;
   background: transparent;
+}
+
+.lp-bar .lang-toggle {
+  height: var(--chrome);
 }
 
 .lp-brand {
@@ -300,7 +307,7 @@ body:has(.lp) {
   align-items: center;
   justify-content: center;
   gap: 36px;
-  padding: 0 20px max(16px, env(safe-area-inset-bottom));
+  padding: 0 20px max(16px, env(safe-area-inset-bottom, 0px));
 }
 
 .lp-made,
@@ -574,7 +581,7 @@ button.lp-cell:active {
 
 @media (max-width: 860px) {
   .lp-bar {
-    padding: 12px 18px;
+    padding: max(12px, env(safe-area-inset-top, 0px)) 18px 8px;
   }
 
   .lp-hero {
@@ -599,32 +606,38 @@ button.lp-cell:active {
     display: grid;
     grid-template-columns: 1fr;
     justify-items: center;
-    min-height: 250px;
-    margin-top: 18px;
+    min-height: 0;
+    width: 100vw;
+    max-width: none;
+    margin-top: 24px;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 4px 0 40px;
     gap: 0;
   }
 
   .lp-slot,
   .lp-slot.is-left {
-    width: min(300px, 80vw);
+    width: min(268px, 70vw);
     grid-area: 1 / 1;
   }
 
   .lp-slot.is-left {
     z-index: 2;
-    transform: rotate(-5deg) translate(-10%, 0);
+    transform: rotate(-6deg) translate(-34%, 0);
   }
 
   .lp-slot.is-right {
     z-index: 1;
-    width: min(228px, 62vw);
-    transform: rotate(8deg) translate(22%, 18%);
+    width: min(208px, 54vw);
+    transform: rotate(7deg) translate(36%, 4%);
   }
 
   .lp-foot {
     flex-direction: column;
     gap: 8px;
-    padding-top: 4px;
+    padding-top: 12px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
 
   .lp-cell {
