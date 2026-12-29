@@ -36,11 +36,12 @@ export const useStickerStore = create<StickersState>((set, get) => ({
   setOn: (on) => set({ on, selected: on ? get().selected : null }),
   add: (sticker) => {
     const id = nid();
+    const top = Math.random() < 0.7;
     const placed: PlacedSticker = {
       id,
       sticker,
-      x: 0.18 + Math.random() * 0.64,
-      y: 0.16 + Math.random() * 0.52,
+      x: 0.12 + Math.random() * 0.76,
+      y: top ? 0.08 + Math.random() * 0.16 : 0.8 + Math.random() * 0.1,
       tilt: randomTilt(),
     };
     set({ placed: [...get().placed, placed], selected: id, on: true });

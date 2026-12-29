@@ -12,8 +12,9 @@ export function StickerArt({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 80 80"
       className="sticker-art"
+      overflow="visible"
       aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: stickerInner(id) }}
     />

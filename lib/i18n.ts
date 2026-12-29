@@ -143,8 +143,8 @@ export type Copy = {
   stickersOn: string;
   stickersOff: string;
   packKawaii: string;
-  packTech: string;
-  packRetro: string;
+  packGroovy: string;
+  packPixel: string;
   stickerAdd: string;
   stickerMove: string;
   stickerRemove: string;
@@ -296,8 +296,8 @@ export const COPY: Record<Locale, Copy> = {
     stickersOn: "On",
     stickersOff: "Off",
     packKawaii: "Kawaii",
-    packTech: "Techy",
-    packRetro: "Y2K",
+    packGroovy: "Groovy",
+    packPixel: "Pixel 3D",
     stickerAdd: "Poner sticker",
     stickerMove: "Mover sticker",
     stickerRemove: "Quitar sticker",
@@ -458,8 +458,8 @@ export const COPY: Record<Locale, Copy> = {
     stickersOn: "On",
     stickersOff: "Off",
     packKawaii: "Kawaii",
-    packTech: "Techy",
-    packRetro: "Y2K",
+    packGroovy: "Groovy",
+    packPixel: "Pixel 3D",
     stickerAdd: "Add sticker",
     stickerMove: "Move sticker",
     stickerRemove: "Remove sticker",

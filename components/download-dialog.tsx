@@ -39,12 +39,14 @@ const WALL_LABEL: Record<
   story: "wallStory",
 };
 
-const PACK_LABEL: Record<StickerPackId, "packKawaii" | "packTech" | "packRetro"> =
-  {
-    kawaii: "packKawaii",
-    tech: "packTech",
-    retro: "packRetro",
-  };
+const PACK_LABEL: Record<
+  StickerPackId,
+  "packGroovy" | "packPixel" | "packKawaii"
+> = {
+  groovy: "packGroovy",
+  pixel: "packPixel",
+  kawaii: "packKawaii",
+};
 
 function extras() {
   const { placed, on } = useStickerStore.getState();

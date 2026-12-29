@@ -8,14 +8,14 @@ test("Download opens the wallpaper studio with sticker packs", async ({
   await page.locator(".top .btn-primary").click();
   const sheet = page.locator(".sheet-popup");
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("tab", { name: "Kawaii" })).toBeVisible();
-  await expect(sheet.locator(".sticker-chip")).toHaveCount(5);
+  await expect(sheet.getByRole("tab", { name: "Groovy" })).toBeVisible();
+  await expect(sheet.locator(".sticker-chip")).toHaveCount(8);
 
-  await sheet.getByRole("tab", { name: "Techy" }).click();
-  await expect(sheet.locator(".sticker-chip")).toHaveCount(5);
+  await sheet.getByRole("tab", { name: "Pixel 3D" }).click();
+  await expect(sheet.locator(".sticker-chip")).toHaveCount(6);
 
-  await sheet.getByRole("tab", { name: "Y2K" }).click();
-  await expect(sheet.locator(".sticker-chip")).toHaveCount(5);
+  await sheet.getByRole("tab", { name: "Kawaii" }).click();
+  await expect(sheet.locator(".sticker-chip")).toHaveCount(6);
 
   await sheet.locator(".sticker-chip").first().click();
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(1);
