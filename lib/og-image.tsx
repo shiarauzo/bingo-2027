@@ -1,5 +1,12 @@
 import { asGrid, isCenter, type BoardState } from "./board";
 import { resolveBackground, rgba } from "./backgrounds";
+import {
+  CRITTER_SIZE,
+  type CritterId,
+  critterFor,
+  critterPalette,
+  critterPixels,
+} from "./critters";
 import { SITE } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
@@ -163,6 +170,46 @@ function MarkSvg({ size = 52, ink = INK, check = CREAM }: { size?: number; ink?:
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function OgCritter({
+  id,
+  ink,
+  size = 22,
+}: {
+  id: CritterId;
+  ink: "dark" | "light";
+  size?: number;
+}) {
+  const pixels = critterPixels(id);
+  const palette = critterPalette(id, ink);
+  const cell = size / CRITTER_SIZE;
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        width: size,
+        height: size,
+        flexShrink: 0,
+      }}
+    >
+      {pixels.map((pixel) => (
+        <div
+          key={`${pixel.x}-${pixel.y}`}
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: Math.round(pixel.x * cell),
+            top: Math.round(pixel.y * cell),
+            width: Math.ceil(cell),
+            height: Math.ceil(cell),
+            backgroundColor: palette[pixel.c],
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -495,6 +542,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
   const pastelBlobs =
     resolved.fluid?.colors ?? resolved.gradient?.blobs?.map((b) => b.color) ?? [];
   const href = shareHost(id);
+  const pet = critterFor(board.name, board.critter);
   const rows = Array.from({ length: grid }, (_, r) =>
     Array.from({ length: grid }, (_, c) => r * grid + c),
   );
@@ -582,7 +630,9 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
             style={{
               display: "flex",
               alignSelf: "flex-start",
-              padding: "4px 14px",
+              alignItems: "center",
+              gap: 8,
+              padding: "4px 14px 4px 8px",
               border: `1.5px dashed ${muted}`,
               borderRadius: 999,
               transform: "rotate(3deg)",
@@ -591,6 +641,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
               fontWeight: 600,
             }}
           >
+            {pet ? <OgCritter id={pet} ink={resolved.ink} size={22} /> : null}
             {board.name.trim()}
           </div>
         ) : null}

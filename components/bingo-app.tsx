@@ -8,6 +8,7 @@ import {
   resolveBackground,
   resolvedAccent,
 } from "@/lib/backgrounds";
+import { critterFor } from "@/lib/critters";
 import {
   asGrid,
   completedLines,
@@ -30,6 +31,7 @@ import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
 import { IconDownload, IconShare } from "./icons";
 import { BoardLockup } from "./board-title";
+import { CritterAvatar } from "./critter";
 import { Mark, Wordmark } from "./mark";
 import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
@@ -57,6 +59,8 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const fillEmpty = useBoardStore((s) => s.fillEmpty);
   const rerollAll = useBoardStore((s) => s.rerollAll);
   const startMine = useBoardStore((s) => s.startMine);
+  const storedCritter = useBoardStore((s) => s.critter);
+  const rerollPet = useBoardStore((s) => s.rerollCritter);
   const shareError = useBoardStore((s) => s.shareError);
   const dismissShareError = useBoardStore((s) => s.dismissShareError);
   const undo = useBoardStore((s) => s.undo);
@@ -119,6 +123,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const filled = filledCount(cells);
   const marked = markedCount(done);
   const total = editableCount(grid);
+  const critterId = critterFor(name, storedCritter);
 
   const onRandom = () => {
     if (vacancies === 0) {
@@ -299,7 +304,15 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             </button>
           )}
           {hydrated && !readOnly ? (
-            <label className="board-lockup-tag">
+            <div className="board-lockup-tag">
+              {critterId ? (
+                <CritterAvatar
+                  key="pet"
+                  id={critterId}
+                  ink={resolvedBg.ink}
+                  onReroll={rerollPet}
+                />
+              ) : null}
               <input
                 className="name-input"
                 value={name}
@@ -308,9 +321,14 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
                 placeholder={copy.namePlaceholder}
                 onChange={(e) => setName(e.target.value)}
               />
-            </label>
+            </div>
           ) : name ? (
-            <p className="board-lockup-tag">{name}</p>
+            <p className="board-lockup-tag">
+              {critterId ? (
+                <CritterAvatar key="pet" id={critterId} ink={resolvedBg.ink} />
+              ) : null}
+              {name}
+            </p>
           ) : readOnly ? null : (
             <p className="board-lockup-tag is-empty">{copy.namePlaceholder}</p>
           )}

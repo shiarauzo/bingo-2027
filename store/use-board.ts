@@ -24,6 +24,7 @@ import {
   snapshotBoard,
 } from "@/lib/board";
 import type { BackgroundState } from "@/lib/backgrounds";
+import { type CritterId, critterFor, rerollCritter } from "@/lib/critters";
 import { goalsFor } from "@/lib/goals";
 import { readShareLocation } from "@/lib/share";
 import { useLocaleStore } from "./use-locale";
@@ -52,6 +53,8 @@ type Store = BoardState & {
   setTheme: (theme: ThemeId) => void;
   setFont: (font: FontId) => void;
   setBackground: (background: BackgroundState) => void;
+  setCritter: (critter: CritterId | undefined) => void;
+  rerollCritter: () => void;
   setGrid: (grid: GridSize) => void;
   setMode: (mode: Mode) => void;
   startMine: () => void;
@@ -71,6 +74,7 @@ function persist(board: BoardState, readOnly: boolean) {
     font: board.font,
     background: board.background,
     accentLocked: board.accentLocked,
+    critter: board.critter,
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -268,6 +272,19 @@ export const useBoardStore = create<Store>((set, get) => ({
   setBackground: (background) => {
     if (get().readOnly) return;
     set({ background, accentLocked: false });
+    persist({ ...get() }, false);
+  },
+  setCritter: (critter) => {
+    if (get().readOnly) return;
+    set({ critter });
+    persist({ ...get() }, false);
+  },
+  rerollCritter: () => {
+    if (get().readOnly) return;
+    const name = get().name;
+    const current = critterFor(name, get().critter);
+    if (!current) return;
+    set({ critter: rerollCritter(current) });
     persist({ ...get() }, false);
   },
   setGrid: (grid) => {

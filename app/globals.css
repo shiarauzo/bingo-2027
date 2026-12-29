@@ -230,13 +230,53 @@ select {
 .board-lockup-tag {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   transform: rotate(3deg);
-  padding: 3px 12px;
+  padding: 3px 12px 3px 8px;
   border: 1.5px dashed color-mix(in srgb, currentColor 42%, transparent);
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
+}
+
+.board-lockup-tag:not(:has(.critter)) {
+  padding: 3px 12px;
+}
+
+.critter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  animation: critter-in 200ms var(--ease-out) both;
+}
+
+span.critter {
+  cursor: default;
+}
+
+.critter-svg {
+  display: block;
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+@keyframes critter-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .board-lockup-tag.is-empty {
@@ -420,7 +460,9 @@ select {
 
 .board-head .name-input {
   margin: 0;
-  min-width: 14ch;
+  min-width: 12ch;
+  width: auto;
+  text-align: left;
   font-size: 13px;
 }
 
@@ -1697,6 +1739,10 @@ select {
 
   .land-copy,
   .land-showcase {
+    animation: none;
+  }
+
+  .critter {
     animation: none;
   }
 }

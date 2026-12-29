@@ -12,6 +12,13 @@ import {
   isCenter,
   type BoardState,
 } from "./board";
+import {
+  CRITTER_SIZE,
+  type CritterId,
+  critterFor,
+  critterPalette,
+  critterPixels,
+} from "./critters";
 import { canvasMeasure, wrapLines } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
@@ -214,6 +221,31 @@ function layoutFor(preset: WallpaperPreset): Layout {
   }
 }
 
+function drawCritter(
+  ctx: CanvasRenderingContext2D,
+  id: CritterId,
+  ink: "dark" | "light",
+  x: number,
+  y: number,
+  size: number,
+) {
+  const pixels = critterPixels(id);
+  const palette = critterPalette(id, ink);
+  const cell = size / CRITTER_SIZE;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  for (const pixel of pixels) {
+    ctx.fillStyle = palette[pixel.c];
+    ctx.fillRect(
+      x + pixel.x * cell,
+      y + pixel.y * cell,
+      cell + 0.02,
+      cell + 0.02,
+    );
+  }
+  ctx.restore();
+}
+
 function drawTitleLockup(
   ctx: CanvasRenderingContext2D,
   title: string,
@@ -223,6 +255,8 @@ function drawTitleLockup(
   sizes: { title: number; name: number },
   colors: { text: string; muted: string },
   family: string,
+  ink: "dark" | "light",
+  critter: CritterId | null,
 ): number {
   const pieces = titlePieces(title);
   const gap = sizes.title * 0.18;
@@ -274,8 +308,11 @@ function drawTitleLockup(
     const tw = ctx.measureText(handle).width;
     const padX = sizes.name * 0.7;
     const padY = sizes.name * 0.38;
-    const tagW = tw + padX * 2;
-    const tagH = sizes.name + padY * 2;
+    const petSize = sizes.name * 1.15;
+    const petGap = sizes.name * 0.32;
+    const hasPet = Boolean(critter);
+    const tagW = tw + padX * 2 + (hasPet ? petSize + petGap : 0);
+    const tagH = Math.max(sizes.name + padY * 2, hasPet ? petSize + padY : 0);
     const tagY = next + 8;
     ctx.save();
     ctx.translate(cx, tagY + tagH / 2);
@@ -287,9 +324,22 @@ function drawTitleLockup(
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = colors.muted;
-    ctx.textAlign = "center";
+    ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(handle, 0, 1);
+    const contentX = -tagW / 2 + padX * 0.85;
+    if (critter) {
+      drawCritter(
+        ctx,
+        critter,
+        ink,
+        contentX,
+        -petSize / 2,
+        petSize,
+      );
+      ctx.fillText(handle, contentX + petSize + petGap, 1);
+    } else {
+      ctx.fillText(handle, contentX, 1);
+    }
     ctx.restore();
     next = tagY + tagH + 28;
   } else {
@@ -361,6 +411,8 @@ export async function renderWallpaper(
     { title: L.titleSize, name: L.nameSize },
     { text: titleColor, muted: mutedColor },
     `${ui}, ui-sans-serif, sans-serif`,
+    resolvedBg.ink,
+    critterFor(board.name, board.critter),
   );
 
   const boardX = (preset.width - boardSize) / 2;

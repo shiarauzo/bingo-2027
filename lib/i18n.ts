@@ -89,6 +89,7 @@ export type Copy = {
   titleAria: string;
   nameAria: string;
   namePlaceholder: string;
+  critterReroll: (label: string) => string;
   noEmpty: string;
   filledToast: (n: number) => string;
   newGoals: string;
@@ -245,6 +246,7 @@ export const COPY: Record<Locale, Copy> = {
     titleAria: "Título del bingo",
     nameAria: "Nombre o handle, opcional",
     namePlaceholder: "tu nombre o @handle",
+    critterReroll: (label) => `Cambiar animal, ahora ${label}`,
     noEmpty: "No hay casillas vacías",
     filledToast: (n) => (n === 1 ? "Llené 1 casilla" : `Llené ${n} casillas`),
     newGoals: "Nuevas metas",
@@ -399,6 +401,7 @@ export const COPY: Record<Locale, Copy> = {
     titleAria: "Bingo title",
     nameAria: "Name or handle, optional",
     namePlaceholder: "your name or @handle",
+    critterReroll: (label) => `Change animal, currently ${label}`,
     noEmpty: "No empty squares",
     filledToast: (n) => (n === 1 ? "Filled 1 square" : `Filled ${n} squares`),
     newGoals: "New goals",

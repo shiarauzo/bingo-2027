@@ -36,6 +36,13 @@ import {
 } from "./backgrounds";
 import { KOFI_URL } from "./kofi";
 import {
+  CRITTER_IDS,
+  critterFor,
+  critterFromName,
+  critterPixels,
+  sanitizeCritter,
+} from "./critters";
+import {
   decodeBoard,
   encodeBoard,
   hashForBoard,
@@ -224,6 +231,17 @@ describe("share round-trip", () => {
     expect(restored?.locked[3]).toBe(true);
     expect(restored?.cells[CENTER_INDEX]).toBe("");
     expect(restored?.done[CENTER_INDEX]).toBe(true);
+    expect(restored?.critter).toBe(critterFromName("@vale"));
+  });
+
+  it("keeps a rerolled critter in the share payload", () => {
+    const board = defaultBoard();
+    board.name = "@vale";
+    const hashed = critterFromName("@vale");
+    const other = CRITTER_IDS.find((id) => id !== hashed)!;
+    board.critter = other;
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored?.critter).toBe(other);
   });
 
   it("survives the URL hash", () => {
@@ -546,6 +564,25 @@ describe("backgrounds", () => {
       kind: "fluid",
       id: "carbon",
     });
+  });
+});
+
+describe("pixel critters", () => {
+  it("picks the same animal for the same handle", () => {
+    expect(critterFromName("@shiara")).toBe(critterFromName(" @Shiara "));
+    expect(critterFor("", undefined)).toBeNull();
+    expect(sanitizeCritter("dragon")).toBeUndefined();
+    expect(sanitizeCritter("fox")).toBe("fox");
+  });
+
+  it("draws every sprite on the 16 grid", () => {
+    for (const id of CRITTER_IDS) {
+      const pixels = critterPixels(id);
+      expect(pixels.length).toBeGreaterThan(8);
+      expect(pixels.every((p) => p.x >= 0 && p.x < 16 && p.y >= 0 && p.y < 16)).toBe(
+        true,
+      );
+    }
   });
 });
 

@@ -3,6 +3,7 @@ import {
   defaultBackground,
   sanitizeBackground,
 } from "./backgrounds";
+import { type CritterId, critterFor, sanitizeCritter } from "./critters";
 import { GOALS_ES } from "./goals";
 
 export type GridSize = 4 | 5;
@@ -94,6 +95,7 @@ export type BoardState = {
   font: FontId;
   background: BackgroundState;
   accentLocked: boolean;
+  critter?: CritterId;
 };
 
 export type Rng = () => number;
@@ -129,6 +131,7 @@ export function defaultBoard(): BoardState {
     font: "bricolage",
     background: defaultBackground(),
     accentLocked: false,
+    critter: undefined,
   };
 }
 
@@ -359,6 +362,7 @@ export function packBoard(board: BoardState): BoardState {
     font: board.font,
     background: board.background,
     accentLocked: board.accentLocked,
+    critter: critterFor(board.name, board.critter) ?? undefined,
   });
   if (!packed) throw new Error("Invalid board");
   return packed;
@@ -403,5 +407,6 @@ export function sanitizeBoard(raw: unknown): BoardState | null {
     font,
     background: sanitizeBackground(data.background),
     accentLocked: Boolean(data.accentLocked),
+    critter: sanitizeCritter(data.critter),
   };
 }
