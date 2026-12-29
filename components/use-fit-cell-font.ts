@@ -16,16 +16,23 @@ export function useFitCellFont(
     if (!el) return;
 
     const run = () => {
-      const width = Math.max(8, el.clientWidth - 2);
+      const node =
+        el.querySelector<HTMLElement>(".cell-text, textarea") ?? el;
+      const style = getComputedStyle(node);
+      const padX =
+        (parseFloat(style.paddingLeft) || 0) +
+        (parseFloat(style.paddingRight) || 0);
+      const width = Math.max(8, node.clientWidth - padX - 2);
       const compact = width < 72;
       const maxSize = grid === 4 ? (compact ? 12 : 15) : compact ? 10 : 13;
-      const family = getComputedStyle(el).fontFamily || "sans-serif";
+      const family = style.fontFamily || "sans-serif";
+      const weight = parseInt(style.fontWeight, 10) || 500;
       const next = fitCellFont({
         text,
         maxWidth: width,
         minSize: 8,
         maxSize,
-        measureAt: browserMeasure(family, 500),
+        measureAt: browserMeasure(family, weight),
       });
       setFontSize(next.fontSize);
       setTight(next.tight);
