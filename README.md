@@ -2,11 +2,11 @@
 
 Arma un bingo de metas 4×4 o 5×5, márcalo durante el año, compártelo y descárgalo de fondo.
 
-[![En vivo](https://img.shields.io/badge/en_vivo-bingo--2027--seven.vercel.app-1C1916?style=flat-square)](https://bingo-2027-seven.vercel.app)
+[![En vivo](https://img.shields.io/badge/en_vivo-mybingo27.vercel.app-1C1916?style=flat-square)](https://mybingo27.vercel.app)
 
 En 5×5 la casilla del centro es Libre. En 4×4 las 16 son tuyas. Las escribes tú, o las llena Aleatorio.
 
-La portada está en [/](https://bingo-2027-seven.vercel.app). El editor está en [/crear](https://bingo-2027-seven.vercel.app/crear). Un enlace corto (`/b/ab3dk2p`) abre el bingo. Los viejos `#b=` y `?b=` siguen abriendo.
+La portada está en [/](https://mybingo27.vercel.app). El editor está en [/crear](https://mybingo27.vercel.app/crear). Un enlace corto (`/b/ab3dk2p`) abre el bingo. Los viejos `#b=` y `?b=` siguen abriendo.
 
 English and Spanish. If the browser starts with `es`, you get Spanish. Everyone else gets English, ready for Product Hunt. Switch with **EN / ES** in the nav or the `⋯` menu. Random fills goals in the language you are using.
 
@@ -74,7 +74,7 @@ npm run typecheck
 npm run build
 ```
 
-Los tableros compartidos viven en Vercel Blob, con un id corto. La producción está en [bingo-2027-seven.vercel.app](https://bingo-2027-seven.vercel.app).
+Los tableros compartidos viven en Vercel Blob, con un id corto. La producción está en [mybingo27.vercel.app](https://mybingo27.vercel.app). `bingo-2027-seven.vercel.app` redirige ahí. La URL canónica sale de `SITE_URL` (`NEXT_PUBLIC_SITE_URL` si la pones).
 
 ## Analytics
 

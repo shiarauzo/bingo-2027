@@ -9,7 +9,7 @@ import {
   critterPixels,
 } from "./critters";
 import { approxMeasure, layoutCellText } from "./fit-text";
-import { SITE } from "./site";
+import { SITE_URL } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
 
@@ -534,7 +534,7 @@ function ogCellLayout(text: string, cell: number) {
 }
 
 function shareHost(id?: string) {
-  const host = SITE.replace(/^https?:\/\//, "");
+  const host = SITE_URL.replace(/^https?:\/\//, "");
   return id ? `${host}/b/${id}` : host;
 }
 

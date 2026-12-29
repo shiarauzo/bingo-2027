@@ -4,11 +4,11 @@ import { publicUrl } from "./public-url";
 describe("publicUrl", () => {
   it("drops hash payloads and packed board query params", () => {
     expect(
-      publicUrl("https://bingo-2027-seven.vercel.app/crear#b=secret"),
-    ).toBe("https://bingo-2027-seven.vercel.app/crear");
+      publicUrl("https://mybingo27.vercel.app/crear#b=secret"),
+    ).toBe("https://mybingo27.vercel.app/crear");
     expect(
-      publicUrl("https://bingo-2027-seven.vercel.app/?b=packed&ref=producthunt"),
-    ).toBe("https://bingo-2027-seven.vercel.app/?ref=producthunt");
+      publicUrl("https://mybingo27.vercel.app/?b=packed&ref=producthunt"),
+    ).toBe("https://mybingo27.vercel.app/?ref=producthunt");
   });
 
   it("keeps ref and UTM", () => {

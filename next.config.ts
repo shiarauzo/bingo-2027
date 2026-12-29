@@ -22,6 +22,22 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/opengraph-image",
+        destination: "/og",
+      },
+      {
+        source: "/twitter-image",
+        destination: "/og",
+      },
+      {
+        source: "/b/:id/opengraph-image",
+        destination: "/b/:id/og",
+      },
+      {
+        source: "/b/:id/twitter-image",
+        destination: "/b/:id/og",
+      },
+      {
         source: "/ingest/static/:path*",
         destination: `${POSTHOG_ASSETS}/static/:path*`,
       },

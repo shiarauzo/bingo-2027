@@ -1,6 +1,6 @@
 import { loadBoard, saveBoard } from "@/lib/boards";
 import { sanitizeBoard } from "@/lib/board";
-import { publicOrigin } from "@/lib/site";
+import { boardUrl } from "@/lib/site";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const board = sanitizeBoard(body);
   if (!board) return Response.json({ error: "bad" }, { status: 400 });
   const id = await saveBoard(board);
-  const url = `${publicOrigin(request.url)}/b/${id}`;
+  const url = boardUrl(id);
   return Response.json({ id, url });
 }
 
