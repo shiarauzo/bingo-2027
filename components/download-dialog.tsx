@@ -14,6 +14,7 @@ import {
   WALLPAPER_PRESETS,
   getPreset,
   renderWallpaper,
+  stampStickersOnBlob,
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
@@ -238,24 +239,35 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
   const add = useStickerStore((s) => s.add);
   const [format, setFormat] = useState<WallpaperPresetId>("phone");
   const [preview, setPreview] = useState("");
-  const exportCache = useCachedExport(format, open);
+  const [cached, setCached] = useState<{ key: string; blob: Blob } | null>(
+    null,
+  );
+  const key = open ? exportKey(format) : "";
+  const exportReady = Boolean(open && cached && cached.key === key);
 
   useEffect(() => {
     if (!open) return;
     let live = true;
-    const url = preview;
-    renderWallpaper(board, format, { stickers: [] }).then((blob) => {
+    const run = async () => {
+      const stickers = extras(format).stickers;
+      const boardPng = await renderWallpaper(board, format, { stickers: [] });
       if (!live) return;
-      const next = URL.createObjectURL(blob);
-      setPreview(next);
-      if (url) URL.revokeObjectURL(url);
-    });
+      const next = URL.createObjectURL(boardPng);
+      setPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return next;
+      });
+      const png = stickers.length
+        ? await stampStickersOnBlob(boardPng, format, stickers)
+        : boardPng;
+      if (!live) return;
+      setCached({ key, blob: png });
+    };
+    void run();
     return () => {
       live = false;
     };
-    // Stickers overlay the preview; only rerender the board image.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, format, board.cells, board.theme, board.background, board.title, board.name, board.grid, board.done]);
+  }, [open, key, format, board]);
 
   useEffect(() => {
     return () => {
@@ -264,7 +276,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
   }, [preview]);
 
   const save = (id: WallpaperPresetId) => {
-    void deliver(id, exportCache.blob(), copy);
+    void deliver(id, cached && cached.key === key ? cached.blob : null, copy);
   };
 
   return (
@@ -351,7 +363,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
           <button
             type="button"
             className="btn btn-primary"
-            disabled={!exportCache.ready}
+            disabled={!exportReady}
             onClick={() => save(format)}
           >
             {copy.download} {copy[WALL_LABEL[format]]}

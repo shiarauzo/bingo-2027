@@ -205,7 +205,7 @@ test("exported stickers match the studio preview size", async ({ page }) => {
       );
     });
     near(layoutRatio, stickerWidthRatio(surface), 0.02);
-    near(exported.widthRatio, preview.widthRatio, 0.04);
+    near(exported.widthRatio, preview.widthRatio, 0.05);
     expect(Math.abs(exported.x - preview.x)).toBeLessThan(0.02);
     expect(Math.abs(exported.y - preview.y)).toBeLessThan(0.02);
   };

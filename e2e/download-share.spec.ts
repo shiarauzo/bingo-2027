@@ -35,6 +35,13 @@ test("mobile download shares a PNG so it can go to Photos", async ({
   await page.locator(".dl-btn").click();
   const sheet = page.locator(".download-studio");
   await expect(sheet).toBeVisible();
+  const img = sheet.locator(".sticker-stage-img");
+  await expect(img).toBeVisible({ timeout: 20_000 });
+  await expect
+    .poll(async () => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
+      timeout: 20_000,
+    })
+    .toBeGreaterThan(100);
   const btn = sheet.getByRole("button", { name: "Download Phone" });
   await expect(btn).toBeEnabled({ timeout: 20_000 });
   await btn.click();
