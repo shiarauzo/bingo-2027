@@ -457,12 +457,12 @@ button.lp-cell:active {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.2;
+  line-height: 1.15;
   overflow-wrap: normal;
-  word-break: normal;
+  word-break: keep-all;
   hyphens: none;
   -webkit-hyphens: none;
-  white-space: pre-wrap;
+  white-space: normal;
 }
 
 .lp-board[data-grid="5"] .lp-cell-text {
@@ -640,13 +640,18 @@ button.lp-cell:active {
     padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
 
+  .lp-card-chrome {
+    padding: 16px 12px 12px;
+  }
+
   .lp-cell {
-    padding: 11px 8px;
+    padding: 5px 3px;
   }
 
   .lp-cell-text,
-  .lp-board[data-grid="4"] .lp-cell-text {
-    font-size: 12px;
+  .lp-board[data-grid="4"] .lp-cell-text,
+  .lp-board[data-grid="5"] .lp-cell-text {
+    font-size: 8.5px;
   }
 }
 
