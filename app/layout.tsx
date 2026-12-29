@@ -21,7 +21,7 @@ const inter = Inter({
 const tight = Inter_Tight({
   variable: "--font-tight",
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const jakarta = Plus_Jakarta_Sans({

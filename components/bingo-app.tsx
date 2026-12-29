@@ -3,16 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
-import {
-  accentVars,
-  resolveBackground,
-  resolvedAccent,
-} from "@/lib/backgrounds";
+import { accentForBackground, accentVars } from "@/lib/backgrounds";
+import { chromeForBackground, chromeVars, textOn } from "@/lib/contrast";
 import { critterFor } from "@/lib/critters";
 import {
   asGrid,
-  completedLines,
-  editableCount,
   emptyCount,
   filledCount,
   markedCount,
@@ -21,15 +16,15 @@ import {
 import { defaultTitle, isDefaultTitle } from "@/lib/i18n";
 import { toastUndo } from "@/lib/undo-toast";
 import { THEMES, getFont, themeVars } from "@/lib/themes";
+import { KofiFoot } from "./kofi-foot";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 import { BingoBurst } from "./bingo-burst";
 import { BingoGrid } from "./bingo-grid";
 import { CellEditor } from "./cell-editor";
 import { ClearDialog } from "./clear-dialog";
-import { DownloadDialog } from "./download-dialog";
 import { AppBackground } from "./fluid-bg";
-import { IconDownload, IconShare } from "./icons";
+import { IconShare } from "./icons";
 import { BoardLockup } from "./board-title";
 import { CritterAvatar } from "./critter";
 import { Mark, Wordmark } from "./mark";
@@ -43,7 +38,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const theme = useBoardStore((s) => s.theme);
   const font = useBoardStore((s) => s.font);
   const background = useBoardStore((s) => s.background);
-  const accentLocked = useBoardStore((s) => s.accentLocked);
   const mode = useBoardStore((s) => s.mode);
   const readOnly = useBoardStore((s) => s.readOnly);
   const done = useBoardStore((s) => s.done);
@@ -66,7 +60,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const undo = useBoardStore((s) => s.undo);
   const copy = useCopy();
   const [shareOpen, setShareOpen] = useState(false);
-  const [downloadOpen, setDownloadOpen] = useState(false);
   const [clearOpen, setClearOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -112,17 +105,12 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
 
   const themeDef = THEMES.find((t) => t.id === theme) ?? THEMES[0];
   const fontDef = getFont(font);
-  const resolvedBg = resolveBackground(background);
-  const tone = resolvedAccent(background, accentLocked, {
-    free: themeDef.free,
-    freeText: themeDef.freeText,
-    accent: themeDef.accent,
-  });
-  const bingoLines = completedLines(done);
+  const chrome = chromeForBackground(background);
+  const rawTone = accentForBackground(background);
+  const tone = { ...rawTone, freeText: textOn(rawTone.free) };
   const vacancies = emptyCount(cells);
   const filled = filledCount(cells);
   const marked = markedCount(done);
-  const total = editableCount(grid);
   const critterId = critterFor(name, storedCritter);
 
   const onRandom = () => {
@@ -154,30 +142,19 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   return (
     <div
       className={`app${readOnly ? " is-shared" : ""}`}
+      data-mode={mode}
       data-theme={theme}
       data-font={font}
       data-grid={grid}
-      data-ink={resolvedBg.ink}
-      data-glass={resolvedBg.glass ? "true" : "false"}
+      data-ink={chrome.ink}
+      data-glass={chrome.glass ? "true" : "false"}
       style={
         {
           ...themeVars(themeDef),
           ...accentVars(tone),
-          ...(resolvedBg.ink === "light"
-            ? {
-                "--text": "#F4EFE6",
-                "--muted": "#C8C2B8",
-                "--surface": "#1B1A17",
-                "--line": "rgba(255,255,255,0.16)",
-                "--bg": "#11100E",
-              }
-            : {}),
+          ...chromeVars(chrome),
           "--board-font": `var(${fontDef.cssVar})`,
-          "--scene":
-            resolvedBg.color ??
-            resolvedBg.fluid?.base ??
-            resolvedBg.gradient?.base ??
-            themeDef.bg,
+          "--scene": chrome.bg,
           background: "transparent",
         } as CSSProperties
       }
@@ -205,30 +182,13 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             <Wordmark />
           </Link>
           <div className="top-actions">
-            {mode === "check" ? (
-              <button
-                type="button"
-                className="btn mode-pill"
-                onClick={() => setMode("edit")}
-              >
-                {copy.mark} {marked}/{total}
-              </button>
-            ) : null}
             <button
               type="button"
-              className="btn"
+              className="btn btn-primary"
               onClick={() => setShareOpen(true)}
             >
               <IconShare size={16} />
               {copy.share}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setDownloadOpen(true)}
-            >
-              <IconDownload size={16} />
-              {copy.download}
             </button>
             <MoreMenu
               open={moreOpen}
@@ -309,24 +269,28 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
                 <CritterAvatar
                   key="pet"
                   id={critterId}
-                  ink={resolvedBg.ink}
+                  ink={chrome.ink}
                   onReroll={rerollPet}
                 />
               ) : null}
-              <input
-                className="name-input"
-                value={name}
-                maxLength={40}
-                size={Math.max(8, (name || copy.namePlaceholder).length)}
-                aria-label={copy.nameAria}
-                placeholder={copy.namePlaceholder}
-                onChange={(e) => setName(e.target.value)}
-              />
+              <span
+                className="name-grow"
+                data-value={name || copy.namePlaceholder}
+              >
+                <input
+                  className="name-input"
+                  value={name}
+                  maxLength={40}
+                  aria-label={copy.nameAria}
+                  placeholder={copy.namePlaceholder}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </span>
             </div>
           ) : name ? (
             <p className="board-lockup-tag">
               {critterId ? (
-                <CritterAvatar key="pet" id={critterId} ink={resolvedBg.ink} />
+                <CritterAvatar key="pet" id={critterId} ink={chrome.ink} />
               ) : null}
               {name}
             </p>
@@ -335,29 +299,27 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
           )}
         </div>
 
-        <BingoGrid onEditCell={setCellIndex} />
+        <div className="board-stage">
+          <BingoBurst
+            done={done}
+            ready={hydrated}
+            background={background}
+            theme={themeDef}
+          />
+          <BingoGrid onEditCell={setCellIndex} />
+        </div>
 
         <p
-          className={`bingo-status ${bingoLines.length ? "glass" : "muted"} ${
-            bingoLines.length === 0 && (readOnly || mode !== "check")
-              ? "is-blank"
-              : ""
+          className={`bingo-status muted ${
+            mode === "check" && !readOnly ? "" : "is-blank"
           }`}
-          aria-live="polite"
         >
-          {bingoLines.length === 1
-            ? copy.bingo
-            : bingoLines.length > 1
-              ? copy.lines(bingoLines.length)
-              : mode === "check" && !readOnly
-                ? copy.markHint
-                : "\u00a0"}
+          {mode === "check" && !readOnly ? copy.markHint : "\u00a0"}
         </p>
+        <KofiFoot />
       </main>
 
-      <BingoBurst lines={bingoLines.length} ready={hydrated} />
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
-      <DownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
       <ClearDialog open={clearOpen} onOpenChange={setClearOpen} />
       <CellEditor index={cellIndex} onIndexChange={setCellIndex} />
     </div>

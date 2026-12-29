@@ -1,32 +1,26 @@
 "use client";
 
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { browserMeasure, fitCellFont } from "@/lib/fit-text";
 
-export function useFitCellFont(
-  text: string,
-  areaRef: RefObject<HTMLElement | null>,
-  grid: 4 | 5,
-) {
-  const [fontSize, setFontSize] = useState<number>();
+export function useFitCellFont(text: string, grid: 4 | 5) {
+  const fallback = grid === 4 ? 15 : 13;
+  const [fontSize, setFontSize] = useState(fallback);
   const [tight, setTight] = useState(false);
+  const node = useRef<HTMLElement | null>(null);
 
-  useLayoutEffect(() => {
-    const el = areaRef.current;
-    if (!el) return;
-
-    const run = () => {
-      const node =
-        el.querySelector<HTMLElement>(".cell-text, textarea") ?? el;
-      const style = getComputedStyle(node);
-      const padX =
-        (parseFloat(style.paddingLeft) || 0) +
-        (parseFloat(style.paddingRight) || 0);
-      const width = Math.max(8, node.clientWidth - padX - 2);
+  const fit = useCallback(
+    (el: HTMLElement | null) => {
+      node.current = el;
+      if (!el) return;
+      const cell = el.closest(".cell") as HTMLElement | null;
+      const box = cell ?? el;
+      const width = Math.max(8, el.clientWidth);
+      if (width < 4) return;
       const compact = width < 72;
       const maxSize = grid === 4 ? (compact ? 12 : 15) : compact ? 10 : 13;
-      const family = style.fontFamily || "sans-serif";
-      const weight = parseInt(style.fontWeight, 10) || 500;
+      const family = getComputedStyle(box).fontFamily || "sans-serif";
+      const weight = parseInt(getComputedStyle(box).fontWeight, 10) || 500;
       const next = fitCellFont({
         text,
         maxWidth: width,
@@ -36,13 +30,20 @@ export function useFitCellFont(
       });
       setFontSize(next.fontSize);
       setTight(next.tight);
-    };
+    },
+    [text, grid],
+  );
 
-    run();
-    const ro = new ResizeObserver(run);
+  useLayoutEffect(() => {
+    fit(node.current);
+    const el = node.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => fit(node.current));
     ro.observe(el);
+    const cell = el.closest(".cell");
+    if (cell) ro.observe(cell);
     return () => ro.disconnect();
-  }, [text, grid, areaRef]);
+  }, [fit]);
 
-  return { fontSize, tight };
+  return { fontSize, tight, areaRef: fit };
 }

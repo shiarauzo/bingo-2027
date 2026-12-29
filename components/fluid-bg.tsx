@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type BackgroundState,
   drawBackground,
@@ -8,7 +8,15 @@ import {
   setFluidTime,
 } from "@/lib/backgrounds";
 
-export function AppBackground({ background }: { background: BackgroundState }) {
+function sameBackground(a: BackgroundState, b: BackgroundState) {
+  return (
+    a.kind === b.kind &&
+    a.id === b.id &&
+    (a.colors ?? []).join() === (b.colors ?? []).join()
+  );
+}
+
+function SceneCanvas({ background }: { background: BackgroundState }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -72,9 +80,90 @@ export function AppBackground({ background }: { background: BackgroundState }) {
     };
   }, [background]);
 
+  return <canvas ref={canvasRef} className="scene-fill" />;
+}
+
+type Layer = { key: number; background: BackgroundState };
+
+function SceneLayer({
+  background,
+  enter,
+  onEntered,
+}: {
+  background: BackgroundState;
+  enter: boolean;
+  onEntered: () => void;
+}) {
+  const nodeRef = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(!enter);
+
+  useEffect(() => {
+    if (!enter) return;
+    const id = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setOn(true));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [enter]);
+
+  useEffect(() => {
+    const el = nodeRef.current;
+    if (!el || !enter) return;
+    const done = (event: TransitionEvent) => {
+      if (event.target !== el) return;
+      if (event.propertyName !== "opacity") return;
+      onEntered();
+    };
+    el.addEventListener("transitionend", done);
+    return () => el.removeEventListener("transitionend", done);
+  }, [enter, onEntered]);
+
+  return (
+    <div
+      ref={nodeRef}
+      className={`scene-layer${enter ? " is-enter" : ""}${on ? " is-on" : ""}`}
+    >
+      <SceneCanvas background={background} />
+    </div>
+  );
+}
+
+export function AppBackground({ background }: { background: BackgroundState }) {
+  const seq = useRef(0);
+  const [layers, setLayers] = useState<Layer[]>(() => [
+    { key: 0, background },
+  ]);
+
+  useEffect(() => {
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    setLayers((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && sameBackground(last.background, background)) return prev;
+      if (reduce) return [{ key: last?.key ?? 0, background }];
+      const next = [...prev, { key: ++seq.current, background }];
+      return next.length > 3 ? next.slice(-3) : next;
+    });
+  }, [background]);
+
+  const settle = (key: number) => {
+    setLayers((prev) => {
+      const i = prev.findIndex((layer) => layer.key === key);
+      if (i <= 0) return prev;
+      return prev.slice(i);
+    });
+  };
+
   return (
     <div className="scene" aria-hidden="true">
-      <canvas ref={canvasRef} className="scene-fill" />
+      {layers.map((layer, i) => (
+        <SceneLayer
+          key={layer.key}
+          background={layer.background}
+          enter={i > 0}
+          onEntered={() => settle(layer.key)}
+        />
+      ))}
     </div>
   );
 }

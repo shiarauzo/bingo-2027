@@ -1,5 +1,6 @@
 import { asGrid, isCenter, type BoardState } from "./board";
-import { resolveBackground, rgba } from "./backgrounds";
+import { accentForBackground, resolveBackground, rgba } from "./backgrounds";
+import { chromeForBackground, textOn } from "./contrast";
 import {
   CRITTER_SIZE,
   type CritterId,
@@ -540,14 +541,17 @@ function shareHost(id?: string) {
 export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
   const theme = getTheme(board.theme);
   const resolved = resolveBackground(board.background);
-  const dark = resolved.ink === "light";
+  const chrome = chromeForBackground(board.background);
+  const rawTone = accentForBackground(board.background);
+  const tone = { ...rawTone, freeText: textOn(rawTone.free) };
+  const dark = chrome.ink === "light";
   const bg =
     resolved.color ??
     resolved.fluid?.base ??
     resolved.gradient?.base ??
     theme.bg;
-  const ink = dark ? "#F4EFE6" : theme.text;
-  const muted = dark ? "#C4BEB4" : theme.muted;
+  const ink = chrome.text;
+  const muted = chrome.muted;
   const grid = asGrid(board.grid);
   const gap = grid === 4 ? 10 : 8;
   const cell = grid === 4 ? 122 : 96;
@@ -656,7 +660,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
               fontWeight: 600,
             }}
           >
-            {pet ? <OgCritter id={pet} ink={resolved.ink} size={22} /> : null}
+            {pet ? <OgCritter id={pet} ink={resolved.ink} size={16} /> : null}
             {board.name.trim()}
           </div>
         ) : null}
@@ -710,22 +714,22 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                       height: cell,
                       borderRadius: 12,
                       background: free
-                        ? theme.free
+                        ? tone.free
                         : done
                           ? theme.done
                           : emptyFill,
                       border: free || done ? "0px solid transparent" : `1px solid ${emptyLine}`,
                       color: free
-                        ? theme.freeText
+                        ? tone.freeText
                         : done
                           ? theme.doneText
-                          : ink,
+                          : chrome.cellText,
                       fontSize: free ? Math.max(13, Math.round(cell * 0.14)) : layout.fontSize,
                       fontWeight: 700,
                       fontFamily: "Bricolage Grotesque",
                       letterSpacing: "-0.03em",
                       textAlign: "center",
-                      padding: done ? "16px 6px 8px" : "8px 6px",
+                      padding: "8px 6px",
                       flexDirection: "column",
                       gap: free ? 2 : 0,
                       position: "relative",
@@ -751,7 +755,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                         <CheckSvg color={theme.done} size={10} />
                       </div>
                     ) : null}
-                    {free ? <StarSvg color={theme.freeText} size={14} /> : null}
+                    {free ? <StarSvg color={tone.freeText} size={14} /> : null}
                     <div
                       style={{
                         display: "flex",

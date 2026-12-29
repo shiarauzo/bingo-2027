@@ -29,7 +29,7 @@ const WALL_LABEL: Record<WallpaperPresetId, "wallPhone" | "wallDesktop" | "wallP
   story: "wallStory",
 };
 
-export function DownloadDialog({ open, onOpenChange }: Props) {
+export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
   const board = useBoardStore((s) => s);
   const copy = useCopy();
 
@@ -42,28 +42,55 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
     }
   };
 
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={copy.downloadTitle}>
-      <p className="dialog-copy">{copy.downloadBody}</p>
-      <div className="download-grid">
-        {WALLPAPER_PRESETS.map((preset) => (
+  if (compact) {
+    const chips = WALLPAPER_PRESETS.filter(
+      (preset) => preset.id === "phone" || preset.id === "desktop",
+    );
+    return (
+      <div className="download-row">
+        {chips.map((preset) => (
           <button
             key={preset.id}
             type="button"
-            className="download-card"
+            className="download-chip"
             onClick={() => save(preset.id)}
           >
-            <span
-              className="download-shape"
-              style={{ aspectRatio: RATIO[preset.id] }}
-            />
-            <span className="download-label">{copy[WALL_LABEL[preset.id]]}</span>
-            <span className="download-size">
-              {preset.width} × {preset.height}
-            </span>
+            {copy[WALL_LABEL[preset.id]]} {preset.width}×{preset.height}
           </button>
         ))}
       </div>
+    );
+  }
+
+  return (
+    <div className="download-grid">
+      {WALLPAPER_PRESETS.map((preset) => (
+        <button
+          key={preset.id}
+          type="button"
+          className="download-card"
+          onClick={() => save(preset.id)}
+        >
+          <span
+            className="download-shape"
+            style={{ aspectRatio: RATIO[preset.id] }}
+          />
+          <span className="download-label">{copy[WALL_LABEL[preset.id]]}</span>
+          <span className="download-size">
+            {preset.width} × {preset.height}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function DownloadDialog({ open, onOpenChange }: Props) {
+  const copy = useCopy();
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={copy.downloadTitle}>
+      <p className="dialog-copy">{copy.downloadBody}</p>
+      <WallpaperSizes />
     </Sheet>
   );
 }

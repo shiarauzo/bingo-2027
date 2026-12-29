@@ -15,7 +15,7 @@ type SvgProps = {
   size?: number;
 };
 
-export function CritterSvg({ id, ink, size = 22 }: SvgProps) {
+export function CritterSvg({ id, ink, size = 16 }: SvgProps) {
   const pixels = critterPixels(id);
   const palette = critterPalette(id, ink);
   return (
@@ -45,7 +45,7 @@ type Props = SvgProps & {
   onReroll?: () => void;
 };
 
-export function CritterAvatar({ id, ink, size = 22, onReroll }: Props) {
+export function CritterAvatar({ id, ink, size = 16, onReroll }: Props) {
   const copy = useCopy();
   const locale = useLocaleStore((s) => s.locale);
   const label = critterLabel(id, locale);

@@ -1,7 +1,6 @@
 import {
   drawBackground,
   getFluidTime,
-  resolveBackground,
   resolvedAccent,
   rgba,
   type AccentTone,
@@ -19,6 +18,7 @@ import {
   critterPalette,
   critterPixels,
 } from "./critters";
+import { chromeForBackground } from "./contrast";
 import { canvasMeasure, layoutCellText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
@@ -231,17 +231,15 @@ function drawCritter(
 ) {
   const pixels = critterPixels(id);
   const palette = critterPalette(id, ink);
-  const cell = size / CRITTER_SIZE;
+  const cell = Math.max(1, Math.round(size / CRITTER_SIZE));
+  const drawn = cell * CRITTER_SIZE;
+  const ox = x + Math.round((size - drawn) / 2);
+  const oy = y + Math.round((size - drawn) / 2);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   for (const pixel of pixels) {
     ctx.fillStyle = palette[pixel.c];
-    ctx.fillRect(
-      x + pixel.x * cell,
-      y + pixel.y * cell,
-      cell + 0.02,
-      cell + 0.02,
-    );
+    ctx.fillRect(ox + pixel.x * cell, oy + pixel.y * cell, cell, cell);
   }
   ctx.restore();
 }
@@ -308,11 +306,11 @@ function drawTitleLockup(
     const tw = ctx.measureText(handle).width;
     const padX = sizes.name * 0.7;
     const padY = sizes.name * 0.38;
-    const petSize = sizes.name * 1.15;
-    const petGap = sizes.name * 0.32;
+    const petSize = CRITTER_SIZE * Math.max(1, Math.round(sizes.name / CRITTER_SIZE) || 1);
+    const petGap = Math.round(sizes.name * 0.32);
     const hasPet = Boolean(critter);
-    const tagW = tw + padX * 2 + (hasPet ? petSize + petGap : 0);
-    const tagH = Math.max(sizes.name + padY * 2, hasPet ? petSize + padY : 0);
+    const tagW = Math.ceil(tw) + padX * 2 + (hasPet ? petSize + petGap : 0);
+    const tagH = Math.max(sizes.name + padY * 2, hasPet ? petSize + padY : sizes.name + padY * 2);
     const tagY = next + 8;
     ctx.save();
     ctx.translate(cx, tagY + tagH / 2);
@@ -336,9 +334,9 @@ function drawTitleLockup(
         -petSize / 2,
         petSize,
       );
-      ctx.fillText(handle, contentX + petSize + petGap, 1);
+      ctx.fillText(handle, contentX + petSize + petGap, 0);
     } else {
-      ctx.fillText(handle, contentX, 1);
+      ctx.fillText(handle, contentX, 0);
     }
     ctx.restore();
     next = tagY + tagH + 28;
@@ -366,8 +364,8 @@ export async function renderWallpaper(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No se pudo crear el lienzo");
 
-  const resolvedBg = resolveBackground(board.background);
-  const tone = resolvedAccent(board.background, board.accentLocked, {
+  const chrome = chromeForBackground(board.background);
+  const tone = resolvedAccent(board.background, false, {
     free: theme.free,
     freeText: theme.freeText,
     accent: theme.accent,
@@ -380,9 +378,8 @@ export async function renderWallpaper(
     getFluidTime(),
     false,
   );
-  const inkLight = resolvedBg.ink === "light";
-  const titleColor = theme.text;
-  const mutedColor = theme.muted;
+  const titleColor = chrome.text;
+  const mutedColor = chrome.muted;
 
   const L = layoutFor(preset);
   const contentW = preset.width - L.padX * 2;
@@ -411,7 +408,7 @@ export async function renderWallpaper(
     { title: L.titleSize, name: L.nameSize },
     { text: titleColor, muted: mutedColor },
     `${ui}, ui-sans-serif, sans-serif`,
-    resolvedBg.ink,
+    chrome.ink,
     critterFor(board.name, board.critter),
   );
 
@@ -426,8 +423,7 @@ export async function renderWallpaper(
     boardY,
     boardSize,
     L.gap,
-    resolvedBg.glass,
-    inkLight,
+    chrome,
     tone,
   );
 
@@ -449,10 +445,11 @@ function drawBoard(
   y: number,
   size: number,
   gap: number,
-  glass: boolean,
-  inkLight: boolean,
+  chrome: ReturnType<typeof chromeForBackground>,
   tone: AccentTone,
 ) {
+  const glass = chrome.glass;
+  const inkLight = chrome.ink === "light";
   const grid = asGrid(board.grid);
   const n = cellCount(grid);
   const cell = (size - gap * (grid - 1)) / grid;
@@ -476,7 +473,7 @@ function drawBoard(
         ? "rgba(255,255,255,0.18)"
         : "rgba(255,255,255,0.84)";
     } else {
-      ctx.fillStyle = theme.surface;
+      ctx.fillStyle = chrome.cell;
     }
     roundRect(ctx, cx, cy, cell, cell, radius);
     ctx.fill();
@@ -491,7 +488,9 @@ function drawBoard(
         ? inkLight
           ? "rgba(255,255,255,0.32)"
           : "rgba(255,255,255,0.92)"
-        : theme.line;
+        : inkLight
+          ? "rgba(255,255,255,0.16)"
+          : theme.line;
       ctx.lineWidth = Math.max(2, cell * 0.012);
       roundRect(ctx, cx, cy, cell, cell, radius);
       ctx.stroke();
@@ -523,11 +522,7 @@ function drawBoard(
         minSize: Math.max(8, cell * 0.07),
         maxSize: grid === 4 ? cell * 0.155 : cell * 0.132,
       });
-      ctx.fillStyle = done
-        ? theme.doneText
-        : inkLight
-          ? "#ffffff"
-          : "#1e1b2e";
+      ctx.fillStyle = done ? theme.doneText : chrome.cellText;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = `500 ${fontSize}px ${family}`;
@@ -560,8 +555,8 @@ export async function renderBoardPreview(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No se pudo crear el lienzo");
 
-  const resolvedBg = resolveBackground(board.background);
-  const tone = resolvedAccent(board.background, board.accentLocked, {
+  const chrome = chromeForBackground(board.background);
+  const tone = resolvedAccent(board.background, false, {
     free: theme.free,
     freeText: theme.freeText,
     accent: theme.accent,
@@ -580,8 +575,7 @@ export async function renderBoardPreview(
     pad,
     boardSize,
     Math.max(6, boardSize * 0.018),
-    resolvedBg.glass,
-    resolvedBg.ink === "light",
+    chrome,
     tone,
   );
 

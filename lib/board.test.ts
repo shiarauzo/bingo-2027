@@ -26,7 +26,7 @@ import { detectLocale, defaultTitle, isDefaultTitle } from "./i18n";
 import { tweetIntent, whatsappIntent } from "./share-intent";
 import { isShortId, makeShortId } from "./short-id";
 import { splitTitle, titlePieces } from "./title";
-import { FONTS } from "./themes";
+import { FONTS, THEMES, contrastRatio, markTextOn } from "./themes";
 import {
   FLUIDS,
   accentForBackground,
@@ -568,6 +568,23 @@ describe("backgrounds", () => {
   });
 });
 
+describe("board colors", () => {
+  it("paints marked cells the same color as the swatch", () => {
+    expect(THEMES).toHaveLength(6);
+    for (const theme of THEMES) {
+      expect(theme.done).toBe(theme.swatch);
+      expect(theme.doneText).toBe(markTextOn(theme.swatch));
+      expect(
+        contrastRatio(theme.done, theme.doneText),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(THEMES[0]?.swatch).toBe("#1A1A1A");
+    expect(THEMES[1]?.swatch.toLowerCase()).not.toBe("#e0c36a");
+    expect(THEMES[3]?.swatch).toBe("#FF4D9D");
+    expect(THEMES[3]?.done).toBe("#FF4D9D");
+  });
+});
+
 describe("pixel critters", () => {
   it("picks the same animal for the same handle", () => {
     expect(critterFromName("@shiara")).toBe(critterFromName(" @Shiara "));
@@ -583,6 +600,20 @@ describe("pixel critters", () => {
       expect(pixels.every((p) => p.x >= 0 && p.x < 16 && p.y >= 0 && p.y < 16)).toBe(
         true,
       );
+    }
+  });
+
+  it("centers each sprite in the 16 frame", () => {
+    for (const id of CRITTER_IDS) {
+      const pixels = critterPixels(id);
+      const xs = pixels.map((p) => p.x);
+      const ys = pixels.map((p) => p.y);
+      const padLeft = Math.min(...xs);
+      const padRight = 15 - Math.max(...xs);
+      const padTop = Math.min(...ys);
+      const padBottom = 15 - Math.max(...ys);
+      expect(Math.abs(padLeft - padRight)).toBeLessThanOrEqual(1);
+      expect(Math.abs(padTop - padBottom)).toBeLessThanOrEqual(1);
     }
   });
 });
