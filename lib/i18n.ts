@@ -127,6 +127,7 @@ export type Copy = {
   wallPost: string;
   wallStory: string;
   wallpaperSaved: string;
+  wallpaperSavedShare: string;
   wallpaperFail: string;
   theme: string;
   letter: string;
@@ -291,6 +292,7 @@ export const COPY: Record<Locale, Copy> = {
     wallPost: "Post",
     wallStory: "Historia",
     wallpaperSaved: "Wallpaper descargado",
+    wallpaperSavedShare: "Toca “Guardar imagen” para añadirlo a Fotos",
     wallpaperFail: "No se pudo descargar",
     stickers: "Stickers",
     stickersNone: "Sin stickers",
@@ -454,6 +456,7 @@ export const COPY: Record<Locale, Copy> = {
     wallPost: "Post",
     wallStory: "Story",
     wallpaperSaved: "Wallpaper saved",
+    wallpaperSavedShare: "Tap “Save Image” to add it to Photos",
     wallpaperFail: "Couldn’t download",
     stickers: "Stickers",
     stickersNone: "None",

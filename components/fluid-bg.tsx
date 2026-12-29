@@ -33,10 +33,27 @@ function SceneCanvas({ background }: { background: BackgroundState }) {
     const origin = performance.now() - getFluidTime() * 1000;
     let running = true;
 
+    const viewport = () => {
+      const host = canvas.parentElement;
+      const vv = window.visualViewport;
+      const w = Math.max(
+        window.innerWidth,
+        document.documentElement.clientWidth,
+        host?.clientWidth ?? 0,
+        Math.round(vv?.width ?? 0),
+      );
+      const h = Math.max(
+        window.innerHeight,
+        document.documentElement.clientHeight,
+        host?.clientHeight ?? 0,
+        Math.round(vv?.height ?? 0),
+      );
+      return { w, h };
+    };
+
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const { w, h } = viewport();
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       canvas.style.width = `${w}px`;
@@ -47,14 +64,8 @@ function SceneCanvas({ background }: { background: BackgroundState }) {
     const paint = (now: number) => {
       const seconds = animate ? (now - origin) / 1000 : 0;
       if (animate) setFluidTime(seconds);
-      drawBackground(
-        ctx,
-        window.innerWidth,
-        window.innerHeight,
-        background,
-        seconds,
-        animate,
-      );
+      const { w, h } = viewport();
+      drawBackground(ctx, w, h, background, seconds, animate);
     };
 
     size();
@@ -72,11 +83,13 @@ function SceneCanvas({ background }: { background: BackgroundState }) {
       paint(performance.now());
     };
     window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
 
     return () => {
       running = false;
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
     };
   }, [background]);
 

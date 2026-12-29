@@ -639,6 +639,29 @@ export async function renderBoardPreview(
   });
 }
 
+export async function stampStickersOnBlob(
+  blob: Blob,
+  presetId: WallpaperPresetId,
+  stickers: PlacedSticker[],
+) {
+  if (!stickers.length) return blob;
+  const preset = getPreset(presetId);
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = preset.width;
+  canvas.height = preset.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No se pudo exportar la imagen");
+  ctx.drawImage(bitmap, 0, 0);
+  await drawStickers(ctx, preset.width, preset.height, stickers);
+  return await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((next) => {
+      if (next) resolve(next);
+      else reject(new Error("No se pudo exportar la imagen"));
+    }, "image/png");
+  });
+}
+
 export async function downloadWallpaper(
   board: BoardState,
   presetId: WallpaperPresetId,
