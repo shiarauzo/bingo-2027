@@ -6,16 +6,17 @@ import { STICKER_VIEWBOX, stickerMarkup } from "@/lib/stickers";
 
 export function StickerArt({
   id,
-  size = 56,
+  size,
 }: {
   id: StickerId;
   size?: number;
 }) {
   const fid = `cut${useId().replace(/:/g, "")}`;
+  const dim = size ?? "100%";
   return (
     <svg
-      width={size}
-      height={size}
+      width={dim}
+      height={dim}
       viewBox={STICKER_VIEWBOX}
       className="sticker-art"
       overflow="visible"
