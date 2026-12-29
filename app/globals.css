@@ -625,6 +625,49 @@ select {
   border-color: var(--done);
 }
 
+.cell-tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--done-text);
+  color: var(--done);
+  pointer-events: none;
+}
+
+.cell-tick svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+.app[data-grid="4"] .cell-tick {
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+}
+
+.app[data-grid="4"] .cell-tick svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cell-edit:focus-within .cell-tick {
+  opacity: 0;
+}
+
+.cell.is-done .cell-text,
+.cell.is-done .cell-input {
+  padding: 8px 18px 6px 6px;
+}
+
 .cell.in-line:not(.cell-free) {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
@@ -697,6 +740,23 @@ select {
   .cell-text {
     font-size: 10px;
     padding: 0 1px;
+  }
+
+  .cell-tick {
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .app[data-grid="4"] .cell-tick {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cell.is-done .cell-text,
+  .cell.is-done .cell-input {
+    padding: 6px 14px 4px 3px;
   }
 
   .app[data-grid="4"] .cell-input,
@@ -1404,6 +1464,10 @@ select {
   .cell-edit:hover .cell-tools {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  .cell-edit:hover .cell-tick {
+    opacity: 0;
   }
 
   .segment button:hover:not(.is-on) {

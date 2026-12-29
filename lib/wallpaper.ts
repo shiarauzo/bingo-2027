@@ -82,6 +82,38 @@ function roundRect(
   ctx.closePath();
 }
 
+function drawCheckBadge(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  cell: number,
+  fill: string,
+  stroke: string,
+) {
+  const size = Math.max(18, Math.round(cell * 0.155));
+  const inset = Math.max(5, cell * 0.045);
+  const x = cx + cell - inset - size;
+  const y = cy + inset;
+  ctx.beginPath();
+  ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  const s = size / 12;
+  ctx.save();
+  ctx.translate(x + size * 0.08, y + size * 0.08);
+  ctx.scale(s * 0.84, s * 0.84);
+  ctx.beginPath();
+  ctx.moveTo(2.2, 6.2);
+  ctx.lineTo(4.6, 8.6);
+  ctx.lineTo(9.8, 3.2);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.85;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawStar(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -448,10 +480,11 @@ function drawBoard(
     } else {
       const text = board.cells[i] ?? "";
       const fontSize = grid === 4 ? cell * 0.155 : cell * 0.132;
+      const textPad = done ? pad * 1.8 : pad;
       const lines = wrapLines(
         (t) => measureAt(fontSize, t),
         text,
-        cell - pad * 2,
+        cell - textPad * 2,
       );
       ctx.fillStyle = done
         ? theme.doneText
@@ -464,8 +497,11 @@ function drawBoard(
       const lineH = fontSize * 1.18;
       const start = cy + cell / 2 - ((Math.max(lines.length, 1) - 1) * lineH) / 2;
       (lines.length ? lines : [""]).forEach((line, li) => {
-        ctx.fillText(line, cx + cell / 2, start + li * lineH, cell - pad * 2);
+        ctx.fillText(line, cx + cell / 2, start + li * lineH, cell - textPad * 2);
       });
+      if (done) {
+        drawCheckBadge(ctx, cx, cy, cell, theme.doneText, theme.done);
+      }
     }
   }
 }

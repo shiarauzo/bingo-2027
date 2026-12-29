@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { asGrid, cellNumber, isCenter, maxChars } from "@/lib/board";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
-import { IconDice, IconLock, IconStar } from "./icons";
+import { IconCheck, IconDice, IconLock, IconStar } from "./icons";
 
 type Props = {
   index: number;
@@ -103,6 +103,11 @@ export function BingoCell({
         <div ref={areaRef} className="cell-area">
           <span className="cell-text">{text}</span>
         </div>
+        {done ? (
+          <span className="cell-tick" aria-hidden="true">
+            <IconCheck size={11} />
+          </span>
+        ) : null}
       </button>
     );
   }
@@ -124,6 +129,11 @@ export function BingoCell({
             <span className="cell-empty">{copy.goalPlaceholder}</span>
           )}
         </div>
+        {done ? (
+          <span className="cell-tick" aria-hidden="true">
+            <IconCheck size={11} />
+          </span>
+        ) : null}
       </button>
     );
   }
@@ -162,6 +172,11 @@ export function BingoCell({
           }}
         />
       </div>
+      {done ? (
+        <span className="cell-tick" aria-hidden="true">
+          <IconCheck size={11} />
+        </span>
+      ) : null}
       {editing && nearLimit ? (
         <span className="char-count is-cell">
           {text.length}/{limit}

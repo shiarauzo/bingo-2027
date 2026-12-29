@@ -10,7 +10,7 @@ import { cellCount, isCenter, maxChars } from "@/lib/board";
 import { drawBackground } from "@/lib/backgrounds";
 import { useCopy } from "@/store/use-locale";
 import { BoardLockup } from "./board-title";
-import { IconStar } from "./icons";
+import { IconCheck, IconStar } from "./icons";
 
 export const PREVIEW_5 = {
   es: [
@@ -260,8 +260,12 @@ function Cell({
     const line = lined && done ? " in-line" : "";
     return (
       <div className={`lp-cell${mark}${bounce}${line}${typing != null ? " is-typing" : ""}`}>
-        {done ? <span className="lp-tick">✓</span> : null}
-        <span>
+        {done ? (
+          <span className="cell-tick" aria-hidden="true">
+            <IconCheck size={9} />
+          </span>
+        ) : null}
+        <span className="lp-cell-text">
           {shown}
           {typing != null ? <i className="lp-caret" aria-hidden="true" /> : null}
         </span>
@@ -279,7 +283,7 @@ function Cell({
         setEditing(true);
       }}
     >
-      <span>
+      <span className="lp-cell-text">
         {shown}
         {typing != null ? <i className="lp-caret" aria-hidden="true" /> : null}
       </span>

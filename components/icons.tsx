@@ -119,6 +119,27 @@ export function IconSparkle({ size, className }: IconProps) {
   );
 }
 
+export function IconCheck({ size, className }: IconProps) {
+  return (
+    <svg
+      width={size ?? 12}
+      height={size ?? 12}
+      viewBox="0 0 12 12"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M2.2 6.2l2.4 2.4 5.2-5.4"
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function IconStar({ size, className }: IconProps) {
   return (
     <svg
