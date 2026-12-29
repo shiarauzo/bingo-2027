@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_SITE_URL,
+  OG_IMAGE_URL,
   SITE_URL,
+  TWITTER_IMAGE_URL,
+  boardOgImageUrl,
+  boardTwitterImageUrl,
+  boardUrl,
   publicOrigin,
   shouldCanonicalRedirect,
   siteHost,
@@ -13,6 +18,18 @@ describe("SITE_URL", () => {
     expect(SITE_URL).toBe("https://mybingo27.vercel.app");
     expect(siteHost()).toBe("mybingo27.vercel.app");
     expect(publicOrigin()).toBe(SITE_URL);
+  });
+
+  it("points OG, Twitter, and share URLs at SITE_URL", () => {
+    expect(OG_IMAGE_URL).toBe("https://mybingo27.vercel.app/opengraph-image");
+    expect(TWITTER_IMAGE_URL).toBe("https://mybingo27.vercel.app/twitter-image");
+    expect(boardUrl("ab3dk2p")).toBe("https://mybingo27.vercel.app/b/ab3dk2p");
+    expect(boardOgImageUrl("ab3dk2p")).toBe(
+      "https://mybingo27.vercel.app/b/ab3dk2p/opengraph-image",
+    );
+    expect(boardTwitterImageUrl("ab3dk2p")).toBe(
+      "https://mybingo27.vercel.app/b/ab3dk2p/twitter-image",
+    );
   });
 });
 

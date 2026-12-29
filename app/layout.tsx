@@ -12,7 +12,7 @@ import {
 } from "next/font/google";
 import { Toaster } from "sonner";
 import { PostHogInit } from "@/components/posthog-init";
-import { SITE_URL } from "@/lib/site";
+import { OG_IMAGE_URL, SITE_URL, TWITTER_IMAGE_URL } from "@/lib/site";
 import "./globals.css";
 import "./landing.css";
 
@@ -50,7 +50,7 @@ const mono = JetBrains_Mono({
 });
 
 const ogImage = {
-  url: `${SITE_URL}/opengraph-image`,
+  url: OG_IMAGE_URL,
   width: 1200,
   height: 630,
   alt: "Bingo 2027",
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     title: "Bingo 2027",
     description:
       "Your 2027 on a bingo board. 4×4 or 5×5, fluid backgrounds, and wallpapers ready to download.",
-    images: [`${SITE_URL}/twitter-image`],
+    images: [TWITTER_IMAGE_URL],
   },
   appleWebApp: {
     capable: true,

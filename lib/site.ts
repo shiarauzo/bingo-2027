@@ -12,6 +12,21 @@ export function publicOrigin(): string {
   return SITE_URL;
 }
 
+export const OG_IMAGE_URL = `${SITE_URL}/opengraph-image`;
+export const TWITTER_IMAGE_URL = `${SITE_URL}/twitter-image`;
+
+export function boardUrl(id: string): string {
+  return `${SITE_URL}/b/${id}`;
+}
+
+export function boardOgImageUrl(id: string): string {
+  return `${boardUrl(id)}/opengraph-image`;
+}
+
+export function boardTwitterImageUrl(id: string): string {
+  return `${boardUrl(id)}/twitter-image`;
+}
+
 export function shouldCanonicalRedirect(host: string): boolean {
   const hostname = host.split(":")[0];
   if (!hostname) return false;
