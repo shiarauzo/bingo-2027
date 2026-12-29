@@ -7,7 +7,12 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { stickersOn, type PlacedSticker } from "@/lib/stickers";
+import {
+  STICKER_PREVIEW_PX,
+  STICKER_STAGE_WIDTH,
+  stickersOn,
+  type PlacedSticker,
+} from "@/lib/stickers";
 import { useCopy } from "@/store/use-locale";
 import { useStickerStore } from "@/store/use-stickers";
 import { StickerArt } from "./sticker-art";
@@ -206,7 +211,13 @@ export function StickerStage({ src, ratio, format }: Props) {
     <div
       ref={stage}
       className={`sticker-stage is-${format}`}
-      style={{ aspectRatio: ratio }}
+      style={
+        {
+          aspectRatio: ratio,
+          "--sticker-n": STICKER_PREVIEW_PX,
+          "--sticker-d": STICKER_STAGE_WIDTH[format],
+        } as CSSProperties
+      }
     >
       {src ? (
         // Preview is a generated PNG of this board, not a photo asset.
@@ -238,7 +249,7 @@ export function StickerStage({ src, ratio, format }: Props) {
                 onPointerUp={(event) => onUp(event, item.id)}
                 onPointerCancel={(event) => onUp(event, item.id)}
               >
-                <StickerArt id={item.sticker} size={52} />
+                <StickerArt id={item.sticker} />
               </button>
             );
           })

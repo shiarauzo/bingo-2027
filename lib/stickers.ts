@@ -35,6 +35,24 @@ export type PlacedSticker = {
 
 export const STICKER_SCALE_MIN = 0.5;
 export const STICKER_SCALE_MAX = 2.5;
+export const STICKER_PREVIEW_PX = 52;
+export const STICKER_STAGE_WIDTH = {
+  phone: 148,
+  desktop: 340,
+} as const;
+
+export function stickerWidthRatio(surface: "phone" | "desktop") {
+  return STICKER_PREVIEW_PX / STICKER_STAGE_WIDTH[surface];
+}
+
+export function stickerDrawSize(
+  exportWidth: number,
+  surface: "phone" | "desktop",
+  scale = 1,
+) {
+  const safe = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  return stickerWidthRatio(surface) * exportWidth * safe;
+}
 
 export function clampScale(value: number) {
   if (!Number.isFinite(value)) return 1;
@@ -292,8 +310,10 @@ export async function drawStickers(
   height: number,
   placed: PlacedSticker[],
 ) {
-  const size = Math.min(width, height) * 0.13;
   for (const item of placed) {
+    const surface = item.surface ?? "phone";
+    const size = stickerDrawSize(width, surface, 1);
+    const draw = stickerDrawSize(width, surface, item.scale ?? 1);
     const sheet = await stickerImage(item.sticker);
     const x = item.x * width;
     const y = item.y * height;
@@ -304,7 +324,6 @@ export async function drawStickers(
     ctx.shadowBlur = size * 0.1;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = size * 0.028;
-    const draw = size * (item.scale ?? 1);
     ctx.drawImage(sheet, -draw / 2, -draw / 2, draw, draw);
     ctx.restore();
   }

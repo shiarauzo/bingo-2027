@@ -2150,8 +2150,9 @@ span.critter {
   left: 0;
   top: 0;
   z-index: 2;
-  width: 52px;
-  height: 52px;
+  width: calc(100% * var(--sticker-n) / var(--sticker-d));
+  height: auto;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
@@ -2258,6 +2259,11 @@ span.critter {
   overflow: visible;
   pointer-events: none;
   filter: drop-shadow(0 1px 1.5px rgba(20, 16, 12, 0.16));
+}
+
+.sticker .sticker-art {
+  width: 100%;
+  height: 100%;
 }
 
 .sticker-chip {
