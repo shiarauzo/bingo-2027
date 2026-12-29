@@ -1293,6 +1293,14 @@ span.critter {
 }
 
 .more-pop {
+  /* Portaled to body. ThemePaint sets html --bg to the scene, so selected
+     pills (color: var(--bg)) went dark-on-dark. Keep the menu on cream. */
+  --text: #1c1916;
+  --muted: #6f685e;
+  --surface: #fffbf4;
+  --bg: #fffbf4;
+  --line: #e4d9c8;
+  --sheet: #fffbf4;
   display: flex;
   flex-direction: column;
   width: 312px;
