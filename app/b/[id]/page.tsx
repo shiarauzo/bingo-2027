@@ -15,19 +15,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const board = await loadBoard(id);
   if (!board) return { title: "Bingo 2027" };
   const label = board.name ? `${board.title}, ${board.name}` : board.title;
+  const page = `${SITE_URL}/b/${id}`;
   return {
     title: board.title,
     description: label,
+    alternates: { canonical: page },
     openGraph: {
       title: board.title,
       description: label,
-      url: `${SITE_URL}/b/${id}`,
+      url: page,
       type: "website",
+      images: [
+        {
+          url: `${page}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: board.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: board.title,
       description: label,
+      images: [`${page}/twitter-image`],
     },
   };
 }
