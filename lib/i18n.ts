@@ -71,8 +71,6 @@ export type Copy = {
   mark: string;
   mode: string;
   random: string;
-  randomHint: string;
-  fillAll: string;
   look: string;
   grid: string;
   clear: string;
@@ -93,8 +91,6 @@ export type Copy = {
   critterReroll: (label: string) => string;
   noEmpty: string;
   filledToast: (n: number) => string;
-  newGoals: string;
-  nothingToChange: string;
   undone: string;
   undo: string;
   cell: string;
@@ -229,8 +225,6 @@ export const COPY: Record<Locale, Copy> = {
     mark: "Marcar",
     mode: "Modo",
     random: "Aleatorio",
-    randomHint: "llenar vacías",
-    fillAll: "Rellenar todo",
     look: "Apariencia",
     grid: "Grilla",
     clear: "Limpiar",
@@ -251,8 +245,6 @@ export const COPY: Record<Locale, Copy> = {
     critterReroll: (label) => `Cambiar animal, ahora ${label}`,
     noEmpty: "No hay casillas vacías",
     filledToast: (n) => (n === 1 ? "Llené 1 casilla" : `Llené ${n} casillas`),
-    newGoals: "Nuevas metas",
-    nothingToChange: "Nada que cambiar",
     undone: "Deshecho",
     undo: "Deshacer",
     cell: "Casilla",
@@ -385,8 +377,6 @@ export const COPY: Record<Locale, Copy> = {
     mark: "Mark",
     mode: "Mode",
     random: "Random",
-    randomHint: "fill empty",
-    fillAll: "Fill all",
     look: "Appearance",
     grid: "Grid",
     clear: "Clear",
@@ -407,8 +397,6 @@ export const COPY: Record<Locale, Copy> = {
     critterReroll: (label) => `Change animal, currently ${label}`,
     noEmpty: "No empty squares",
     filledToast: (n) => (n === 1 ? "Filled 1 square" : `Filled ${n} squares`),
-    newGoals: "New goals",
-    nothingToChange: "Nothing to change",
     undone: "Undone",
     undo: "Undo",
     cell: "Square",

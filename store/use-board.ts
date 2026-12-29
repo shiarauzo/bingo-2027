@@ -19,7 +19,6 @@ import {
   isCenter,
   markedCount,
   pushHistory,
-  rerollUnlockedCells,
   resizeGrid,
   sanitizeBoard,
   shuffleOneCell,
@@ -57,7 +56,6 @@ type Store = BoardState & {
   toggleDone: (index: number) => void;
   toggleLock: (index: number) => void;
   fillEmpty: () => number;
-  rerollAll: () => number;
   shuffleCell: (index: number) => void;
   clear: () => void;
   setTheme: (theme: ThemeId) => void;
@@ -247,24 +245,6 @@ export const useBoardStore = create<Store>((set, get) => ({
       track("random_filled");
     }
     return filled;
-  },
-  rerollAll: () => {
-    if (get().readOnly) return 0;
-    remember(get, set);
-    const pool = goalsFor(useLocaleStore.getState().locale);
-    const { cells, changed } = rerollUnlockedCells(
-      get().cells,
-      get().locked,
-      Math.random,
-      pool,
-    );
-    set({ cells });
-    persist({ ...get() }, false);
-    if (changed) {
-      trackBoardCreated();
-      track("random_filled");
-    }
-    return changed;
   },
   shuffleCell: (index) => {
     if (get().readOnly || isCenter(index, asGrid(get().grid))) return;

@@ -32,7 +32,6 @@ type Props = {
   onLookOpenChange: (open: boolean) => void;
   onMode: (mode: Mode) => void;
   onRandom: () => void;
-  onReroll: () => void;
   onClear: () => void;
   look: LookProps;
 };
@@ -45,12 +44,12 @@ function MoreBody({
   onLookOpenChange,
   onMode,
   onRandom,
-  onReroll,
   onClear,
   look,
 }: Omit<Props, "open" | "onOpenChange">) {
   const copy = useCopy();
   const total = editableCount(look.grid);
+  const empty = total - filled;
   const progress = mode === "check" ? `${marked}/${total}` : `${filled}/${total}`;
   const progressLabel =
     mode === "check"
@@ -86,12 +85,13 @@ function MoreBody({
         <div className="more-grid">
           <GridToggle grid={look.grid} onGrid={look.onGrid} />
         </div>
-        <button type="button" className="more-row" onClick={onRandom}>
-          <span>{copy.random}</span>
-          <span className="more-hint">{copy.randomHint}</span>
-        </button>
-        <button type="button" className="more-row" onClick={onReroll}>
-          {copy.fillAll}
+        <button
+          type="button"
+          className="more-row"
+          disabled={empty === 0}
+          onClick={onRandom}
+        >
+          {copy.random}
         </button>
         <button
           type="button"

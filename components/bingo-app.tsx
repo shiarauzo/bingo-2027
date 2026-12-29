@@ -52,7 +52,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const setGrid = useBoardStore((s) => s.setGrid);
   const setMode = useBoardStore((s) => s.setMode);
   const fillEmpty = useBoardStore((s) => s.fillEmpty);
-  const rerollAll = useBoardStore((s) => s.rerollAll);
   const startMine = useBoardStore((s) => s.startMine);
   const storedCritter = useBoardStore((s) => s.critter);
   const rerollPet = useBoardStore((s) => s.rerollCritter);
@@ -66,6 +65,10 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [cellIndex, setCellIndex] = useState<number | null>(null);
   const [editingTitle, setEditingTitle] = useState(false);
+
+  useEffect(() => {
+    if (mode === "check") setCellIndex(null);
+  }, [mode]);
 
   useEffect(() => {
     useLocaleStore.getState().hydrate();
@@ -121,13 +124,8 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
       return;
     }
     const added = fillEmpty();
-    toastUndo(copy.filledToast(added));
-  };
-
-  const onReroll = () => {
-    const changed = rerollAll();
-    if (changed) toastUndo(copy.newGoals);
-    else toast(copy.nothingToChange);
+    if (!added) toast(copy.noEmpty);
+    else toastUndo(copy.filledToast(added));
   };
 
   const look = {
@@ -212,10 +210,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
               onMode={setMode}
               onRandom={() => {
                 onRandom();
-                setMoreOpen(false);
-              }}
-              onReroll={() => {
-                onReroll();
                 setMoreOpen(false);
               }}
               onClear={() => {
@@ -314,7 +308,12 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
             background={background}
             theme={themeDef}
           />
-          <BingoGrid onEditCell={setCellIndex} />
+          <BingoGrid
+            onEditCell={(index) => {
+              if (useBoardStore.getState().mode === "check") return;
+              setCellIndex(index);
+            }}
+          />
         </div>
 
         <p
