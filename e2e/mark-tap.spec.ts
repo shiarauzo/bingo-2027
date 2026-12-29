@@ -2,6 +2,8 @@ import { devices, expect, test } from "@playwright/test";
 
 test.use({
   ...devices["iPhone 12"],
+  browserName: "chromium",
+  defaultBrowserType: "chromium",
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,

@@ -32,6 +32,7 @@ import { Mark, Wordmark } from "./mark";
 import { ModeToggle } from "./mode-toggle";
 import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
+import { ThemePaint } from "./theme-paint";
 
 export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const hydrated = useBoardStore((s) => s.hydrated);
@@ -66,10 +67,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [cellIndex, setCellIndex] = useState<number | null>(null);
   const [editingTitle, setEditingTitle] = useState(false);
-
-  useEffect(() => {
-    if (mode === "check") setCellIndex(null);
-  }, [mode]);
 
   useEffect(() => {
     useLocaleStore.getState().hydrate();
@@ -160,6 +157,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
         } as CSSProperties
       }
     >
+      <ThemePaint color={chrome.bg} />
       <AppBackground background={background} />
       {readOnly ? (
         <header className="share-bar">
@@ -181,7 +179,13 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
         </header>
       ) : (
         <header className="top">
-          <ModeToggle mode={mode} onMode={setMode} />
+          <ModeToggle
+            mode={mode}
+            onMode={(next) => {
+              if (next === "check") setCellIndex(null);
+              setMode(next);
+            }}
+          />
           <div className="top-actions">
             <button
               type="button"
