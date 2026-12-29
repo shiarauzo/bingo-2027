@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   PACKS,
   STICKER_CUT_RADIUS,
+  STICKER_PREVIEW_PX,
+  STICKER_STAGE_WIDTH,
   STICKERS,
   clampScale,
   spawnPoint,
+  stickerDrawSize,
   stickersIn,
   stickerSvg,
+  stickerWidthRatio,
 } from "./stickers";
 
 describe("sticker packs", () => {
@@ -59,5 +63,21 @@ describe("sticker packs", () => {
       expect(point.y).toBeGreaterThanOrEqual(0.045);
       expect(point.y).toBeLessThanOrEqual(0.93);
     }
+  });
+
+  it("draws export stickers at the preview fraction of the wallpaper", () => {
+    expect(STICKER_PREVIEW_PX).toBe(52);
+    expect(STICKER_STAGE_WIDTH.phone).toBe(148);
+    expect(STICKER_STAGE_WIDTH.desktop).toBe(340);
+    expect(stickerWidthRatio("phone")).toBeCloseTo(52 / 148, 8);
+    expect(stickerWidthRatio("desktop")).toBeCloseTo(52 / 340, 8);
+    expect(stickerDrawSize(1179, "phone") / 1179).toBeCloseTo(52 / 148, 8);
+    expect(stickerDrawSize(2560, "desktop") / 2560).toBeCloseTo(52 / 340, 8);
+    expect(stickerDrawSize(1179, "phone", 1.5)).toBeCloseTo(
+      stickerDrawSize(1179, "phone") * 1.5,
+      8,
+    );
+    expect(stickerDrawSize(1179, "phone")).toBeGreaterThan(Math.min(1179, 2556) * 0.13);
+    expect(stickerDrawSize(2560, "desktop")).toBeGreaterThan(Math.min(2560, 1440) * 0.13);
   });
 });
