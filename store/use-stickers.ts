@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import {
   PACKS,
+  clampScale,
   randomTilt,
   type PlacedSticker,
   type StickerId,
@@ -18,6 +19,8 @@ type StickersState = {
   setOn: (on: boolean) => void;
   add: (sticker: StickerId, surface?: "phone" | "desktop") => void;
   move: (id: string, x: number, y: number) => void;
+  scale: (id: string, value: number) => void;
+  spin: (id: string, value: number) => void;
   select: (id: string | null) => void;
   remove: (id: string) => void;
   drop: (id: string, x: number, y: number) => void;
@@ -56,6 +59,7 @@ export const useStickerStore = create<StickersState>((set, get) => ({
       sticker,
       ...spawnPoint(surface),
       tilt: randomTilt(),
+      scale: 1,
     };
     set({ placed: [...get().placed, placed], selected: id, on: true });
   },
@@ -63,6 +67,20 @@ export const useStickerStore = create<StickersState>((set, get) => ({
     set({
       placed: get().placed.map((item) =>
         item.id === id ? { ...item, x, y } : item,
+      ),
+    });
+  },
+  scale: (id, value) => {
+    set({
+      placed: get().placed.map((item) =>
+        item.id === id ? { ...item, scale: clampScale(value) } : item,
+      ),
+    });
+  },
+  spin: (id, value) => {
+    set({
+      placed: get().placed.map((item) =>
+        item.id === id ? { ...item, tilt: value } : item,
       ),
     });
   },

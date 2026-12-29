@@ -144,10 +144,10 @@ export type Copy = {
   stickersOff: string;
   packKawaii: string;
   packGroovy: string;
-  packPixel: string;
   stickerAdd: string;
   stickerMove: string;
   stickerRemove: string;
+  stickerScale: string;
   stickerHint: string;
 };
 
@@ -297,11 +297,12 @@ export const COPY: Record<Locale, Copy> = {
     stickersOff: "Off",
     packKawaii: "Kawaii",
     packGroovy: "Groovy",
-    packPixel: "Pixel 3D",
     stickerAdd: "Poner sticker",
     stickerMove: "Mover sticker",
     stickerRemove: "Quitar sticker",
-    stickerHint: "Arrástralo. Tira afuera o toca × para quitarlo.",
+    stickerScale: "Cambiar tamaño",
+    stickerHint:
+      "Arrástralo. Pellizca o usa la esquina para el tamaño. Tira afuera o toca × para quitarlo.",
     theme: "Tema",
     letter: "Letra",
     bgKind: "Fondo",
@@ -459,11 +460,12 @@ export const COPY: Record<Locale, Copy> = {
     stickersOff: "Off",
     packKawaii: "Kawaii",
     packGroovy: "Groovy",
-    packPixel: "Pixel 3D",
     stickerAdd: "Add sticker",
     stickerMove: "Move sticker",
     stickerRemove: "Remove sticker",
-    stickerHint: "Drag it. Throw it off or tap × to remove.",
+    stickerScale: "Resize sticker",
+    stickerHint:
+      "Drag it. Pinch or use the corner to resize. Throw it off or tap × to remove.",
     theme: "Theme",
     letter: "Typeface",
     bgKind: "Background",
