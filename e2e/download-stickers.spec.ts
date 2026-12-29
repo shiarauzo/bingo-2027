@@ -20,8 +20,8 @@ test("Download opens the wallpaper studio with sticker packs", async ({
   await sheet.locator(".sticker-chip").first().click();
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(1);
 
-  await sheet.getByRole("button", { name: "Off" }).click();
+  await sheet.getByRole("button", { name: "Off", exact: true }).click();
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(0);
-  await sheet.getByRole("button", { name: "On" }).click();
+  await sheet.getByRole("button", { name: "On", exact: true }).click();
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(1);
 });
