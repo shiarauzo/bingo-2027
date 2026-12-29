@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LandingCard, PREVIEW_4, PREVIEW_5 } from "./landing-preview";
 import { LangToggle } from "./lang-toggle";
-import { IconCoffee } from "./icons";
+import { KofiFoot } from "./kofi-foot";
 import { Mark, Wordmark } from "./mark";
 import { defaultTitle } from "@/lib/i18n";
-import { KOFI_URL } from "@/lib/kofi";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 
 const TYPE_INDEX = 6;
@@ -179,13 +178,7 @@ export function Landing() {
         </div>
       </section>
 
-      <footer className="lp-foot">
-        <p className="lp-made">{copy.madeWith}</p>
-        <a className="lp-kofi" href={KOFI_URL} rel="noreferrer" target="_blank">
-          <IconCoffee size={13} />
-          {copy.kofiSupport}
-        </a>
-      </footer>
+      <KofiFoot variant="lp" />
     </div>
   );
 }

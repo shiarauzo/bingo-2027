@@ -82,6 +82,7 @@ export type Copy = {
   markHint: string;
   bingo: string;
   lines: (n: number) => string;
+  downloadWallpaper: string;
   shareError: string;
   dismissShare: string;
   sharedBanner: string;
@@ -237,8 +238,9 @@ export const COPY: Record<Locale, Copy> = {
     markedOf: (n, total = 24) => `${n} de ${total} casillas marcadas`,
     filledOf: (n, total = 24) => `${n} de ${total} casillas con meta`,
     markHint: "Toca una casilla cuando la cumplas",
-    bingo: "Bingo",
+    bingo: "¡Bingo!",
     lines: (n) => `${n} líneas`,
+    downloadWallpaper: "Descargar fondo",
     shareError: "Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.",
     dismissShare: "Quitar el enlace",
     sharedBanner: "Estás viendo un bingo compartido",
@@ -392,8 +394,9 @@ export const COPY: Record<Locale, Copy> = {
     markedOf: (n, total = 24) => `${n} of ${total} squares marked`,
     filledOf: (n, total = 24) => `${n} of ${total} squares with a goal`,
     markHint: "Tap a square when you do it",
-    bingo: "Bingo",
+    bingo: "Bingo!",
     lines: (n) => `${n} lines`,
+    downloadWallpaper: "Download wallpaper",
     shareError: "This link didn’t open. Start over or keep yours.",
     dismissShare: "Drop the link",
     sharedBanner: "You’re looking at a shared bingo",

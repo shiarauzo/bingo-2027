@@ -289,6 +289,24 @@ export const CRITTER_LABELS: Record<CritterId, { es: string; en: string }> = {
   fish: { es: "Pez", en: "Fish" },
 };
 
+function centerPixels(pixels: CritterPixel[]): CritterPixel[] {
+  if (!pixels.length) return pixels;
+  let minX = CRITTER_SIZE;
+  let minY = CRITTER_SIZE;
+  let maxX = 0;
+  let maxY = 0;
+  for (const pixel of pixels) {
+    if (pixel.x < minX) minX = pixel.x;
+    if (pixel.y < minY) minY = pixel.y;
+    if (pixel.x > maxX) maxX = pixel.x;
+    if (pixel.y > maxY) maxY = pixel.y;
+  }
+  const dx = Math.floor((CRITTER_SIZE - (maxX - minX + 1)) / 2) - minX;
+  const dy = Math.floor((CRITTER_SIZE - (maxY - minY + 1)) / 2) - minY;
+  if (dx === 0 && dy === 0) return pixels;
+  return pixels.map((pixel) => ({ ...pixel, x: pixel.x + dx, y: pixel.y + dy }));
+}
+
 function parseArt(art: string): CritterPixel[] {
   const rows = art
     .trim()
@@ -305,7 +323,7 @@ function parseArt(art: string): CritterPixel[] {
       }
     }
   }
-  return pixels;
+  return centerPixels(pixels);
 }
 
 const SPRITES: Record<CritterId, CritterPixel[]> = Object.fromEntries(

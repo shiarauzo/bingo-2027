@@ -9,6 +9,7 @@ import { isShortId } from "@/lib/short-id";
 import { renderBoardPreview, renderWallpaper } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
+import { WallpaperSizes } from "./download-dialog";
 import { IconBrandX, IconCopy, IconShare, IconWhatsApp } from "./icons";
 import { Sheet } from "./sheet";
 
@@ -145,8 +146,8 @@ export function ShareDialog({ open, onOpenChange }: Props) {
           className="share-thumb"
           src={preview}
           alt=""
-          width={88}
-          height={88}
+          width={176}
+          height={176}
         />
       ) : (
         <div className="share-thumb is-wait" aria-hidden="true" />
@@ -215,6 +216,8 @@ export function ShareDialog({ open, onOpenChange }: Props) {
           </span>
         )}
       </div>
+      <p className="share-dl-label">{copy.downloadWallpaper}</p>
+      <WallpaperSizes />
     </Sheet>
   );
 }

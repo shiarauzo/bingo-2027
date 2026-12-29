@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { asGrid, cellNumber, isCenter, maxChars } from "@/lib/board";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
@@ -14,6 +14,75 @@ type Props = {
   sheetEdit?: boolean;
   onEditCell?: (index: number) => void;
 };
+
+function CellCopy({
+  text,
+  locale,
+  fontSize,
+  tight,
+  areaRef,
+  inputRef,
+  editable,
+  limit,
+  label,
+  placeholder,
+  onChange,
+  onClick,
+}: {
+  text: string;
+  locale: string;
+  fontSize?: number;
+  tight: boolean;
+  areaRef: RefObject<HTMLDivElement | null>;
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
+  editable: boolean;
+  limit: number;
+  label: string;
+  placeholder: string;
+  onChange?: (value: string) => void;
+  onClick?: (e: React.MouseEvent) => void;
+}) {
+  const style = fontSize
+    ? ({ fontSize: `${fontSize}px` } as CSSProperties)
+    : undefined;
+  const className = `cell-copy${tight ? " is-tight" : ""}`;
+  return (
+    <div ref={areaRef} className="cell-area">
+      {editable ? (
+        <textarea
+          ref={inputRef}
+          className={className}
+          lang={locale}
+          value={text}
+          maxLength={limit}
+          rows={4}
+          spellCheck
+          aria-label={label}
+          placeholder={placeholder}
+          style={style}
+          onChange={(e) => onChange?.(e.target.value)}
+          onClick={onClick}
+        />
+      ) : (
+        <span
+          className={text ? className : `${className} cell-empty`}
+          lang={locale}
+          style={text ? style : undefined}
+        >
+          {text || placeholder}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function CheckBadge() {
+  return (
+    <span className="cell-tick" aria-hidden="true">
+      <IconCheck size={11} />
+    </span>
+  );
+}
 
 export function BingoCell({
   index,
@@ -73,9 +142,6 @@ export function BingoCell({
 
   const delay = { "--stagger": stagger } as CSSProperties;
   const { fontSize, tight } = useFitCellFont(text, areaRef, grid);
-  const textStyle = fontSize ? ({ fontSize: `${fontSize}px` } as CSSProperties) : undefined;
-  const textClass = `cell-text${tight ? " is-tight" : ""}`;
-  const inputClass = `cell-input${tight ? " is-tight" : ""}`;
   const openSheet = () => onEditCell?.(index);
 
   if (free) {
@@ -94,6 +160,17 @@ export function BingoCell({
     );
   }
 
+  const copyProps = {
+    text,
+    locale,
+    fontSize,
+    tight,
+    areaRef,
+    limit,
+    label,
+    placeholder: copy.goalPlaceholder,
+  };
+
   if (readOnly || mode === "check") {
     return (
       <button
@@ -106,16 +183,8 @@ export function BingoCell({
         style={delay}
         onClick={() => toggleDone(index)}
       >
-        <div ref={areaRef} className="cell-area">
-          <span className={textClass} lang={locale} style={textStyle}>
-            {text}
-          </span>
-        </div>
-        {done ? (
-          <span className="cell-tick" aria-hidden="true">
-            <IconCheck size={11} />
-          </span>
-        ) : null}
+        <CellCopy {...copyProps} editable={false} />
+        {done ? <CheckBadge /> : null}
       </button>
     );
   }
@@ -130,20 +199,13 @@ export function BingoCell({
         style={delay}
         onClick={openSheet}
       >
-        <div ref={areaRef} className="cell-area">
-          {text ? (
-            <span className={textClass} lang={locale} style={textStyle}>
-              {text}
-            </span>
-          ) : (
-            <span className="cell-empty">{copy.goalPlaceholder}</span>
-          )}
-        </div>
-        {done ? (
-          <span className="cell-tick" aria-hidden="true">
-            <IconCheck size={11} />
-          </span>
-        ) : null}
+        <CellCopy
+          {...copyProps}
+          editable={false}
+          text={text}
+          placeholder={copy.goalPlaceholder}
+        />
+        {done ? <CheckBadge /> : null}
       </button>
     );
   }
@@ -160,35 +222,22 @@ export function BingoCell({
       onPointerLeave={endPress}
       onPointerCancel={endPress}
     >
-      <div ref={areaRef} className="cell-area">
-        <textarea
-          ref={inputRef}
-          className={inputClass}
-          lang={locale}
-          value={text}
-          maxLength={limit}
-          rows={4}
-          spellCheck
-          aria-label={label}
-          placeholder={copy.goalPlaceholder}
-          style={textStyle}
-          onChange={(e) => {
-            if (pressed.current) return;
-            setCell(index, e.target.value.slice(0, limit));
-          }}
-          onClick={(e) => {
-            if (pressed.current) {
-              e.preventDefault();
-              pressed.current = false;
-            }
-          }}
-        />
-      </div>
-      {done ? (
-        <span className="cell-tick" aria-hidden="true">
-          <IconCheck size={11} />
-        </span>
-      ) : null}
+      <CellCopy
+        {...copyProps}
+        inputRef={inputRef}
+        editable
+        onChange={(value) => {
+          if (pressed.current) return;
+          setCell(index, value.slice(0, limit));
+        }}
+        onClick={(e) => {
+          if (pressed.current) {
+            e.preventDefault();
+            pressed.current = false;
+          }
+        }}
+      />
+      {done ? <CheckBadge /> : null}
       {editing && nearLimit ? (
         <span className="char-count is-cell">
           {text.length}/{limit}

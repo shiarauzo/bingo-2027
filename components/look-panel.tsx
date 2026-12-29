@@ -35,7 +35,7 @@ export function LookPanel({
             className={`swatch ${theme === item.id ? "is-on" : ""}`}
             aria-label={item.label}
             aria-pressed={theme === item.id}
-            style={{ background: item.swatch }}
+            style={{ background: item.done }}
             onClick={() => onTheme(item.id)}
           />
         ))}
