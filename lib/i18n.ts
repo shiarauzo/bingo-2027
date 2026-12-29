@@ -139,6 +139,16 @@ export type Copy = {
   gridAria: string;
   emptyHint: string;
   previewAria: string;
+  stickers: string;
+  stickersOn: string;
+  stickersOff: string;
+  packKawaii: string;
+  packTech: string;
+  packRetro: string;
+  stickerAdd: string;
+  stickerMove: string;
+  stickerRemove: string;
+  stickerHint: string;
 };
 
 export const COPY: Record<Locale, Copy> = {
@@ -282,6 +292,16 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Historia",
     wallpaperSaved: "Wallpaper descargado",
     wallpaperFail: "No se pudo descargar",
+    stickers: "Stickers",
+    stickersOn: "On",
+    stickersOff: "Off",
+    packKawaii: "Kawaii",
+    packTech: "Techy",
+    packRetro: "Y2K",
+    stickerAdd: "Poner sticker",
+    stickerMove: "Mover sticker",
+    stickerRemove: "Quitar sticker",
+    stickerHint: "Arrástralo. Tira afuera o toca × para quitarlo.",
     theme: "Tema",
     letter: "Letra",
     bgKind: "Fondo",
@@ -434,6 +454,16 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Story",
     wallpaperSaved: "Wallpaper saved",
     wallpaperFail: "Couldn’t download",
+    stickers: "Stickers",
+    stickersOn: "On",
+    stickersOff: "Off",
+    packKawaii: "Kawaii",
+    packTech: "Techy",
+    packRetro: "Y2K",
+    stickerAdd: "Add sticker",
+    stickerMove: "Move sticker",
+    stickerRemove: "Remove sticker",
+    stickerHint: "Drag it. Throw it off or tap × to remove.",
     theme: "Theme",
     letter: "Typeface",
     bgKind: "Background",

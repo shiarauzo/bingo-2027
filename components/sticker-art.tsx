@@ -1,0 +1,21 @@
+import type { StickerId } from "@/lib/stickers";
+import { stickerInner } from "@/lib/stickers";
+
+export function StickerArt({
+  id,
+  size = 56,
+}: {
+  id: StickerId;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      className="sticker-art"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: stickerInner(id) }}
+    />
+  );
+}

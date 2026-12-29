@@ -23,6 +23,7 @@ import { canvasMeasure, layoutCellText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
+import { drawStickers, type PlacedSticker } from "./stickers";
 import { drawWatermark } from "./watermark";
 import { useLocaleStore } from "@/store/use-locale";
 
@@ -350,6 +351,7 @@ function drawTitleLockup(
 export async function renderWallpaper(
   board: BoardState,
   presetId: WallpaperPresetId,
+  extras: { stickers?: PlacedSticker[] } = {},
 ): Promise<Blob> {
   const preset = getPreset(presetId);
   const theme = getTheme(board.theme);
@@ -428,6 +430,9 @@ export async function renderWallpaper(
     tone,
   );
 
+  if (extras.stickers?.length) {
+    await drawStickers(ctx, preset.width, preset.height, extras.stickers);
+  }
   drawWatermark(ctx, preset.width, preset.height, chrome.ink);
 
   return await new Promise((resolve, reject) => {
@@ -593,8 +598,9 @@ export async function renderBoardPreview(
 export async function downloadWallpaper(
   board: BoardState,
   presetId: WallpaperPresetId,
+  extras: { stickers?: PlacedSticker[] } = {},
 ) {
-  const blob = await renderWallpaper(board, presetId);
+  const blob = await renderWallpaper(board, presetId, extras);
   const preset = getPreset(presetId);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

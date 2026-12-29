@@ -1,15 +1,21 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
+import { PACKS, stickersIn, type StickerPackId } from "@/lib/stickers";
 import {
   WALLPAPER_PRESETS,
   downloadWallpaper,
+  renderWallpaper,
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
+import { useStickerStore } from "@/store/use-stickers";
 import { Sheet } from "./sheet";
+import { StickerArt } from "./sticker-art";
+import { StickerStage } from "./sticker-stage";
 
 type Props = {
   open: boolean;
@@ -23,12 +29,27 @@ const RATIO: Record<WallpaperPresetId, string> = {
   story: "9 / 16",
 };
 
-const WALL_LABEL: Record<WallpaperPresetId, "wallPhone" | "wallDesktop" | "wallPost" | "wallStory"> = {
+const WALL_LABEL: Record<
+  WallpaperPresetId,
+  "wallPhone" | "wallDesktop" | "wallPost" | "wallStory"
+> = {
   phone: "wallPhone",
   desktop: "wallDesktop",
   square: "wallPost",
   story: "wallStory",
 };
+
+const PACK_LABEL: Record<StickerPackId, "packKawaii" | "packTech" | "packRetro"> =
+  {
+    kawaii: "packKawaii",
+    tech: "packTech",
+    retro: "packRetro",
+  };
+
+function extras() {
+  const { placed, on } = useStickerStore.getState();
+  return { stickers: on ? placed : [] };
+}
 
 export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
   const board = useBoardStore((s) => s);
@@ -36,7 +57,7 @@ export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) 
 
   const save = async (id: WallpaperPresetId) => {
     try {
-      await downloadWallpaper(board, id);
+      await downloadWallpaper(board, id, extras());
       if (id === "phone" || id === "desktop") {
         track("wallpaper_downloaded", { format: id });
       }
@@ -91,10 +112,138 @@ export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) 
 
 export function DownloadDialog({ open, onOpenChange }: Props) {
   const copy = useCopy();
+  const board = useBoardStore((s) => s);
+  const pack = useStickerStore((s) => s.pack);
+  const on = useStickerStore((s) => s.on);
+  const placed = useStickerStore((s) => s.placed);
+  const setPack = useStickerStore((s) => s.setPack);
+  const setOn = useStickerStore((s) => s.setOn);
+  const add = useStickerStore((s) => s.add);
+  const [format, setFormat] = useState<WallpaperPresetId>("phone");
+  const [preview, setPreview] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const url = preview;
+    renderWallpaper(board, format, { stickers: [] }).then((blob) => {
+      if (!live) return;
+      const next = URL.createObjectURL(blob);
+      setPreview(next);
+      if (url) URL.revokeObjectURL(url);
+    });
+    return () => {
+      live = false;
+    };
+    // Stickers overlay the preview; only rerender the board image.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, format, board.cells, board.theme, board.background, board.title, board.name, board.grid, board.done]);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const save = async (id: WallpaperPresetId) => {
+    try {
+      await downloadWallpaper(board, id, extras());
+      if (id === "phone" || id === "desktop") {
+        track("wallpaper_downloaded", { format: id });
+      }
+      toast.success(copy.wallpaperSaved);
+    } catch {
+      toast.error(copy.wallpaperFail);
+    }
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={copy.downloadTitle}>
-      <p className="dialog-copy">{copy.downloadBody}</p>
-      <WallpaperSizes />
+      <div className="download-studio">
+        <StickerStage
+          src={preview}
+          ratio={RATIO[format]}
+          format={format === "desktop" ? "desktop" : "phone"}
+        />
+        <div className="segment download-formats" role="group" aria-label={copy.downloadTitle}>
+          <button
+            type="button"
+            className={format === "phone" ? "is-on" : ""}
+            aria-pressed={format === "phone"}
+            onClick={() => setFormat("phone")}
+          >
+            {copy.wallPhone}
+          </button>
+          <button
+            type="button"
+            className={format === "desktop" ? "is-on" : ""}
+            aria-pressed={format === "desktop"}
+            onClick={() => setFormat("desktop")}
+          >
+            {copy.wallDesktop}
+          </button>
+        </div>
+        <div className="sticker-bar">
+          <p className="look-label">{copy.stickers}</p>
+          <div className="segment" role="group" aria-label={copy.stickers}>
+            <button
+              type="button"
+              className={on ? "is-on" : ""}
+              aria-pressed={on}
+              onClick={() => setOn(true)}
+            >
+              {copy.stickersOn}
+            </button>
+            <button
+              type="button"
+              className={!on ? "is-on" : ""}
+              aria-pressed={!on}
+              onClick={() => setOn(false)}
+            >
+              {copy.stickersOff}
+            </button>
+          </div>
+        </div>
+        <div className="segment sticker-packs" role="tablist" aria-label={copy.stickers}>
+          {PACKS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              className={pack === id ? "is-on" : ""}
+              aria-selected={pack === id}
+              onClick={() => setPack(id)}
+            >
+              {copy[PACK_LABEL[id]]}
+            </button>
+          ))}
+        </div>
+        <div className="sticker-tray">
+          {stickersIn(pack).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="sticker-chip"
+              aria-label={copy.stickerAdd}
+              onClick={() => add(item.id)}
+            >
+              <StickerArt id={item.id} size={44} />
+            </button>
+          ))}
+        </div>
+        <div className="download-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => save(format)}
+          >
+            {copy.download} {copy[WALL_LABEL[format]]}
+          </button>
+        </div>
+        {placed.length ? (
+          <p className="dialog-copy sticker-hint">{copy.stickerHint}</p>
+        ) : null}
+      </div>
     </Sheet>
   );
 }
