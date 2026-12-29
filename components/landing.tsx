@@ -6,6 +6,7 @@ import { LandingCard, PREVIEW_4, PREVIEW_5 } from "./landing-preview";
 import { LangToggle } from "./lang-toggle";
 import { KofiFoot } from "./kofi-foot";
 import { Mark, Wordmark } from "./mark";
+import { track } from "@/lib/analytics";
 import { defaultTitle } from "@/lib/i18n";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 
@@ -147,7 +148,11 @@ export function Landing() {
       <section className="lp-hero">
         <h1>{copy.heroTitle}</h1>
         <p className="lp-sub">{copy.heroSub}</p>
-        <Link className="lp-cta" href="/crear">
+        <Link
+          className="lp-cta"
+          href="/crear"
+          onClick={() => track("landing_cta_clicked")}
+        >
           {copy.ctaCard}
         </Link>
 

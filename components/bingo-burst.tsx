@@ -8,6 +8,7 @@ import {
   markedCount,
   type Line,
 } from "@/lib/board";
+import { track } from "@/lib/analytics";
 import { resolveBackground, type BackgroundState } from "@/lib/backgrounds";
 import { useCopy } from "@/store/use-locale";
 import type { Theme } from "@/lib/themes";
@@ -132,6 +133,11 @@ export function BingoBurst({
     prev.current = keys;
     if (!fresh.length) return;
 
+    const grid = asGrid(done.length === 16 ? 4 : 5);
+    const blackout = markedCount(done) >= editableCount(grid);
+    track("bingo_line", { lines: fresh.length });
+    if (blackout) track("blackout");
+
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -144,8 +150,6 @@ export function BingoBurst({
 
     const colors = palette(background, theme);
     const now = performance.now();
-    const grid = asGrid(done.length === 16 ? 4 : 5);
-    const blackout = markedCount(done) >= editableCount(grid);
     const board = document.querySelector(".board");
     const box = board?.getBoundingClientRect();
 

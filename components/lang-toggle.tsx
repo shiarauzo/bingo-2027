@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import {
   defaultTitle,
   isDefaultTitle,
@@ -19,6 +20,7 @@ export function LangToggle() {
     if (next === locale) return;
     setLocale(next);
     if (isDefaultTitle(title)) setTitle(defaultTitle(next));
+    track("lang_changed", { lang: next });
   };
 
   return (
