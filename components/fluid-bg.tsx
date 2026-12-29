@@ -3,34 +3,24 @@
 import { useEffect, useRef } from "react";
 import {
   type BackgroundState,
-  clampBlur,
   drawBackground,
   getFluidTime,
-  resolveBackground,
   setFluidTime,
 } from "@/lib/backgrounds";
 
 export function AppBackground({ background }: { background: BackgroundState }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const blur = clampBlur(background.blur);
-  const resolved = resolveBackground(background);
-  const fill =
-    background.kind === "solid"
-      ? resolved.color
-      : background.kind === "gradient"
-        ? resolved.css
-        : undefined;
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || background.kind !== "fluid") return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const animate = !reduce;
+    const animate = background.kind === "fluid" && !reduce;
     let frame = 0;
     const origin = performance.now() - getFluidTime() * 1000;
     let running = true;
@@ -82,20 +72,9 @@ export function AppBackground({ background }: { background: BackgroundState }) {
     };
   }, [background]);
 
-  const sceneStyle = blur
-    ? {
-        filter: `blur(${blur}px)`,
-        transform: "scale(1.12)",
-      }
-    : undefined;
-
   return (
     <div className="scene" aria-hidden="true">
-      {background.kind === "fluid" ? (
-        <canvas ref={canvasRef} className="scene-fill" style={sceneStyle} />
-      ) : (
-        <div className="scene-fill" style={{ ...sceneStyle, background: fill }} />
-      )}
+      <canvas ref={canvasRef} className="scene-fill" />
     </div>
   );
 }

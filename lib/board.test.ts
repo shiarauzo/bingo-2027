@@ -30,12 +30,19 @@ import { FONTS } from "./themes";
 import {
   FLUIDS,
   accentForBackground,
-  clampBlur,
+  pickerItems,
   resolvedAccent,
   sanitizeBackground,
-  withBlur,
 } from "./backgrounds";
 import { KOFI_URL } from "./kofi";
+import { fitText, wrapLines } from "./fit-text";
+import {
+  CRITTER_IDS,
+  critterFor,
+  critterFromName,
+  critterPixels,
+  sanitizeCritter,
+} from "./critters";
 import {
   decodeBoard,
   encodeBoard,
@@ -225,6 +232,17 @@ describe("share round-trip", () => {
     expect(restored?.locked[3]).toBe(true);
     expect(restored?.cells[CENTER_INDEX]).toBe("");
     expect(restored?.done[CENTER_INDEX]).toBe(true);
+    expect(restored?.critter).toBe(critterFromName("@vale"));
+  });
+
+  it("keeps a rerolled critter in the share payload", () => {
+    const board = defaultBoard();
+    board.name = "@vale";
+    const hashed = critterFromName("@vale");
+    const other = CRITTER_IDS.find((id) => id !== hashed)!;
+    board.critter = other;
+    const restored = decodeBoard(encodeBoard(board));
+    expect(restored?.critter).toBe(other);
   });
 
   it("survives the URL hash", () => {
@@ -494,23 +512,8 @@ describe("cell limits", () => {
   });
 });
 
-describe("background blur and dark waves", () => {
-  it("clamps blur and drops zero from the payload", () => {
-    expect(clampBlur(-4)).toBe(0);
-    expect(clampBlur(12.4)).toBe(12);
-    expect(clampBlur(40)).toBe(24);
-    expect(withBlur({ kind: "fluid", id: "obsidian" }, 0)).toEqual({
-      kind: "fluid",
-      id: "obsidian",
-    });
-    expect(withBlur({ kind: "fluid", id: "obsidian" }, 8)).toEqual({
-      kind: "fluid",
-      id: "obsidian",
-      blur: 8,
-    });
-  });
-
-  it("keeps Obsidian, Carbon and blur in a share link", () => {
+describe("backgrounds", () => {
+  it("keeps Obsidian, Carbon and Sunset in the picker", () => {
     expect(FLUIDS.map((item) => item.id)).toEqual(
       expect.arrayContaining([
         "obsidian",
@@ -519,23 +522,103 @@ describe("background blur and dark waves", () => {
         "solar",
         "radiant",
         "emerald",
+        "sunset",
       ]),
     );
     expect(FLUIDS.find((item) => item.id === "obsidian")?.ink).toBe("light");
-    expect(FLUIDS.find((item) => item.id === "carbon")?.tone).toBe("dark");
+    expect(FLUIDS.find((item) => item.id === "carbon")?.group).toBe("dark");
+    expect(FLUIDS.find((item) => item.id === "sunset")?.group).toBe("vivid");
+    const keys = pickerItems().map((item) => `${item.kind}:${item.id}`);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        "fluid:sunset",
+        "gradient:atardecer",
+        "gradient:rosa-fija",
+        "fluid:rosa",
+      ]),
+    );
+  });
+
+  it("applies sunset and rosa gradients and drops blur from old links", () => {
+    expect(sanitizeBackground({ kind: "fluid", id: "sunset" })).toEqual({
+      kind: "fluid",
+      id: "sunset",
+    });
+    expect(sanitizeBackground({ kind: "gradient", id: "rosa-fija" })).toEqual({
+      kind: "gradient",
+      id: "rosa-fija",
+    });
+    expect(sanitizeBackground({ kind: "gradient", id: "atardecer" })).toEqual({
+      kind: "gradient",
+      id: "atardecer",
+    });
     const board = defaultBoard();
-    board.background = { kind: "fluid", id: "obsidian", blur: 12 };
+    board.background = { kind: "gradient", id: "atardecer", blur: 12 };
     const restored = decodeBoard(encodeBoard(board));
     expect(restored?.background).toEqual({
-      kind: "fluid",
-      id: "obsidian",
-      blur: 12,
+      kind: "gradient",
+      id: "atardecer",
     });
-    expect(sanitizeBackground({ kind: "fluid", id: "carbon", blur: 99 })).toEqual({
+    expect(
+      sanitizeBackground({ kind: "fluid", id: "carbon", blur: 99 }),
+    ).toEqual({
       kind: "fluid",
       id: "carbon",
-      blur: 24,
     });
+  });
+});
+
+describe("pixel critters", () => {
+  it("picks the same animal for the same handle", () => {
+    expect(critterFromName("@shiara")).toBe(critterFromName(" @Shiara "));
+    expect(critterFor("", undefined)).toBeNull();
+    expect(sanitizeCritter("dragon")).toBeUndefined();
+    expect(sanitizeCritter("fox")).toBe("fox");
+  });
+
+  it("draws every sprite on the 16 grid", () => {
+    for (const id of CRITTER_IDS) {
+      const pixels = critterPixels(id);
+      expect(pixels.length).toBeGreaterThan(8);
+      expect(pixels.every((p) => p.x >= 0 && p.x < 16 && p.y >= 0 && p.y < 16)).toBe(
+        true,
+      );
+    }
+  });
+});
+
+describe("cell wrapping", () => {
+  const measure =
+    (size: number, text: string) => text.length * size * 0.6;
+
+  it("never splits a word across lines", () => {
+    const words = ["documentary", "Embroider", "something", "impulse"];
+    for (const word of words) {
+      const text = `Watch a ${word} a month`;
+      const { fontSize, lines } = fitText({
+        text,
+        maxWidth: 70,
+        maxHeight: 80,
+        measureAt: measure,
+        minSize: 8,
+        maxSize: 13,
+      });
+      expect(lines.some((line) => line.split(/\s+/).includes(word))).toBe(true);
+      expect(measure(fontSize, word)).toBeLessThanOrEqual(70.5);
+    }
+  });
+
+  it("wraps only at spaces", () => {
+    const lines = wrapLines(
+      (t) => t.length * 8,
+      "Watch a documentary a month",
+      80,
+    );
+    expect(lines.every((line) => line.split(" ").every((w) => w.length > 0))).toBe(
+      true,
+    );
+    expect(lines.join(" ")).toBe("Watch a documentary a month");
+    expect(lines.some((line) => line.includes("documentary"))).toBe(true);
   });
 });
 

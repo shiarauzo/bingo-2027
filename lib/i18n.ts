@@ -89,6 +89,7 @@ export type Copy = {
   titleAria: string;
   nameAria: string;
   namePlaceholder: string;
+  critterReroll: (label: string) => string;
   noEmpty: string;
   filledToast: (n: number) => string;
   newGoals: string;
@@ -133,21 +134,11 @@ export type Copy = {
   theme: string;
   letter: string;
   bgKind: string;
-  bgSolid: string;
-  bgGradient: string;
-  bgFluid: string;
-  bgWallpapers: string;
-  bgColor: string;
   bgRandom: string;
-  bgBlur: string;
-  bgPastel: string;
+  bgLight: string;
   bgDark: string;
-  bgSunset: string;
-  bgRadiant: string;
-  yours: string;
-  anotherColor: string;
-  removeColor: string;
-  colorN: (n: number) => string;
+  bgVivid: string;
+  boardColor: string;
   gridAria: string;
   emptyHint: string;
   previewAria: string;
@@ -250,11 +241,12 @@ export const COPY: Record<Locale, Copy> = {
     lines: (n) => `${n} líneas`,
     shareError: "Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.",
     dismissShare: "Quitar el enlace",
-    sharedBanner: "Estás viendo un bingo compartido.",
-    makeMine: "Haz el tuyo",
+    sharedBanner: "Estás viendo un bingo compartido",
+    makeMine: "Crea el tuyo",
     titleAria: "Título del bingo",
     nameAria: "Nombre o handle, opcional",
     namePlaceholder: "tu nombre o @handle",
+    critterReroll: (label) => `Cambiar animal, ahora ${label}`,
     noEmpty: "No hay casillas vacías",
     filledToast: (n) => (n === 1 ? "Llené 1 casilla" : `Llené ${n} casillas`),
     newGoals: "Nuevas metas",
@@ -298,22 +290,12 @@ export const COPY: Record<Locale, Copy> = {
     wallpaperFail: "No se pudo descargar",
     theme: "Tema",
     letter: "Letra",
-    bgKind: "Tipo de fondo",
-    bgSolid: "Colores",
-    bgGradient: "Degradados",
-    bgFluid: "Fondos",
-    bgWallpapers: "Fondos",
-    bgColor: "Color de fondo",
+    bgKind: "Fondo",
     bgRandom: "Fondo aleatorio",
-    bgBlur: "Desenfoque",
-    bgPastel: "Pastel",
+    bgLight: "Claro",
     bgDark: "Oscuro",
-    bgSunset: "Atardecer",
-    bgRadiant: "Radiante",
-    yours: "Tuya",
-    anotherColor: "Otro color",
-    removeColor: "Quitar",
-    colorN: (n) => `Color ${n}`,
+    bgVivid: "Vivo",
+    boardColor: "Tablero",
     gridAria: "Bingo de metas",
     emptyHint: "vacía",
     previewAria: "Ejemplo de Bingo 2027",
@@ -414,11 +396,12 @@ export const COPY: Record<Locale, Copy> = {
     lines: (n) => `${n} lines`,
     shareError: "This link didn’t open. Start over or keep yours.",
     dismissShare: "Drop the link",
-    sharedBanner: "You’re looking at a shared bingo.",
+    sharedBanner: "You’re looking at a shared bingo",
     makeMine: "Make yours",
     titleAria: "Bingo title",
     nameAria: "Name or handle, optional",
     namePlaceholder: "your name or @handle",
+    critterReroll: (label) => `Change animal, currently ${label}`,
     noEmpty: "No empty squares",
     filledToast: (n) => (n === 1 ? "Filled 1 square" : `Filled ${n} squares`),
     newGoals: "New goals",
@@ -462,22 +445,12 @@ export const COPY: Record<Locale, Copy> = {
     wallpaperFail: "Couldn’t download",
     theme: "Theme",
     letter: "Typeface",
-    bgKind: "Background type",
-    bgSolid: "Colors",
-    bgGradient: "Gradients",
-    bgFluid: "Wallpapers",
-    bgWallpapers: "Wallpapers",
-    bgColor: "Background color",
+    bgKind: "Background",
     bgRandom: "Pick random background",
-    bgBlur: "Background blur",
-    bgPastel: "Pastel",
-    bgDark: "Dark / macOS",
-    bgSunset: "Sunset",
-    bgRadiant: "Radiant",
-    yours: "Yours",
-    anotherColor: "Another color",
-    removeColor: "Remove",
-    colorN: (n) => `Color ${n}`,
+    bgLight: "Light",
+    bgDark: "Dark",
+    bgVivid: "Vivid",
+    boardColor: "Board",
     gridAria: "Goals bingo",
     emptyHint: "empty",
     previewAria: "Bingo 2027 example",

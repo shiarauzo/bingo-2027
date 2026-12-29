@@ -103,15 +103,22 @@ function MoreBody({
         </button>
         {lookOpen ? (
           <div className="more-look">
-            <LookPanel {...look} />
+            <LookPanel
+              theme={look.theme}
+              font={look.font}
+              background={look.background}
+              onTheme={look.onTheme}
+              onFont={look.onFont}
+              onBackground={look.onBackground}
+            />
           </div>
         ) : null}
+      </div>
+      <div className="more-foot">
         <button type="button" className="more-row more-danger" onClick={onClear}>
           {copy.clear}
         </button>
-        <div className="more-lang">
-          <LangToggle />
-        </div>
+        <LangToggle />
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import {
   editableIndexes,
   sanitizeBoard,
 } from "./board";
+import { critterFor } from "./critters";
 import {
   compressToEncodedURIComponent,
   decompressFromEncodedURIComponent,
@@ -25,6 +26,7 @@ type Payload = {
   f: BoardState["font"];
   bg?: BoardState["background"];
   al?: 1;
+  cr?: string;
 };
 
 function packBits(flags: boolean[], grid: GridSize): number {
@@ -55,6 +57,7 @@ function payloadGrid(payload: Payload): GridSize {
 
 export function encodeBoard(board: BoardState): string {
   const grid = asGrid(board.grid);
+  const pet = critterFor(board.name, board.critter);
   const payload: Payload = {
     v: 1,
     t: board.title,
@@ -67,6 +70,7 @@ export function encodeBoard(board: BoardState): string {
     bg: board.background,
     ...(grid === 4 ? { g: 4 as const } : {}),
     ...(board.accentLocked ? { al: 1 as const } : {}),
+    ...(pet ? { cr: pet } : {}),
   };
   return compressToEncodedURIComponent(JSON.stringify(payload));
 }
@@ -94,6 +98,7 @@ export function decodeBoard(encoded: string): BoardState | null {
       font: payload.f,
       background: payload.bg,
       accentLocked: payload.al === 1,
+      critter: payload.cr,
     });
   } catch {
     return null;

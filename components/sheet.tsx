@@ -3,6 +3,8 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Drawer } from "@base-ui/react/drawer";
+import { resolveBackground } from "@/lib/backgrounds";
+import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
 import { IconX } from "./icons";
 
@@ -40,6 +42,7 @@ export function useSheetEdit() {
 
 export function Sheet({ open, onOpenChange, title, label, children }: Props) {
   const copy = useCopy();
+  const ink = useBoardStore((s) => resolveBackground(s.background).ink);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -56,7 +59,7 @@ export function Sheet({ open, onOpenChange, title, label, children }: Props) {
         <Drawer.Portal>
           <Drawer.Backdrop className="sheet-backdrop" />
           <Drawer.Viewport className="sheet-viewport">
-            <Drawer.Popup className="sheet-popup" aria-label={aria}>
+            <Drawer.Popup className="sheet-popup" data-ink={ink} aria-label={aria}>
               <div className="sheet-handle" aria-hidden="true" />
               <div className="dialog-head">
                 <Drawer.Title className="dialog-title">{title}</Drawer.Title>
@@ -64,7 +67,7 @@ export function Sheet({ open, onOpenChange, title, label, children }: Props) {
                   <IconX />
                 </Drawer.Close>
               </div>
-              <Drawer.Content>{children}</Drawer.Content>
+              <Drawer.Content className="sheet-body">{children}</Drawer.Content>
             </Drawer.Popup>
           </Drawer.Viewport>
         </Drawer.Portal>
@@ -76,7 +79,7 @@ export function Sheet({ open, onOpenChange, title, label, children }: Props) {
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="dialog-backdrop" />
-        <Dialog.Popup className="dialog-popup" aria-label={aria}>
+        <Dialog.Popup className="dialog-popup" data-ink={ink} aria-label={aria}>
           <div className="dialog-head">
             <Dialog.Title className="dialog-title">{title}</Dialog.Title>
             <Dialog.Close className="icon-btn" aria-label={copy.close}>

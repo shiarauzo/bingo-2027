@@ -1,5 +1,4 @@
 import {
-  clampBlur,
   drawBackground,
   getFluidTime,
   resolveBackground,
@@ -13,7 +12,14 @@ import {
   isCenter,
   type BoardState,
 } from "./board";
-import { canvasMeasure, wrapLines } from "./fit-text";
+import {
+  CRITTER_SIZE,
+  type CritterId,
+  critterFor,
+  critterPalette,
+  critterPixels,
+} from "./critters";
+import { canvasMeasure, layoutCellText } from "./fit-text";
 import { COPY, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
@@ -215,6 +221,31 @@ function layoutFor(preset: WallpaperPreset): Layout {
   }
 }
 
+function drawCritter(
+  ctx: CanvasRenderingContext2D,
+  id: CritterId,
+  ink: "dark" | "light",
+  x: number,
+  y: number,
+  size: number,
+) {
+  const pixels = critterPixels(id);
+  const palette = critterPalette(id, ink);
+  const cell = size / CRITTER_SIZE;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  for (const pixel of pixels) {
+    ctx.fillStyle = palette[pixel.c];
+    ctx.fillRect(
+      x + pixel.x * cell,
+      y + pixel.y * cell,
+      cell + 0.02,
+      cell + 0.02,
+    );
+  }
+  ctx.restore();
+}
+
 function drawTitleLockup(
   ctx: CanvasRenderingContext2D,
   title: string,
@@ -224,6 +255,8 @@ function drawTitleLockup(
   sizes: { title: number; name: number },
   colors: { text: string; muted: string },
   family: string,
+  ink: "dark" | "light",
+  critter: CritterId | null,
 ): number {
   const pieces = titlePieces(title);
   const gap = sizes.title * 0.18;
@@ -275,8 +308,11 @@ function drawTitleLockup(
     const tw = ctx.measureText(handle).width;
     const padX = sizes.name * 0.7;
     const padY = sizes.name * 0.38;
-    const tagW = tw + padX * 2;
-    const tagH = sizes.name + padY * 2;
+    const petSize = sizes.name * 1.15;
+    const petGap = sizes.name * 0.32;
+    const hasPet = Boolean(critter);
+    const tagW = tw + padX * 2 + (hasPet ? petSize + petGap : 0);
+    const tagH = Math.max(sizes.name + padY * 2, hasPet ? petSize + padY : 0);
     const tagY = next + 8;
     ctx.save();
     ctx.translate(cx, tagY + tagH / 2);
@@ -288,9 +324,22 @@ function drawTitleLockup(
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = colors.muted;
-    ctx.textAlign = "center";
+    ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(handle, 0, 1);
+    const contentX = -tagW / 2 + padX * 0.85;
+    if (critter) {
+      drawCritter(
+        ctx,
+        critter,
+        ink,
+        contentX,
+        -petSize / 2,
+        petSize,
+      );
+      ctx.fillText(handle, contentX + petSize + petGap, 1);
+    } else {
+      ctx.fillText(handle, contentX, 1);
+    }
     ctx.restore();
     next = tagY + tagH + 28;
   } else {
@@ -323,31 +372,14 @@ export async function renderWallpaper(
     freeText: theme.freeText,
     accent: theme.accent,
   });
-  const blur = clampBlur(board.background.blur);
-  if (blur > 0) {
-    const extra = blur * 3;
-    ctx.save();
-    ctx.filter = `blur(${blur}px)`;
-    ctx.translate(-extra, -extra);
-    drawBackground(
-      ctx,
-      preset.width + extra * 2,
-      preset.height + extra * 2,
-      board.background,
-      getFluidTime(),
-      false,
-    );
-    ctx.restore();
-  } else {
-    drawBackground(
-      ctx,
-      preset.width,
-      preset.height,
-      board.background,
-      getFluidTime(),
-      false,
-    );
-  }
+  drawBackground(
+    ctx,
+    preset.width,
+    preset.height,
+    board.background,
+    getFluidTime(),
+    false,
+  );
   const inkLight = resolvedBg.ink === "light";
   const titleColor = theme.text;
   const mutedColor = theme.muted;
@@ -379,6 +411,8 @@ export async function renderWallpaper(
     { title: L.titleSize, name: L.nameSize },
     { text: titleColor, muted: mutedColor },
     `${ui}, ui-sans-serif, sans-serif`,
+    resolvedBg.ink,
+    critterFor(board.name, board.critter),
   );
 
   const boardX = (preset.width - boardSize) / 2;
@@ -479,13 +513,16 @@ function drawBoard(
       );
     } else {
       const text = board.cells[i] ?? "";
-      const fontSize = grid === 4 ? cell * 0.155 : cell * 0.132;
-      const textPad = done ? pad * 1.8 : pad;
-      const lines = wrapLines(
-        (t) => measureAt(fontSize, t),
+      const textPad = pad;
+      const maxWidth = cell - textPad * 2;
+      const { fontSize, lines } = layoutCellText({
         text,
-        cell - textPad * 2,
-      );
+        maxWidth,
+        maxHeight: cell - textPad * 2,
+        measureAt,
+        minSize: Math.max(8, cell * 0.07),
+        maxSize: grid === 4 ? cell * 0.155 : cell * 0.132,
+      });
       ctx.fillStyle = done
         ? theme.doneText
         : inkLight
@@ -497,13 +534,63 @@ function drawBoard(
       const lineH = fontSize * 1.18;
       const start = cy + cell / 2 - ((Math.max(lines.length, 1) - 1) * lineH) / 2;
       (lines.length ? lines : [""]).forEach((line, li) => {
-        ctx.fillText(line, cx + cell / 2, start + li * lineH, cell - textPad * 2);
+        ctx.fillText(line, cx + cell / 2, start + li * lineH);
       });
       if (done) {
         drawCheckBadge(ctx, cx, cy, cell, theme.doneText, theme.done);
       }
     }
   }
+}
+
+export async function renderBoardPreview(
+  board: BoardState,
+  size = 420,
+): Promise<Blob> {
+  const theme = getTheme(board.theme);
+  const font = getFont(board.font);
+  const family = resolvedFamily(font.cssVar, font.family);
+  const ui = resolvedFamily("--font-clara", "Inter");
+  await ensureFonts(family);
+  await ensureFonts(ui);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No se pudo crear el lienzo");
+
+  const resolvedBg = resolveBackground(board.background);
+  const tone = resolvedAccent(board.background, board.accentLocked, {
+    free: theme.free,
+    freeText: theme.freeText,
+    accent: theme.accent,
+  });
+  drawBackground(ctx, size, size, board.background, getFluidTime(), false);
+
+  const pad = Math.round(size * 0.08);
+  const boardSize = size - pad * 2;
+  drawBoard(
+    ctx,
+    board,
+    theme,
+    family,
+    ui,
+    pad,
+    pad,
+    boardSize,
+    Math.max(6, boardSize * 0.018),
+    resolvedBg.glass,
+    resolvedBg.ink === "light",
+    tone,
+  );
+
+  return await new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("No se pudo exportar la imagen"));
+    }, "image/png");
+  });
 }
 
 export async function downloadWallpaper(

@@ -1,27 +1,14 @@
 export type BgKind = "solid" | "gradient" | "fluid";
 export type Ink = "dark" | "light";
-export type BgTone = "pastel" | "dark" | "sunset" | "radiant";
+export type BgGroup = "light" | "dark" | "vivid";
 
 export type BackgroundState = {
   kind: BgKind;
   id: string;
   colors?: string[];
+  /** Ignored. Kept so old share links still parse. */
   blur?: number;
 };
-
-export function clampBlur(value: unknown): number {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return 0;
-  return Math.min(24, Math.max(0, Math.round(n)));
-}
-
-export function withBlur(bg: BackgroundState, blur = 0): BackgroundState {
-  const n = clampBlur(blur);
-  const next: BackgroundState = { kind: bg.kind, id: bg.id };
-  if (bg.colors) next.colors = bg.colors;
-  if (n > 0) next.blur = n;
-  return next;
-}
 
 export type BlobSpec = {
   color: string;
@@ -144,22 +131,24 @@ export const SOLIDS: {
   label: string;
   color: string;
   ink: Ink;
+  group: BgGroup;
 }[] = [
-  { id: "crema", label: "Crema", color: "#F4EFE6", ink: "dark" },
-  { id: "tinta", label: "Tinta", color: "#121110", ink: "light" },
-  { id: "blush", label: "Blush", color: "#F3D5D8", ink: "dark" },
-  { id: "salvia", label: "Salvia", color: "#D7E4D4", ink: "dark" },
-  { id: "arena", label: "Arena", color: "#E8D9C0", ink: "dark" },
-  { id: "hielo", label: "Hielo", color: "#E4EEF4", ink: "dark" },
-  { id: "vino", label: "Vino", color: "#4A1C2A", ink: "light" },
-  { id: "grafito", label: "Grafito", color: "#1C1F24", ink: "light" },
-  { id: "obsidiana", label: "Obsidiana", color: "#050505", ink: "light" },
+  { id: "crema", label: "Crema", color: "#F4EFE6", ink: "dark", group: "light" },
+  { id: "tinta", label: "Tinta", color: "#121110", ink: "light", group: "dark" },
+  { id: "blush", label: "Blush", color: "#F3D5D8", ink: "dark", group: "light" },
+  { id: "salvia", label: "Salvia", color: "#D7E4D4", ink: "dark", group: "light" },
+  { id: "arena", label: "Arena", color: "#E8D9C0", ink: "dark", group: "light" },
+  { id: "hielo", label: "Hielo", color: "#E4EEF4", ink: "dark", group: "light" },
+  { id: "vino", label: "Vino", color: "#4A1C2A", ink: "light", group: "dark" },
+  { id: "grafito", label: "Grafito", color: "#1C1F24", ink: "light", group: "dark" },
+  { id: "obsidiana", label: "Obsidiana", color: "#050505", ink: "light", group: "dark" },
 ];
 
 export type GradientPreset = {
   id: string;
   label: string;
   ink: Ink;
+  group: BgGroup;
   style: "linear" | "radial" | "mesh";
   base: string;
   css: string;
@@ -173,6 +162,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "rosa-fija",
     label: "Rosa",
     ink: "dark",
+    group: "light",
     style: "mesh",
     base: "#FFF5F8",
     css: "radial-gradient(at 18% 22%, #FFD6E8cc, transparent 52%), radial-gradient(at 82% 28%, #F6D8FFcc, transparent 50%), radial-gradient(at 48% 84%, #FFE3D8cc, transparent 52%), #FFF5F8",
@@ -186,6 +176,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "celeste-fija",
     label: "Celeste",
     ink: "dark",
+    group: "light",
     style: "mesh",
     base: "#EEF8FF",
     css: "radial-gradient(at 20% 18%, #BFE9FFcc, transparent 52%), radial-gradient(at 84% 30%, #D7E3FFcc, transparent 50%), radial-gradient(at 42% 86%, #C7F2FFcc, transparent 52%), #EEF8FF",
@@ -199,6 +190,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "lavanda-fija",
     label: "Lavanda",
     ink: "dark",
+    group: "light",
     style: "mesh",
     base: "#F7F2FF",
     css: "radial-gradient(at 18% 22%, #E9DDFFcc, transparent 52%), radial-gradient(at 82% 28%, #DDD6FEcc, transparent 50%), radial-gradient(at 48% 84%, #F5E8FFcc, transparent 52%), #F7F2FF",
@@ -212,6 +204,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "durazno-fija",
     label: "Durazno",
     ink: "dark",
+    group: "light",
     style: "mesh",
     base: "#FFF6EE",
     css: "radial-gradient(at 20% 18%, #FFDCC2cc, transparent 52%), radial-gradient(at 84% 30%, #FFE4B5cc, transparent 50%), radial-gradient(at 42% 86%, #FFD1BAcc, transparent 52%), #FFF6EE",
@@ -225,6 +218,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "hora-dorada",
     label: "Hora dorada",
     ink: "dark",
+    group: "vivid",
     style: "linear",
     base: "#F6D5A8",
     angle: 135,
@@ -239,6 +233,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "atardecer",
     label: "Atardecer",
     ink: "light",
+    group: "vivid",
     style: "linear",
     base: "#2B1B4A",
     angle: 160,
@@ -253,6 +248,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "menta",
     label: "Menta",
     ink: "dark",
+    group: "light",
     style: "linear",
     base: "#E8F6EE",
     angle: 180,
@@ -266,6 +262,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "durazno",
     label: "Durazno",
     ink: "dark",
+    group: "light",
     style: "linear",
     base: "#FFE8D6",
     angle: 120,
@@ -280,6 +277,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "papel-lavado",
     label: "Papel lavado",
     ink: "dark",
+    group: "light",
     style: "linear",
     base: "#F7F1E6",
     angle: 200,
@@ -293,6 +291,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "foco",
     label: "Foco",
     ink: "dark",
+    group: "light",
     style: "radial",
     base: "#C9BBA6",
     css: "radial-gradient(circle at 50% 42%, #FFF8EC, #C9BBA6 72%)",
@@ -305,6 +304,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "luna",
     label: "Luna",
     ink: "light",
+    group: "dark",
     style: "radial",
     base: "#0B0D14",
     css: "radial-gradient(circle at 50% 30%, #2A3348, #0B0D14 70%)",
@@ -317,6 +317,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "aurora-fija",
     label: "Aurora",
     ink: "light",
+    group: "vivid",
     style: "mesh",
     base: "#07141C",
     css: "radial-gradient(at 20% 20%, #3DFFB888, transparent 50%), radial-gradient(at 80% 30%, #7A5CFF88, transparent 50%), radial-gradient(at 40% 80%, #FF5AD988, transparent 55%), #07141C",
@@ -330,6 +331,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "oceano-fijo",
     label: "Océano",
     ink: "light",
+    group: "dark",
     style: "mesh",
     base: "#041820",
     css: "radial-gradient(at 30% 20%, #4FD1C588, transparent 50%), radial-gradient(at 80% 70%, #0B6E8A99, transparent 55%), radial-gradient(at 20% 80%, #1B3A5Faa, transparent 50%), #041820",
@@ -343,6 +345,7 @@ export const GRADIENTS: GradientPreset[] = [
     id: "cielito",
     label: "Cielito",
     ink: "dark",
+    group: "light",
     style: "mesh",
     base: "#EEF3F8",
     css: "radial-gradient(at 15% 20%, #C9DCF5cc, transparent 50%), radial-gradient(at 85% 25%, #F5D5C8cc, transparent 50%), radial-gradient(at 50% 85%, #D9C8F0cc, transparent 50%), #EEF3F8",
@@ -361,7 +364,7 @@ export type FluidPreset = {
   base: string;
   colors: string[];
   blend: GlobalCompositeOperation;
-  tone: BgTone;
+  group: BgGroup;
 };
 
 export const FLUIDS: FluidPreset[] = [
@@ -372,7 +375,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#FFF5F8",
     colors: ["#FFD6E8", "#F6D8FF", "#FFE3D8", "#FFC2DC"],
     blend: "multiply",
-    tone: "pastel",
+    group: "light",
   },
   {
     id: "celeste",
@@ -381,7 +384,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#EEF8FF",
     colors: ["#BFE9FF", "#D7E3FF", "#C7F2FF", "#D4ECFF"],
     blend: "multiply",
-    tone: "pastel",
+    group: "light",
   },
   {
     id: "lavanda",
@@ -390,7 +393,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#F7F2FF",
     colors: ["#E9DDFF", "#F7F2FF", "#DDD6FE", "#F5E8FF"],
     blend: "multiply",
-    tone: "pastel",
+    group: "light",
   },
   {
     id: "durazno",
@@ -399,7 +402,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#FFF6EE",
     colors: ["#FFDCC2", "#FFF6EE", "#FFE4B5", "#FFD1BA"],
     blend: "multiply",
-    tone: "pastel",
+    group: "light",
   },
   {
     id: "obsidian",
@@ -408,7 +411,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#050506",
     colors: ["#1C1C1F", "#2E2E33", "#0A0A0C", "#3A3A40"],
     blend: "screen",
-    tone: "dark",
+    group: "dark",
   },
   {
     id: "carbon",
@@ -417,7 +420,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#0B0C10",
     colors: ["#1A1D24", "#2C313A", "#12141A", "#3D424C"],
     blend: "screen",
-    tone: "dark",
+    group: "dark",
   },
   {
     id: "navy",
@@ -426,7 +429,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#061018",
     colors: ["#0A2A4A", "#154A7A", "#071828", "#1A3A6A"],
     blend: "screen",
-    tone: "dark",
+    group: "dark",
   },
   {
     id: "solar",
@@ -435,7 +438,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#1A0C10",
     colors: ["#FF6B4A", "#FFB347", "#C45C26", "#FF5E8A"],
     blend: "lighter",
-    tone: "sunset",
+    group: "vivid",
   },
   {
     id: "radiant",
@@ -444,7 +447,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#0A0618",
     colors: ["#7A5CFF", "#FF5AD9", "#4DE0FF", "#C084FC"],
     blend: "screen",
-    tone: "radiant",
+    group: "vivid",
   },
   {
     id: "emerald",
@@ -453,7 +456,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#041410",
     colors: ["#059669", "#34D399", "#0E7A86", "#064E3B"],
     blend: "screen",
-    tone: "radiant",
+    group: "vivid",
   },
   {
     id: "aurora",
@@ -462,7 +465,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#04151C",
     colors: ["#3DFFB8", "#7A5CFF", "#FF5AD9", "#4DE0FF"],
     blend: "screen",
-    tone: "radiant",
+    group: "vivid",
   },
   {
     id: "sunset",
@@ -471,7 +474,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#2A1020",
     colors: ["#FF6B4A", "#FFB347", "#FF5E8A", "#6B2D6B"],
     blend: "lighter",
-    tone: "sunset",
+    group: "vivid",
   },
   {
     id: "ocean",
@@ -480,7 +483,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#041820",
     colors: ["#0B6E8A", "#4FD1C5", "#1B3A5F", "#88C0D0"],
     blend: "screen",
-    tone: "dark",
+    group: "dark",
   },
   {
     id: "peach",
@@ -489,7 +492,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#FDE8D8",
     colors: ["#FFB38A", "#FFD3C0", "#F5A9B8", "#FFE8A3"],
     blend: "multiply",
-    tone: "pastel",
+    group: "light",
   },
   {
     id: "lavender",
@@ -498,7 +501,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#EDE6F7",
     colors: ["#C5B4EA", "#F0C6E0", "#A8C4F5", "#E4D4F5"],
     blend: "multiply",
-    tone: "pastel",
+    group: "light",
   },
   {
     id: "midnight",
@@ -507,7 +510,7 @@ export const FLUIDS: FluidPreset[] = [
     base: "#07070C",
     colors: ["#3D2B8A", "#1A4D8F", "#6B1D5C", "#0E7C7B"],
     blend: "screen",
-    tone: "dark",
+    group: "dark",
   },
 ];
 
@@ -535,22 +538,91 @@ export function customFluid(colors: string[]): FluidPreset {
     base: ink === "light" ? "#0A0A12" : "#F4EFE6",
     colors: clean.length >= 2 ? clean : ["#FFB38A", "#C5B4EA"],
     blend: ink === "light" ? "screen" : "multiply",
-    tone: ink === "light" ? "dark" : "pastel",
+    group: ink === "light" ? "dark" : "light",
   };
 }
 
-export function toneOfGradient(g: GradientPreset): BgTone {
-  if (g.ink === "light") return "dark";
-  if (
-    g.id === "atardecer" ||
-    g.id === "hora-dorada" ||
-    g.id === "durazno" ||
-    g.id === "durazno-fija"
-  ) {
-    return "sunset";
+export type PickerItem = {
+  kind: BgKind;
+  id: string;
+  group: BgGroup;
+  label: string;
+  css: string;
+};
+
+function fluidThumb(item: FluidPreset): string {
+  return `radial-gradient(at 30% 28%, ${item.colors[0]}, transparent 55%), radial-gradient(at 78% 72%, ${item.colors[1]}, ${item.base})`;
+}
+
+const PICKER_ORDER: { kind: BgKind; id: string }[] = [
+  { kind: "fluid", id: "rosa" },
+  { kind: "gradient", id: "rosa-fija" },
+  { kind: "fluid", id: "peach" },
+  { kind: "fluid", id: "lavanda" },
+  { kind: "fluid", id: "celeste" },
+  { kind: "fluid", id: "durazno" },
+  { kind: "gradient", id: "cielito" },
+  { kind: "solid", id: "crema" },
+  { kind: "fluid", id: "obsidian" },
+  { kind: "fluid", id: "carbon" },
+  { kind: "fluid", id: "navy" },
+  { kind: "fluid", id: "midnight" },
+  { kind: "fluid", id: "ocean" },
+  { kind: "gradient", id: "luna" },
+  { kind: "solid", id: "tinta" },
+  { kind: "solid", id: "obsidiana" },
+  { kind: "fluid", id: "sunset" },
+  { kind: "gradient", id: "atardecer" },
+  { kind: "fluid", id: "solar" },
+  { kind: "gradient", id: "hora-dorada" },
+  { kind: "fluid", id: "radiant" },
+  { kind: "fluid", id: "aurora" },
+  { kind: "fluid", id: "emerald" },
+  { kind: "gradient", id: "aurora-fija" },
+];
+
+export function pickerItems(): PickerItem[] {
+  return PICKER_ORDER.map((ref) => {
+    if (ref.kind === "fluid") {
+      const item = FLUIDS.find((f) => f.id === ref.id)!;
+      return {
+        kind: "fluid",
+        id: item.id,
+        group: item.group,
+        label: item.label,
+        css: fluidThumb(item),
+      };
+    }
+    if (ref.kind === "gradient") {
+      const item = GRADIENTS.find((g) => g.id === ref.id)!;
+      return {
+        kind: "gradient",
+        id: item.id,
+        group: item.group,
+        label: item.label,
+        css: item.css,
+      };
+    }
+    const item = SOLIDS.find((s) => s.id === ref.id)!;
+    return {
+      kind: "solid",
+      id: item.id,
+      group: item.group,
+      label: item.label,
+      css: item.color,
+    };
+  });
+}
+
+export function groupOfBackground(bg: BackgroundState): BgGroup {
+  if (bg.kind === "fluid") {
+    if (bg.id === "custom") return customFluid(bg.colors ?? []).group;
+    return FLUIDS.find((item) => item.id === bg.id)?.group ?? "light";
   }
-  if (g.id === "aurora-fija" || g.id === "oceano-fijo") return "radiant";
-  return "pastel";
+  if (bg.kind === "gradient") {
+    return GRADIENTS.find((item) => item.id === bg.id)?.group ?? "light";
+  }
+  return SOLIDS.find((item) => item.id === bg.id)?.group ?? "light";
 }
 
 const ACCENTS: Record<string, AccentTone> = {
@@ -671,33 +743,29 @@ export function sanitizeBackground(raw: unknown): BackgroundState {
   const fallback = defaultBackground();
   if (!raw || typeof raw !== "object") return fallback;
   const data = raw as Partial<BackgroundState>;
-  const blur = clampBlur(data.blur);
   const kind: BgKind = ["solid", "gradient", "fluid"].includes(data.kind as BgKind)
     ? (data.kind as BgKind)
     : "solid";
   if (kind === "solid") {
     const id = SOLIDS.some((s) => s.id === data.id) ? data.id! : "crema";
-    return withBlur({ kind, id }, blur);
+    return { kind, id };
   }
   if (kind === "gradient") {
     const id = GRADIENTS.some((g) => g.id === data.id)
       ? data.id!
       : GRADIENTS[0].id;
-    return withBlur({ kind, id }, blur);
+    return { kind, id };
   }
   if (data.id === "custom") {
     const colors = (data.colors ?? []).filter(isHex).slice(0, 4);
-    return withBlur(
-      {
-        kind: "fluid",
-        id: "custom",
-        colors: colors.length >= 2 ? colors : ["#FFB38A", "#C5B4EA"],
-      },
-      blur,
-    );
+    return {
+      kind: "fluid",
+      id: "custom",
+      colors: colors.length >= 2 ? colors : ["#FFB38A", "#C5B4EA"],
+    };
   }
   const id = FLUIDS.some((f) => f.id === data.id) ? data.id! : "aurora";
-  return withBlur({ kind: "fluid", id }, blur);
+  return { kind: "fluid", id };
 }
 
 let fluidClock = 7.2;

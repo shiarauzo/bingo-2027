@@ -1,5 +1,13 @@
 import { asGrid, isCenter, type BoardState } from "./board";
 import { resolveBackground, rgba } from "./backgrounds";
+import {
+  CRITTER_SIZE,
+  type CritterId,
+  critterFor,
+  critterPalette,
+  critterPixels,
+} from "./critters";
+import { approxMeasure, layoutCellText } from "./fit-text";
 import { SITE } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
@@ -166,6 +174,46 @@ function MarkSvg({ size = 52, ink = INK, check = CREAM }: { size?: number; ink?:
   );
 }
 
+function OgCritter({
+  id,
+  ink,
+  size = 22,
+}: {
+  id: CritterId;
+  ink: "dark" | "light";
+  size?: number;
+}) {
+  const pixels = critterPixels(id);
+  const palette = critterPalette(id, ink);
+  const cell = size / CRITTER_SIZE;
+  return (
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        width: size,
+        height: size,
+        flexShrink: 0,
+      }}
+    >
+      {pixels.map((pixel) => (
+        <div
+          key={`${pixel.x}-${pixel.y}`}
+          style={{
+            display: "flex",
+            position: "absolute",
+            left: Math.round(pixel.x * cell),
+            top: Math.round(pixel.y * cell),
+            width: Math.ceil(cell),
+            height: Math.ceil(cell),
+            backgroundColor: palette[pixel.c],
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function Lockup({
   title,
   color,
@@ -292,6 +340,7 @@ function MiniCard({
               const text = cells[i] ?? "";
               const on = marks.has(i);
               const free = grid === 5 && i === 12;
+              const layout = ogCellLayout(text, cell);
               return (
                 <div
                   key={text + i}
@@ -305,14 +354,16 @@ function MiniCard({
                     borderRadius: 8,
                     background: free ? "#C4B5E8" : on ? done : "rgba(255,255,255,0.86)",
                     color: free || on ? "#fff6ee" : ink,
-                    fontSize: grid === 4 ? 11 : 9,
+                    fontSize: free ? 9 : layout.fontSize,
                     fontWeight: 700,
                     fontFamily: "Bricolage Grotesque",
                     letterSpacing: "-0.03em",
                     textAlign: "center",
-                    padding: on ? "12px 3px 4px" : "4px 3px",
+                    padding: "4px 3px",
                     position: "relative",
                     gap: free ? 1 : 0,
+                    overflowWrap: "normal",
+                    wordBreak: "normal",
                   }}
                 >
                   {on && !free ? (
@@ -337,13 +388,19 @@ function MiniCard({
                   <div
                     style={{
                       display: "flex",
+                      flexDirection: "column",
                       width: cell - 8,
+                      alignItems: "center",
                       justifyContent: "center",
                       textAlign: "center",
                       lineHeight: 1.1,
+                      overflowWrap: "normal",
+                      wordBreak: "normal",
                     }}
                   >
-                    {free ? "Free" : text}
+                    {(free ? ["Free"] : layout.lines).map((line, li) => (
+                      <div key={`${li}-${line}`}>{line || " "}</div>
+                    ))}
                   </div>
                 </div>
               );
@@ -463,11 +520,16 @@ export function SiteOg() {
   );
 }
 
-function ogCellFont(text: string, cell: number) {
-  const n = text.length;
-  if (n > 32) return Math.max(11, Math.round(cell * 0.11));
-  if (n > 18) return Math.max(12, Math.round(cell * 0.125));
-  return Math.max(13, Math.round(cell * 0.14));
+function ogCellLayout(text: string, cell: number) {
+  const maxWidth = cell - 14;
+  return layoutCellText({
+    text,
+    maxWidth,
+    maxHeight: cell - 16,
+    measureAt: (size, value) => approxMeasure(size, value),
+    minSize: 8,
+    maxSize: Math.max(13, Math.round(cell * 0.14)),
+  });
 }
 
 function shareHost(id?: string) {
@@ -495,6 +557,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
   const pastelBlobs =
     resolved.fluid?.colors ?? resolved.gradient?.blobs?.map((b) => b.color) ?? [];
   const href = shareHost(id);
+  const pet = critterFor(board.name, board.critter);
   const rows = Array.from({ length: grid }, (_, r) =>
     Array.from({ length: grid }, (_, c) => r * grid + c),
   );
@@ -582,7 +645,9 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
             style={{
               display: "flex",
               alignSelf: "flex-start",
-              padding: "4px 14px",
+              alignItems: "center",
+              gap: 8,
+              padding: "4px 14px 4px 8px",
               border: `1.5px dashed ${muted}`,
               borderRadius: 999,
               transform: "rotate(3deg)",
@@ -591,6 +656,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
               fontWeight: 600,
             }}
           >
+            {pet ? <OgCritter id={pet} ink={resolved.ink} size={22} /> : null}
             {board.name.trim()}
           </div>
         ) : null}
@@ -632,7 +698,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                 const free = isCenter(i, grid);
                 const done = Boolean(board.done[i] && !free);
                 const text = free ? "Free" : (board.cells[i] ?? "");
-                const fontSize = ogCellFont(text, cell);
+                const layout = ogCellLayout(text, cell);
                 return (
                   <div
                     key={i}
@@ -654,7 +720,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                         : done
                           ? theme.doneText
                           : ink,
-                      fontSize,
+                      fontSize: free ? Math.max(13, Math.round(cell * 0.14)) : layout.fontSize,
                       fontWeight: 700,
                       fontFamily: "Bricolage Grotesque",
                       letterSpacing: "-0.03em",
@@ -663,6 +729,8 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                       flexDirection: "column",
                       gap: free ? 2 : 0,
                       position: "relative",
+                      overflowWrap: "normal",
+                      wordBreak: "normal",
                     }}
                   >
                     {done ? (
@@ -687,13 +755,19 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                     <div
                       style={{
                         display: "flex",
+                        flexDirection: "column",
                         width: cell - 14,
+                        alignItems: "center",
                         justifyContent: "center",
                         textAlign: "center",
                         lineHeight: 1.15,
+                        overflowWrap: "normal",
+                        wordBreak: "normal",
                       }}
                     >
-                      {text}
+                      {(free ? ["Free"] : layout.lines).map((line, li) => (
+                        <div key={`${li}-${line}`}>{line || " "}</div>
+                      ))}
                     </div>
                   </div>
                 );
