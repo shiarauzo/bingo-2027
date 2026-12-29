@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PACKS,
+  STICKER_CUT_RADIUS,
   STICKERS,
   clampScale,
   spawnPoint,
@@ -24,10 +25,15 @@ describe("sticker packs", () => {
     );
   });
 
-  it("draws a white die-cut on every sticker", () => {
+  it("draws a kiss-cut halo from each sticker's own alpha", () => {
     for (const item of STICKERS) {
-      expect(stickerSvg(item.id)).toContain("#fff");
+      const svg = stickerSvg(item.id);
+      expect(svg).toContain("feMorphology");
+      expect(svg).toContain('operator="dilate"');
+      expect(svg).toContain('flood-color="#ffffff"');
     }
+    expect(STICKER_CUT_RADIUS).toBeGreaterThanOrEqual(3.5);
+    expect(STICKER_CUT_RADIUS).toBeLessThanOrEqual(6);
   });
 
   it("clamps sticker scale between 0.5 and 2.5", () => {

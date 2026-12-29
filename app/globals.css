@@ -2159,7 +2159,7 @@ span.critter {
   cursor: grab;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
     scale(var(--scale, 1));
-  filter: drop-shadow(0 1px 2px rgba(20, 16, 12, 0.1));
+  filter: none;
   transition:
     transform 280ms var(--ease-out),
     filter 280ms var(--ease-out);
@@ -2170,8 +2170,12 @@ span.critter {
   cursor: grabbing;
   transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) + 6deg))
     scale(calc(var(--scale, 1) * 1.08));
-  filter: drop-shadow(0 6px 10px rgba(20, 16, 12, 0.16));
+  filter: none;
   transition-duration: 140ms;
+}
+
+.sticker.is-lift .sticker-art {
+  filter: drop-shadow(0 4px 6px rgba(20, 16, 12, 0.18));
 }
 
 .sticker.is-pinch {
@@ -2253,6 +2257,7 @@ span.critter {
   display: block;
   overflow: visible;
   pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px rgba(20, 16, 12, 0.16));
 }
 
 .sticker-chip {
@@ -2265,7 +2270,7 @@ span.critter {
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   cursor: pointer;
   touch-action: manipulation;
-  filter: drop-shadow(0 1px 2px rgba(20, 16, 12, 0.08));
+  filter: none;
   transition: transform 80ms var(--ease-out);
 }
 
@@ -2514,7 +2519,7 @@ span.critter {
   .sticker.is-pinch {
     transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
       scale(var(--scale, 1));
-    filter: drop-shadow(0 1px 2px rgba(20, 16, 12, 0.1));
+    filter: none;
   }
 
   .scene-layer,
