@@ -16,7 +16,7 @@ type StickersState = {
   selected: string | null;
   setPack: (pack: StickerPackId) => void;
   setOn: (on: boolean) => void;
-  add: (sticker: StickerId) => void;
+  add: (sticker: StickerId, surface?: "phone" | "desktop") => void;
   move: (id: string, x: number, y: number) => void;
   select: (id: string | null) => void;
   remove: (id: string) => void;
@@ -27,6 +27,21 @@ function nid() {
   return Math.random().toString(36).slice(2, 9);
 }
 
+function spawnPoint(surface: "phone" | "desktop") {
+  if (surface === "desktop") {
+    const left = Math.random() < 0.5;
+    return {
+      x: left ? 0.06 + Math.random() * 0.1 : 0.84 + Math.random() * 0.1,
+      y: 0.18 + Math.random() * 0.62,
+    };
+  }
+  const top = Math.random() < 0.72;
+  return {
+    x: 0.14 + Math.random() * 0.72,
+    y: top ? 0.07 + Math.random() * 0.13 : 0.82 + Math.random() * 0.08,
+  };
+}
+
 export const useStickerStore = create<StickersState>((set, get) => ({
   pack: PACKS[0],
   on: true,
@@ -34,14 +49,12 @@ export const useStickerStore = create<StickersState>((set, get) => ({
   selected: null,
   setPack: (pack) => set({ pack }),
   setOn: (on) => set({ on, selected: on ? get().selected : null }),
-  add: (sticker) => {
+  add: (sticker, surface = "phone") => {
     const id = nid();
-    const top = Math.random() < 0.7;
     const placed: PlacedSticker = {
       id,
       sticker,
-      x: 0.12 + Math.random() * 0.76,
-      y: top ? 0.08 + Math.random() * 0.16 : 0.8 + Math.random() * 0.1,
+      ...spawnPoint(surface),
       tilt: randomTilt(),
     };
     set({ placed: [...get().placed, placed], selected: id, on: true });

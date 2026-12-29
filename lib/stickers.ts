@@ -144,7 +144,7 @@ function voxelSticker(
     maxX = Math.max(maxX, x + 2 * hx);
     maxY = Math.max(maxY, y + s + hy);
   }
-  const k = Math.min(54 / (maxX - minX), 54 / (maxY - minY));
+  const k = Math.min(62 / (maxX - minX), 62 / (maxY - minY));
   const s2 = s * k;
   const hx2 = s2 * 0.92;
   const hy2 = s2 * 0.53;
@@ -163,8 +163,11 @@ function voxelSticker(
   const ox = 40 - (minX + maxX) / 2;
   const oy = 40 - (minY + maxY) / 2;
   const halo = voxels(ox, oy, s2, cells, { t: "#fff", l: "#fff", r: "#fff" });
+  const ink = voxels(ox, oy, s2, cells, { t: "#2A241C", l: "#1A1612", r: "#111010" });
   const body = voxels(ox, oy, s2, cells, pal);
-  return `<g transform="translate(40 40) scale(1.14) translate(-40 -40)">${halo}</g>${body}${extra}`;
+  return `<g transform="translate(40 40) scale(1.16) translate(-40 -40)">${halo}</g>
+    <g transform="translate(40 40) scale(1.07) translate(-40 -40)">${ink}</g>
+    ${body}${extra}`;
 }
 
 const YEL = { t: "#FFE566", l: "#E6B800", r: "#F5C400" };
@@ -245,7 +248,7 @@ const INNER: Record<StickerId, string> = {
     <circle cx="52" cy="40" r="2.1" fill="#fff"/>
     <circle cx="58" cy="46" r="2.1" fill="#fff"/>`,
   pstar: voxelSticker(
-    6.2,
+    8.4,
     [
       [3, 0],
       [2, 1],
@@ -274,10 +277,15 @@ const INNER: Record<StickerId, string> = {
       [6, 6],
     ],
     YEL,
-    `<circle cx="36" cy="40" r="2.2" fill="#2A241C"/><circle cx="46" cy="40" r="2.2" fill="#2A241C"/><ellipse cx="36.6" cy="44" rx="2.4" ry="1.5" fill="#FF9AB5"/><ellipse cx="45.4" cy="44" rx="2.4" ry="1.5" fill="#FF9AB5"/>`,
+    `<g fill="#2A241C">
+      <rect x="33.2" y="36.2" width="3.6" height="3.6" rx="0.4"/>
+      <rect x="43.2" y="36.2" width="3.6" height="3.6" rx="0.4"/>
+    </g>
+    <rect x="33.6" y="42.2" width="4.2" height="2.4" rx="1.2" fill="#FF8AB5"/>
+    <rect x="42.2" y="42.2" width="4.2" height="2.4" rx="1.2" fill="#FF8AB5"/>`,
   ),
   pcursor: voxelSticker(
-    5.6,
+    8.8,
     [
       [0, 0],
       [0, 1],
@@ -301,7 +309,7 @@ const INNER: Record<StickerId, string> = {
     WHT,
   ),
   phand: voxelSticker(
-    5.2,
+    8.2,
     [
       [1, 0],
       [3, 0],
@@ -331,53 +339,45 @@ const INNER: Record<StickerId, string> = {
     WHT,
   ),
   pyes: voxelSticker(
-    5.4,
-      [
-        [1, 0],
-        [2, 0],
-        [3, 0],
-        [4, 0],
-        [5, 0],
-        [6, 0],
-        [0, 1],
-        [1, 1],
-        [2, 1],
-        [3, 1],
-        [4, 1],
-        [5, 1],
-        [6, 1],
-        [7, 1],
-        [0, 2],
-        [1, 2],
-        [2, 2],
-        [3, 2],
-        [4, 2],
-        [5, 2],
-        [6, 2],
-        [7, 2],
-        [1, 3],
-        [2, 3],
-        [3, 3],
-        [4, 3],
-        [5, 3],
-        [6, 3],
-        [3, 4],
-        [4, 4],
-        [4, 5],
-      ],
-      WHT,
-      `<g fill="${INK}">
-      <rect x="24" y="30" width="3.2" height="12" rx="0.4"/>
-      <rect x="24" y="30" width="8" height="3.2" rx="0.4"/>
-      <rect x="24" y="36" width="6.4" height="3.2" rx="0.4"/>
-      <rect x="35" y="30" width="3.2" height="12" rx="0.4"/>
-      <rect x="42" y="30" width="8" height="3.2" rx="0.4"/>
-      <rect x="44.4" y="30" width="3.2" height="12" rx="0.4"/>
-      <rect x="42" y="38.8" width="8" height="3.2" rx="0.4"/>
-    </g>`,
-  ) ,
+    7.6,
+    [
+      [1, 0],
+      [2, 0],
+      [3, 0],
+      [4, 0],
+      [5, 0],
+      [6, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+      [3, 1],
+      [4, 1],
+      [5, 1],
+      [6, 1],
+      [7, 1],
+      [0, 2],
+      [1, 2],
+      [2, 2],
+      [3, 2],
+      [4, 2],
+      [5, 2],
+      [6, 2],
+      [7, 2],
+      [1, 3],
+      [2, 3],
+      [3, 3],
+      [4, 3],
+      [5, 3],
+      [6, 3],
+      [3, 4],
+      [4, 4],
+      [4, 5],
+    ],
+    WHT,
+    `<text x="40" y="44.5" text-anchor="middle" fill="${INK}" font-size="13" font-weight="800" font-family="ui-monospace, 'Courier New', monospace" letter-spacing="0.5">YES</text>`,
+  ),
   pcoin: voxelSticker(
-    5.6,
+    8.4,
     [
       [2, 0],
       [3, 0],
@@ -411,10 +411,10 @@ const INNER: Record<StickerId, string> = {
       [4, 5],
     ],
     WHT,
-    `<text x="40" y="48" text-anchor="middle" fill="${INK}" font-size="16" font-weight="800" font-family="${FONT}">$</text>`,
+    `<text x="40" y="46" text-anchor="middle" fill="${INK}" font-size="18" font-weight="800" font-family="ui-monospace, 'Courier New', monospace">$</text>`,
   ),
   parrow: voxelSticker(
-    5.4,
+    8.6,
     [
       [4, 0],
       [5, 0],

@@ -227,9 +227,9 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
               type="button"
               className="sticker-chip"
               aria-label={copy.stickerAdd}
-              onClick={() => add(item.id)}
+              onClick={() => add(item.id, format === "desktop" ? "desktop" : "phone")}
             >
-              <StickerArt id={item.id} size={44} />
+              <StickerArt id={item.id} size={52} />
             </button>
           ))}
         </div>
