@@ -1,0 +1,89 @@
+export const SHARE_FILE_NAME = "my-2027-bingo.png";
+export const SHARE_TITLE = "My 2027 Bingo";
+
+export type SaveMethod = "share" | "download";
+
+export type SaveResult =
+  | { ok: true; method: SaveMethod }
+  | { ok: false; aborted: true }
+  | { ok: false; aborted: false };
+
+export function isTouchDevice() {
+  if (typeof navigator === "undefined" || typeof window === "undefined") {
+    return false;
+  }
+  if (navigator.maxTouchPoints > 0) return true;
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+export function isIos() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+
+export function isAbortError(err: unknown) {
+  return (
+    (typeof DOMException !== "undefined" &&
+      err instanceof DOMException &&
+      err.name === "AbortError") ||
+    (typeof err === "object" &&
+      err !== null &&
+      "name" in err &&
+      (err as { name: string }).name === "AbortError")
+  );
+}
+
+export function canShareFiles(file: File) {
+  if (!isTouchDevice()) return false;
+  if (typeof navigator === "undefined") return false;
+  if (typeof navigator.canShare !== "function") return false;
+  if (typeof navigator.share !== "function") return false;
+  try {
+    return navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.rel = "noopener";
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export function openBlobTab(blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export async function saveWallpaperBlob(
+  blob: Blob,
+  filename: string,
+): Promise<SaveResult> {
+  const file = new File([blob], SHARE_FILE_NAME, { type: "image/png" });
+  if (canShareFiles(file)) {
+    try {
+      await navigator.share({ files: [file], title: SHARE_TITLE });
+      return { ok: true, method: "share" };
+    } catch (err) {
+      if (isAbortError(err)) return { ok: false, aborted: true };
+    }
+  }
+  if (isIos()) {
+    openBlobTab(blob);
+    return { ok: true, method: "download" };
+  }
+  try {
+    downloadBlob(blob, filename);
+    return { ok: true, method: "download" };
+  } catch {
+    return { ok: false, aborted: false };
+  }
+}

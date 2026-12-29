@@ -110,6 +110,7 @@ test("Download opens the wallpaper studio with sticker packs", async ({
 });
 
 test("exported stickers match the studio preview size", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/crear");
   await page.locator(".dl-btn").click();
@@ -183,9 +184,11 @@ test("exported stickers match the studio preview size", async ({ page }) => {
     const src = await img.getAttribute("src");
     expect(src).toBeTruthy();
     const without = await blobFromImg(page, src!);
+    const dl = sheet.getByRole("button", { name: `Download ${format}` });
+    await expect(dl).toBeEnabled({ timeout: 20_000 });
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      sheet.getByRole("button", { name: `Download ${format}` }).click(),
+      dl.click(),
     ]);
     const dest = join(tmpdir(), `bingo-sticker-${format.toLowerCase()}.png`);
     await download.saveAs(dest);

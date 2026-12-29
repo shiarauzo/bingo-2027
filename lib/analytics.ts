@@ -23,7 +23,10 @@ export type TrackProps = {
   link_copied: undefined;
   share_whatsapp: undefined;
   share_x: undefined;
-  wallpaper_downloaded: { format: "phone" | "desktop" };
+  wallpaper_downloaded: {
+    format: "phone" | "desktop";
+    method: "share" | "download";
+  };
   shared_view_opened: undefined;
   make_yours_clicked: { from: "shared" };
   kofi_clicked: undefined;

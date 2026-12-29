@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
+import { saveWallpaperBlob } from "@/lib/save-wallpaper";
 import {
   PACKS,
   stickersIn,
@@ -11,12 +12,12 @@ import {
 } from "@/lib/stickers";
 import {
   WALLPAPER_PRESETS,
-  downloadWallpaper,
+  getPreset,
   renderWallpaper,
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
-import { useCopy } from "@/store/use-locale";
+import { useCopy, useLocaleStore } from "@/store/use-locale";
 import { useStickerStore } from "@/store/use-stickers";
 import { IconCheck, IconDisplay, IconPhone } from "./icons";
 import { Sheet } from "./sheet";
@@ -86,60 +87,141 @@ function extras(format: WallpaperPresetId) {
   return { stickers: on ? stickersOn(placed, surface) : [] };
 }
 
-export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
+function exportKey(format: WallpaperPresetId) {
+  const board = useBoardStore.getState();
+  const locale = useLocaleStore.getState().locale;
+  const { stickers } = extras(format);
+  return JSON.stringify({
+    format,
+    locale,
+    grid: board.grid,
+    title: board.title,
+    name: board.name,
+    cells: board.cells,
+    done: board.done,
+    theme: board.theme,
+    font: board.font,
+    background: board.background,
+    critter: board.critter,
+    stickers,
+  });
+}
+
+function useCachedExport(format: WallpaperPresetId, enabled: boolean) {
   const board = useBoardStore((s) => s);
-  const copy = useCopy();
+  const locale = useLocaleStore((s) => s.locale);
+  const placed = useStickerStore((s) => s.placed);
+  const on = useStickerStore((s) => s.on);
+  const [cached, setCached] = useState<{ key: string; blob: Blob } | null>(
+    null,
+  );
+  const key = enabled ? exportKey(format) : "";
 
-  const save = async (id: WallpaperPresetId) => {
-    try {
-      await downloadWallpaper(board, id, extras(id));
-      if (id === "phone" || id === "desktop") {
-        track("wallpaper_downloaded", { format: id });
-      }
-      toast.success(copy.wallpaperSaved);
-    } catch {
-      toast.error(copy.wallpaperFail);
-    }
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    const stickers = extras(format).stickers;
+    renderWallpaper(board, format, { stickers }).then((blob) => {
+      if (!live) return;
+      setCached({ key, blob });
+    });
+    return () => {
+      live = false;
+    };
+  }, [enabled, key, board, format, locale, placed, on]);
+
+  const ready = Boolean(enabled && cached && cached.key === key);
+  return {
+    ready,
+    blob: () => (cached && cached.key === key ? cached.blob : null),
   };
+}
 
-  if (compact) {
-    const chips = WALLPAPER_PRESETS.filter(
-      (preset) => preset.id === "phone" || preset.id === "desktop",
+async function deliver(
+  format: WallpaperPresetId,
+  cached: Blob | null,
+  copy: ReturnType<typeof useCopy>,
+) {
+  try {
+    const blob = cached ?? (await renderWallpaper(
+      useBoardStore.getState(),
+      format,
+      extras(format),
+    ));
+    const result = await saveWallpaperBlob(blob, getPreset(format).filename);
+    if (!result.ok) {
+      if (!result.aborted) toast.error(copy.wallpaperFail);
+      return;
+    }
+    if (format === "phone" || format === "desktop") {
+      track("wallpaper_downloaded", { format, method: result.method });
+    }
+    toast.success(
+      result.method === "share" ? copy.wallpaperSavedShare : copy.wallpaperSaved,
     );
+  } catch {
+    toast.error(copy.wallpaperFail);
+  }
+}
+
+function SizeButton({
+  preset,
+  compact,
+  copy,
+}: {
+  preset: (typeof WALLPAPER_PRESETS)[number];
+  compact: boolean;
+  copy: ReturnType<typeof useCopy>;
+}) {
+  const cache = useCachedExport(preset.id, true);
+  if (compact) {
     return (
-      <div className="download-row">
-        {chips.map((preset) => (
-          <button
-            key={preset.id}
-            type="button"
-            className="download-chip"
-            onClick={() => save(preset.id)}
-          >
-            {copy[WALL_LABEL[preset.id]]} {preset.width}×{preset.height}
-          </button>
-        ))}
-      </div>
+      <button
+        type="button"
+        className="download-chip"
+        disabled={!cache.ready}
+        onClick={() => deliver(preset.id, cache.blob(), copy)}
+      >
+        {copy[WALL_LABEL[preset.id]]} {preset.width}×{preset.height}
+      </button>
     );
   }
+  return (
+    <button
+      type="button"
+      className="download-card"
+      disabled={!cache.ready}
+      onClick={() => deliver(preset.id, cache.blob(), copy)}
+    >
+      <span
+        className="download-shape"
+        style={{ aspectRatio: RATIO[preset.id] }}
+      />
+      <span className="download-label">{copy[WALL_LABEL[preset.id]]}</span>
+      <span className="download-size">
+        {preset.width} × {preset.height}
+      </span>
+    </button>
+  );
+}
+
+export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
+  const copy = useCopy();
+  const chips = compact
+    ? WALLPAPER_PRESETS.filter(
+        (preset) => preset.id === "phone" || preset.id === "desktop",
+      )
+    : WALLPAPER_PRESETS;
 
   return (
-    <div className="download-grid">
-      {WALLPAPER_PRESETS.map((preset) => (
-        <button
+    <div className={compact ? "download-row" : "download-grid"}>
+      {chips.map((preset) => (
+        <SizeButton
           key={preset.id}
-          type="button"
-          className="download-card"
-          onClick={() => save(preset.id)}
-        >
-          <span
-            className="download-shape"
-            style={{ aspectRatio: RATIO[preset.id] }}
-          />
-          <span className="download-label">{copy[WALL_LABEL[preset.id]]}</span>
-          <span className="download-size">
-            {preset.width} × {preset.height}
-          </span>
-        </button>
+          preset={preset}
+          compact={compact}
+          copy={copy}
+        />
       ))}
     </div>
   );
@@ -156,6 +238,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
   const add = useStickerStore((s) => s.add);
   const [format, setFormat] = useState<WallpaperPresetId>("phone");
   const [preview, setPreview] = useState("");
+  const exportCache = useCachedExport(format, open);
 
   useEffect(() => {
     if (!open) return;
@@ -180,16 +263,8 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
     };
   }, [preview]);
 
-  const save = async (id: WallpaperPresetId) => {
-    try {
-      await downloadWallpaper(board, id, extras(id));
-      if (id === "phone" || id === "desktop") {
-        track("wallpaper_downloaded", { format: id });
-      }
-      toast.success(copy.wallpaperSaved);
-    } catch {
-      toast.error(copy.wallpaperFail);
-    }
+  const save = (id: WallpaperPresetId) => {
+    void deliver(id, exportCache.blob(), copy);
   };
 
   return (
@@ -276,6 +351,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
           <button
             type="button"
             className="btn btn-primary"
+            disabled={!exportCache.ready}
             onClick={() => save(format)}
           >
             {copy.download} {copy[WALL_LABEL[format]]}
