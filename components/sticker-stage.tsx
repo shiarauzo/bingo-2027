@@ -7,7 +7,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import type { PlacedSticker } from "@/lib/stickers";
+import { stickersOn, type PlacedSticker } from "@/lib/stickers";
 import { useCopy } from "@/store/use-locale";
 import { useStickerStore } from "@/store/use-stickers";
 import { StickerArt } from "./sticker-art";
@@ -34,7 +34,10 @@ type Handle = {
 
 export function StickerStage({ src, ratio, format }: Props) {
   const copy = useCopy();
-  const placed = useStickerStore((s) => s.placed);
+  const placed = stickersOn(
+    useStickerStore((s) => s.placed),
+    format,
+  );
   const on = useStickerStore((s) => s.on);
   const selected = useStickerStore((s) => s.selected);
   const move = useStickerStore((s) => s.move);

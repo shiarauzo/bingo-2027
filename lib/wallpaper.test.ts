@@ -1,31 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { WALLPAPER_PRESETS, fitBoard, getPreset } from "./wallpaper";
+import {
+  WALLPAPER_PRESETS,
+  fitBoard,
+  getPreset,
+  wallpaperLayout,
+} from "./wallpaper";
 
 describe("wallpaper layout", () => {
-  it("fits a 5×5 desktop board inside 2560×1440 with margins", () => {
-    const preset = getPreset("desktop");
-    expect(preset.width).toBe(2560);
-    expect(preset.height).toBe(1440);
-    const padX = 120;
-    const safeTop = 72;
-    const safeBottom = 96;
-    const titleSize = 104;
-    const headerH = titleSize * 1.42 + 24;
-    const titleGap = Math.round(titleSize * 0.3);
-    const contentW = preset.width - padX * 2;
-    const availableH = preset.height - safeTop - safeBottom;
+  it("fits a 5×5 desktop board with top margin and air around the title", () => {
+    const L = wallpaperLayout("desktop");
+    expect(L.width).toBe(2560);
+    expect(L.height).toBe(1440);
+    expect(L.safeTop).toBeGreaterThanOrEqual(140);
+    expect(L.boardGap).toBeGreaterThanOrEqual(72);
+    const contentW = L.width - L.padX * 2;
+    const availableH = L.height - L.safeTop - L.safeBottom;
+    const headerH = L.titleSize * 1.42 + 8;
     const box = fitBoard(
       contentW,
-      availableH - headerH - titleGap,
+      Math.max(120, availableH - headerH - L.boardGap) * L.boardFill,
       5,
-      14,
-      1,
+      L.gap,
+      L.cellAspect,
     );
-    expect(box.width).toBeLessThanOrEqual(contentW + 0.01);
-    expect(box.height).toBeLessThanOrEqual(availableH - headerH - titleGap + 0.01);
-    expect(safeTop + headerH + titleGap + box.height + safeBottom).toBeLessThanOrEqual(
-      preset.height + 0.5,
-    );
+    const stackH = headerH + L.boardGap + box.height;
+    const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
+    expect(originY).toBeGreaterThanOrEqual(160);
+    expect(originY + stackH + L.safeBottom).toBeLessThanOrEqual(L.height + 0.5);
+    expect(box.height).toBeLessThan(availableH - headerH - L.boardGap);
   });
 
   it("makes phone cells taller than they are wide", () => {

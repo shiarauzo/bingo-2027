@@ -4,7 +4,7 @@ export type StickerId =
   | "gsmile"
   | "gdaisy"
   | "gvibes"
-  | "gkind"
+  | "grainbow"
   | "gnice"
   | "glol"
   | "gyear"
@@ -13,8 +13,10 @@ export type StickerId =
   | "kstar"
   | "kheart"
   | "kcloud"
-  | "kberry"
-  | "kmoon";
+  | "kmoon"
+  | "kfly"
+  | "kbee"
+  | "klady";
 
 export type StickerDef = {
   id: StickerId;
@@ -28,6 +30,7 @@ export type PlacedSticker = {
   y: number;
   tilt: number;
   scale: number;
+  surface: "phone" | "desktop";
 };
 
 export const STICKER_SCALE_MIN = 0.5;
@@ -42,7 +45,7 @@ export const STICKERS: StickerDef[] = [
   { id: "gsmile", pack: "groovy" },
   { id: "gdaisy", pack: "groovy" },
   { id: "gvibes", pack: "groovy" },
-  { id: "gkind", pack: "groovy" },
+  { id: "grainbow", pack: "groovy" },
   { id: "gnice", pack: "groovy" },
   { id: "glol", pack: "groovy" },
   { id: "gyear", pack: "groovy" },
@@ -51,8 +54,10 @@ export const STICKERS: StickerDef[] = [
   { id: "kstar", pack: "kawaii" },
   { id: "kheart", pack: "kawaii" },
   { id: "kcloud", pack: "kawaii" },
-  { id: "kberry", pack: "kawaii" },
   { id: "kmoon", pack: "kawaii" },
+  { id: "kfly", pack: "kawaii" },
+  { id: "kbee", pack: "kawaii" },
+  { id: "klady", pack: "kawaii" },
 ];
 
 export const PACKS: StickerPackId[] = ["groovy", "kawaii"];
@@ -64,7 +69,7 @@ export function stickersIn(pack: StickerPackId): StickerDef[] {
 const INK = "#2C2458";
 const FONT = "ui-rounded, Nunito, 'Arial Black', sans-serif";
 
-function white(d: string, width = 11) {
+function white(d: string, width = 5.5) {
   return `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
@@ -120,11 +125,13 @@ const INNER: Record<StickerId, string> = {
     <circle cx="46" cy="33" r="2.6" fill="${INK}"/>
     <path d="M32 41c3.2 5.4 12.8 5.4 16 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
     <text x="40" y="66" text-anchor="middle" fill="#4A2F9E" font-size="9" font-weight="800" font-family="${FONT}">VIBES</text>`,
-  gkind: `
-    ${white("M40 8a32 32 0 1 1 0 64a32 32 0 1 1 0-64")}
-    <circle cx="40" cy="40" r="30" fill="#FFE14A" stroke="#E0A800" stroke-width="3.2"/>
-    <path d="M40 22c4.2-7.4 15-6.6 17.4 3 2.2 8.6-17.4 20.4-17.4 20.4S20.4 33.6 22.6 25C25 15.4 35.8 14.6 40 22z" fill="#FF7AA8" stroke="${INK}" stroke-width="2.2"/>
-    <text x="40" y="66" text-anchor="middle" fill="#C45A16" font-size="9" font-weight="800" font-family="${FONT}">KIND</text>`,
+  grainbow: `
+    ${white("M6 54c2-20 16-38 34-38s32 18 34 38c-6-10-20-18-34-18S12 44 6 54z")}
+    <path d="M14 54A26 26 0 0 1 66 54" fill="none" stroke="#FF5A6A" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M17.4 56.6A22.6 22.6 0 0 1 62.6 56.6" fill="none" stroke="#FF9A2E" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M21 59.2A19 19 0 0 1 59 59.2" fill="none" stroke="#FFE14A" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M24.6 61.8A15.4 15.4 0 0 1 55.4 61.8" fill="none" stroke="#5ED4B8" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M28.2 64.4A11.8 11.8 0 0 1 51.8 64.4" fill="none" stroke="#6EA8FF" stroke-width="6.4" stroke-linecap="round"/>`,
   gnice: `
     ${white(scallop(40, 40, 26, 16, 4.4))}
     <path d="${scallop(40, 40, 26, 16, 4.4)}" fill="#5ED4B8" stroke="${INK}" stroke-width="2.8"/>
@@ -174,14 +181,6 @@ const INNER: Record<StickerId, string> = {
     <circle cx="31" cy="36" r="2.6" fill="#2A241C"/>
     <circle cx="45" cy="36" r="2.6" fill="#2A241C"/>
     <path d="M31 43c3.6 4.2 10.4 4.2 14 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>`,
-  kberry: `
-    ${white("M40 10c8 10 24 13 24 30 0 13.4-10.2 22-24 22S16 53.4 16 40C16 23 32 20 40 10z")}
-    <path d="M40 14c7 9.2 22 11.6 22 28 0 12-9.4 20-22 20S18 54 18 42C18 25.6 33 23.2 40 14z" fill="#E85D4C" stroke="#C44536" stroke-width="2.6"/>
-    <path d="M40 14c5 3.6 12.4 5 18 5-5 2.4-11.2 2.4-18 0-6.8 2.4-13 2.4-18 0 5.6 0 13-1.4 18-5z" fill="#3F8F5C" stroke="#2F6F46" stroke-width="1.8"/>
-    <circle cx="31" cy="36" r="2.2" fill="#F7D2C8"/>
-    <circle cx="47" cy="34" r="2.2" fill="#F7D2C8"/>
-    <circle cx="37" cy="48" r="2.2" fill="#F7D2C8"/>
-    <circle cx="50" cy="46" r="2.2" fill="#F7D2C8"/>`,
   kmoon: `
     ${white("M46 10a28 28 0 1 0 10 52A28 28 0 0 1 46 10z")}
     <path d="M48 12a26 26 0 1 0 8 48A24 24 0 0 1 48 12z" fill="#FFE08A" stroke="#E0B84A" stroke-width="2.6"/>
@@ -189,6 +188,50 @@ const INNER: Record<StickerId, string> = {
     <circle cx="37.4" cy="34.6" r="0.9" fill="#fff"/>
     <path d="M33 45c3.2 4 8.8 4 12 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>
     <ellipse cx="30" cy="42" rx="4" ry="2.4" fill="#FF8A9E"/>`,
+  kfly: `
+    ${white("M40 12c-16-10-36 4-26 24-12 6-12 26 10 28 4 10 12 16 16 16s12-6 16-16c22-2 22-22 10-28 10-20-10-34-26-24z")}
+    <ellipse cx="24" cy="32" rx="18" ry="20" fill="#FF9AC8" stroke="${INK}" stroke-width="2.4"/>
+    <ellipse cx="56" cy="32" rx="18" ry="20" fill="#C9B8FF" stroke="${INK}" stroke-width="2.4"/>
+    <ellipse cx="28" cy="54" rx="13" ry="14" fill="#FFC1DC" stroke="${INK}" stroke-width="2.2"/>
+    <ellipse cx="52" cy="54" rx="13" ry="14" fill="#E4D8FF" stroke="${INK}" stroke-width="2.2"/>
+    <circle cx="22" cy="28" r="5.5" fill="#FFE14A"/>
+    <circle cx="58" cy="28" r="5.5" fill="#FFE14A"/>
+    <ellipse cx="40" cy="44" rx="5.2" ry="22" fill="${INK}"/>
+    <circle cx="38.2" cy="38" r="1.7" fill="#fff"/>
+    <circle cx="41.8" cy="38" r="1.7" fill="#fff"/>
+    <path d="M36 22Q30 10 24 10" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M44 22Q50 10 56 10" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="24" cy="10" r="2.6" fill="#FF7AA8"/>
+    <circle cx="56" cy="10" r="2.6" fill="#FF7AA8"/>`,
+  kbee: `
+    ${white("M40 8c10 0 18 8 20 18 12 2 20 12 20 24 0 16-18 26-40 26S0 66 0 50c0-12 8-22 20-24C22 16 30 8 40 8z")}
+    <ellipse cx="30" cy="22" rx="13" ry="16" fill="#F4F7FF" stroke="#8FA0D4" stroke-width="2.2" transform="rotate(-28 30 22)"/>
+    <ellipse cx="50" cy="22" rx="13" ry="16" fill="#F4F7FF" stroke="#8FA0D4" stroke-width="2.2" transform="rotate(28 50 22)"/>
+    <ellipse cx="40" cy="48" rx="22" ry="18" fill="#FFE14A" stroke="${INK}" stroke-width="2.6"/>
+    <path d="M24 42c8-2.2 24-2.2 32 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M24 54c8 2.2 24 2.2 32 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="31" cy="44" r="2.8" fill="${INK}"/>
+    <circle cx="49" cy="44" r="2.8" fill="${INK}"/>
+    <circle cx="32.4" cy="42.6" r="0.9" fill="#fff"/>
+    <circle cx="50.4" cy="42.6" r="0.9" fill="#fff"/>
+    <path d="M34 58c3.4 4 8.6 4 12 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M32 30Q28 16 24 14" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M48 30Q52 16 56 14" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="14" r="2.2" fill="${INK}"/>
+    <circle cx="56" cy="14" r="2.2" fill="${INK}"/>`,
+  klady: `
+    ${white("M18 24a22 16 0 0 1 44 0 22 24 0 1 1-44 0z")}
+    <ellipse cx="40" cy="48" rx="22" ry="24" fill="#E23B4A" stroke="${INK}" stroke-width="2.6"/>
+    <path d="M40 28v40" stroke="${INK}" stroke-width="2.6"/>
+    <circle cx="30" cy="42" r="4.4" fill="${INK}"/>
+    <circle cx="50" cy="42" r="4.4" fill="${INK}"/>
+    <circle cx="31" cy="58" r="3.8" fill="${INK}"/>
+    <circle cx="49" cy="58" r="3.8" fill="${INK}"/>
+    <ellipse cx="40" cy="22" rx="14" ry="12" fill="${INK}"/>
+    <circle cx="34.5" cy="22" r="2.6" fill="#fff"/>
+    <circle cx="45.5" cy="22" r="2.6" fill="#fff"/>
+    <circle cx="35.2" cy="21.4" r="0.9" fill="${INK}"/>
+    <circle cx="46.2" cy="21.4" r="0.9" fill="${INK}"/>`,
 };
 
 export function stickerInner(id: StickerId): string {
@@ -203,6 +246,28 @@ export function randomTilt(): number {
   return -8 + Math.random() * 16;
 }
 
+export function stickersOn(
+  placed: PlacedSticker[],
+  surface: "phone" | "desktop",
+) {
+  return placed.filter((item) => (item.surface ?? "phone") === surface);
+}
+
+export function spawnPoint(surface: "phone" | "desktop") {
+  if (surface === "desktop") {
+    const left = Math.random() < 0.5;
+    return {
+      x: left ? 0.05 + Math.random() * 0.08 : 0.87 + Math.random() * 0.08,
+      y: 0.28 + Math.random() * 0.48,
+    };
+  }
+  const top = Math.random() < 0.72;
+  return {
+    x: 0.16 + Math.random() * 0.68,
+    y: top ? 0.045 + Math.random() * 0.07 : 0.86 + Math.random() * 0.07,
+  };
+}
+
 const baked = new Map<StickerId, HTMLCanvasElement>();
 
 export async function stickerImage(id: StickerId): Promise<HTMLImageElement> {
@@ -215,7 +280,7 @@ export async function stickerImage(id: StickerId): Promise<HTMLImageElement> {
 
 function bakeCut(img: HTMLImageElement): HTMLCanvasElement {
   const src = 160;
-  const radius = 12;
+  const radius = 6;
   const pad = radius + 4;
   const canvas = document.createElement("canvas");
   canvas.width = src + pad * 2;
@@ -269,9 +334,9 @@ export async function drawStickers(
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((item.tilt * Math.PI) / 180);
-    ctx.shadowColor = "rgba(20, 16, 12, 0.26)";
-    ctx.shadowBlur = size * 0.16;
-    ctx.shadowOffsetY = size * 0.07;
+    ctx.shadowColor = "rgba(20, 16, 12, 0.12)";
+    ctx.shadowBlur = size * 0.2;
+    ctx.shadowOffsetY = size * 0.04;
     const draw = size * (item.scale ?? 1);
     ctx.drawImage(sheet, -draw / 2, -draw / 2, draw, draw);
     ctx.restore();

@@ -140,8 +140,8 @@ export type Copy = {
   emptyHint: string;
   previewAria: string;
   stickers: string;
-  stickersOn: string;
-  stickersOff: string;
+  stickersNone: string;
+  wallSize: string;
   packKawaii: string;
   packGroovy: string;
   stickerAdd: string;
@@ -293,8 +293,8 @@ export const COPY: Record<Locale, Copy> = {
     wallpaperSaved: "Wallpaper descargado",
     wallpaperFail: "No se pudo descargar",
     stickers: "Stickers",
-    stickersOn: "On",
-    stickersOff: "Off",
+    stickersNone: "Sin stickers",
+    wallSize: "Tamaño",
     packKawaii: "Kawaii",
     packGroovy: "Groovy",
     stickerAdd: "Poner sticker",
@@ -456,8 +456,8 @@ export const COPY: Record<Locale, Copy> = {
     wallpaperSaved: "Wallpaper saved",
     wallpaperFail: "Couldn’t download",
     stickers: "Stickers",
-    stickersOn: "On",
-    stickersOff: "Off",
+    stickersNone: "None",
+    wallSize: "Size",
     packKawaii: "Kawaii",
     packGroovy: "Groovy",
     stickerAdd: "Add sticker",

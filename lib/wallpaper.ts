@@ -171,6 +171,8 @@ type Layout = {
   titleSize: number;
   nameSize: number;
   cellAspect: number;
+  boardGap: number;
+  boardFill: number;
 };
 
 function layoutFor(preset: WallpaperPreset): Layout {
@@ -184,6 +186,8 @@ function layoutFor(preset: WallpaperPreset): Layout {
         titleSize: 96,
         nameSize: 28,
         cellAspect: 0.72,
+        boardGap: 40,
+        boardFill: 1,
       };
     case "story":
       return {
@@ -194,16 +198,20 @@ function layoutFor(preset: WallpaperPreset): Layout {
         titleSize: 80,
         nameSize: 26,
         cellAspect: 0.84,
+        boardGap: 36,
+        boardFill: 1,
       };
     case "desktop":
       return {
-        padX: 120,
-        safeTop: 72,
-        safeBottom: 96,
+        padX: 160,
+        safeTop: 148,
+        safeBottom: 128,
         gap: 14,
         titleSize: 104,
         nameSize: 28,
         cellAspect: 1,
+        boardGap: 80,
+        boardFill: 0.84,
       };
     case "square":
       return {
@@ -214,8 +222,15 @@ function layoutFor(preset: WallpaperPreset): Layout {
         titleSize: 64,
         nameSize: 22,
         cellAspect: 1,
+        boardGap: 28,
+        boardFill: 1,
       };
   }
+}
+
+export function wallpaperLayout(presetId: WallpaperPresetId) {
+  const preset = getPreset(presetId);
+  return { ...layoutFor(preset), width: preset.width, height: preset.height };
 }
 
 export function fitBoard(
@@ -272,6 +287,7 @@ function drawTitleLockup(
   family: string,
   ink: "dark" | "light",
   critter: CritterId | null,
+  after = 28,
 ): number {
   const pieces = titlePieces(title);
   const gap = sizes.title * 0.18;
@@ -356,9 +372,9 @@ function drawTitleLockup(
       ctx.fillText(handle, contentX, 0);
     }
     ctx.restore();
-    next = tagY + tagH + 28;
+    next = tagY + tagH + after;
   } else {
-    next += 28;
+    next += after;
   }
   return next;
 }
@@ -405,11 +421,16 @@ export async function renderWallpaper(
   const grid = asGrid(board.grid);
   const availableH = preset.height - L.safeTop - L.safeBottom;
   const headerH =
-    L.titleSize * 1.42 + (board.name.trim() ? L.nameSize + 44 : 24);
-  const titleGap = Math.round(L.titleSize * 0.3);
-  const maxBoardH = Math.max(120, availableH - headerH - titleGap);
-  let boardBox = fitBoard(contentW, maxBoardH, grid, L.gap, L.cellAspect);
-  const stackH = headerH + titleGap + boardBox.height;
+    L.titleSize * 1.42 + (board.name.trim() ? L.nameSize + 44 : 8);
+  const maxBoardH = Math.max(120, availableH - headerH - L.boardGap);
+  let boardBox = fitBoard(
+    contentW,
+    maxBoardH * L.boardFill,
+    grid,
+    L.gap,
+    L.cellAspect,
+  );
+  const stackH = headerH + L.boardGap + boardBox.height;
   const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
 
   ctx.textAlign = "center";
@@ -426,6 +447,7 @@ export async function renderWallpaper(
     `${ui}, ui-sans-serif, sans-serif`,
     chrome.ink,
     critterFor(board.name, board.critter),
+    L.boardGap,
   );
 
   const room = preset.height - L.safeBottom - boardY;

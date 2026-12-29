@@ -3,7 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
-import { PACKS, stickersIn, type StickerPackId } from "@/lib/stickers";
+import {
+  PACKS,
+  stickersIn,
+  stickersOn,
+  type StickerPackId,
+} from "@/lib/stickers";
 import {
   WALLPAPER_PRESETS,
   downloadWallpaper,
@@ -13,7 +18,7 @@ import {
 import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
 import { useStickerStore } from "@/store/use-stickers";
-import { IconCheck, IconDisplay, IconPhone, IconSparkle } from "./icons";
+import { IconCheck, IconDisplay, IconPhone } from "./icons";
 import { Sheet } from "./sheet";
 import { StickerArt } from "./sticker-art";
 import { StickerStage } from "./sticker-stage";
@@ -75,9 +80,10 @@ function RadioCard({
   );
 }
 
-function extras() {
+function extras(format: WallpaperPresetId) {
+  const surface = format === "desktop" ? "desktop" : "phone";
   const { placed, on } = useStickerStore.getState();
-  return { stickers: on ? placed : [] };
+  return { stickers: on ? stickersOn(placed, surface) : [] };
 }
 
 export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) {
@@ -86,7 +92,7 @@ export function WallpaperSizes({ compact = false }: { compact?: boolean } = {}) 
 
   const save = async (id: WallpaperPresetId) => {
     try {
-      await downloadWallpaper(board, id, extras());
+      await downloadWallpaper(board, id, extras(id));
       if (id === "phone" || id === "desktop") {
         track("wallpaper_downloaded", { format: id });
       }
@@ -176,7 +182,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
 
   const save = async (id: WallpaperPresetId) => {
     try {
-      await downloadWallpaper(board, id, extras());
+      await downloadWallpaper(board, id, extras(id));
       if (id === "phone" || id === "desktop") {
         track("wallpaper_downloaded", { format: id });
       }
@@ -194,63 +200,61 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
           ratio={RATIO[format]}
           format={format === "desktop" ? "desktop" : "phone"}
         />
-        <div
-          className="radio-cards"
-          role="radiogroup"
-          aria-label={copy.downloadTitle}
-        >
-          <RadioCard
-            selected={format === "phone"}
-            label={copy.wallPhone}
-            onSelect={() => setFormat("phone")}
-          >
-            <IconPhone size={18} />
-          </RadioCard>
-          <RadioCard
-            selected={format === "desktop"}
-            label={copy.wallDesktop}
-            onSelect={() => setFormat("desktop")}
-          >
-            <IconDisplay size={18} />
-          </RadioCard>
-        </div>
-        <div className="radio-cards" role="radiogroup" aria-label={copy.stickers}>
-          <RadioCard
-            selected={on}
-            label={copy.stickersOn}
-            onSelect={() => setOn(true)}
-          >
-            <IconSparkle size={18} />
-          </RadioCard>
-          <RadioCard
-            selected={!on}
-            label={copy.stickersOff}
-            onSelect={() => setOn(false)}
-          >
-            <span className="radio-card-off" />
-          </RadioCard>
-        </div>
-        {on ? (
+        <div className="studio-group">
+          <p className="look-label">{copy.wallSize}</p>
           <div
             className="radio-cards"
             role="radiogroup"
+            aria-label={copy.wallSize}
+          >
+            <RadioCard
+              selected={format === "phone"}
+              label={copy.wallPhone}
+              onSelect={() => setFormat("phone")}
+            >
+              <IconPhone size={18} />
+            </RadioCard>
+            <RadioCard
+              selected={format === "desktop"}
+              label={copy.wallDesktop}
+              onSelect={() => setFormat("desktop")}
+            >
+              <IconDisplay size={18} />
+            </RadioCard>
+          </div>
+        </div>
+        <div className="studio-group">
+          <p className="look-label">{copy.stickers}</p>
+          <div
+            className="radio-cards is-three"
+            role="radiogroup"
             aria-label={copy.stickers}
           >
+            <RadioCard
+              selected={!on}
+              label={copy.stickersNone}
+              onSelect={() => setOn(false)}
+            >
+              <span className="radio-card-off" />
+            </RadioCard>
             {PACKS.map((id) => {
-              const preview = stickersIn(id)[0];
+              const peek = stickersIn(id)[0];
               return (
                 <RadioCard
                   key={id}
-                  selected={pack === id}
+                  selected={on && pack === id}
                   label={copy[PACK_LABEL[id]]}
-                  onSelect={() => setPack(id)}
+                  onSelect={() => {
+                    setPack(id);
+                    setOn(true);
+                  }}
                 >
-                  {preview ? <StickerArt id={preview.id} size={32} /> : null}
+                  {peek ? <StickerArt id={peek.id} size={32} /> : null}
                 </RadioCard>
               );
             })}
           </div>
-        ) : null}
+        </div>
         {on ? (
           <div className="sticker-tray">
             {stickersIn(pack).map((item) => (
@@ -277,7 +281,10 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
             {copy.download} {copy[WALL_LABEL[format]]}
           </button>
         </div>
-        {placed.length ? (
+        {stickersOn(
+          placed,
+          format === "desktop" ? "desktop" : "phone",
+        ).length ? (
           <p className="dialog-copy sticker-hint">{copy.stickerHint}</p>
         ) : null}
       </div>

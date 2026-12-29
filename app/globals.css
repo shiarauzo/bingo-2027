@@ -1983,7 +1983,13 @@ span.critter {
 .download-studio {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+}
+
+.studio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .download-studio .download-row {
@@ -1999,6 +2005,30 @@ span.critter {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.radio-cards.is-three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.radio-cards.is-three .radio-card {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 10px 6px 8px;
+  text-align: center;
+}
+
+.radio-cards.is-three .radio-card-label {
+  flex: none;
+  font-size: 11px;
+}
+
+.radio-cards.is-three .radio-card-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
 }
 
 .radio-card {
@@ -2092,7 +2122,7 @@ span.critter {
   width: min(148px, 42vw);
 }
 
-.sticker-stage.is-desk {
+.sticker-stage.is-desktop {
   width: min(100%, 340px);
 }
 
@@ -2129,7 +2159,7 @@ span.critter {
   cursor: grab;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
     scale(var(--scale, 1));
-  filter: drop-shadow(0 2px 3px rgba(20, 16, 12, 0.18));
+  filter: drop-shadow(0 1px 2px rgba(20, 16, 12, 0.1));
   transition:
     transform 280ms var(--ease-out),
     filter 280ms var(--ease-out);
@@ -2140,7 +2170,7 @@ span.critter {
   cursor: grabbing;
   transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) + 6deg))
     scale(calc(var(--scale, 1) * 1.08));
-  filter: drop-shadow(0 10px 14px rgba(20, 16, 12, 0.28));
+  filter: drop-shadow(0 6px 10px rgba(20, 16, 12, 0.16));
   transition-duration: 140ms;
 }
 
@@ -2235,7 +2265,7 @@ span.critter {
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   cursor: pointer;
   touch-action: manipulation;
-  filter: drop-shadow(0 2px 2px rgba(20, 16, 12, 0.14));
+  filter: drop-shadow(0 1px 2px rgba(20, 16, 12, 0.08));
   transition: transform 80ms var(--ease-out);
 }
 
@@ -2484,7 +2514,7 @@ span.critter {
   .sticker.is-pinch {
     transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
       scale(var(--scale, 1));
-    filter: drop-shadow(0 2px 3px rgba(20, 16, 12, 0.18));
+    filter: drop-shadow(0 1px 2px rgba(20, 16, 12, 0.1));
   }
 
   .scene-layer,

@@ -5,6 +5,7 @@ import {
   PACKS,
   clampScale,
   randomTilt,
+  spawnPoint,
   type PlacedSticker,
   type StickerId,
   type StickerPackId,
@@ -30,21 +31,6 @@ function nid() {
   return Math.random().toString(36).slice(2, 9);
 }
 
-function spawnPoint(surface: "phone" | "desktop") {
-  if (surface === "desktop") {
-    const left = Math.random() < 0.5;
-    return {
-      x: left ? 0.06 + Math.random() * 0.1 : 0.84 + Math.random() * 0.1,
-      y: 0.18 + Math.random() * 0.62,
-    };
-  }
-  const top = Math.random() < 0.72;
-  return {
-    x: 0.14 + Math.random() * 0.72,
-    y: top ? 0.07 + Math.random() * 0.13 : 0.82 + Math.random() * 0.08,
-  };
-}
-
 export const useStickerStore = create<StickersState>((set, get) => ({
   pack: PACKS[0],
   on: true,
@@ -60,6 +46,7 @@ export const useStickerStore = create<StickersState>((set, get) => ({
       ...spawnPoint(surface),
       tilt: randomTilt(),
       scale: 1,
+      surface,
     };
     set({ placed: [...get().placed, placed], selected: id, on: true });
   },
