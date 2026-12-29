@@ -297,11 +297,14 @@ body:has(.lp) {
   z-index: 2;
   display: flex;
   flex-shrink: 0;
+  align-items: center;
   justify-content: center;
-  padding: 0 16px max(14px, env(safe-area-inset-bottom));
+  gap: 36px;
+  padding: 0 20px max(16px, env(safe-area-inset-bottom));
 }
 
-.lp-foot p {
+.lp-made,
+.lp-kofi {
   margin: 0;
   color: #b0acb8;
   font-family: var(--font-jakarta), sans-serif;
@@ -310,14 +313,22 @@ body:has(.lp) {
   letter-spacing: -0.01em;
 }
 
-.lp-foot a {
+.lp-kofi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: inherit;
   text-decoration: none;
   transition: color 160ms ease;
 }
 
-.lp-foot a:hover {
+.lp-kofi:hover {
   color: #6e6a78;
+}
+
+.lp-kofi svg {
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .lp-card {
@@ -609,6 +620,12 @@ button.lp-cell:active {
     z-index: 1;
     width: min(228px, 62vw);
     transform: rotate(8deg) translate(22%, 18%);
+  }
+
+  .lp-foot {
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
   }
 
   .lp-cell {

@@ -51,6 +51,7 @@ export type Copy = {
   editLead: string;
   editCta: string;
   kofi: string;
+  kofiSupport: string;
   madeWith: string;
   pills: string[];
   marks: string[];
@@ -168,6 +169,7 @@ export const COPY: Record<Locale, Copy> = {
     editLead: "Toca cualquier casilla para escribir y editar tu bingo",
     editCta: "Abrir el editor",
     kofi: "Ko-fi",
+    kofiSupport: "Apóyame en Ko-fi",
     madeWith: "Hecho con ❤",
     pills: ["4×4 o 5×5", "Fondos fluidos", "Wallpapers", "Sin registro"],
     marks: [
@@ -331,6 +333,7 @@ export const COPY: Record<Locale, Copy> = {
     editLead: "Tap any square to write your own goals",
     editCta: "Open the editor",
     kofi: "Ko-fi",
+    kofiSupport: "Support me on Ko-fi",
     madeWith: "Made with ❤",
     pills: ["4×4 or 5×5", "Fluid backgrounds", "Wallpapers", "No sign-up"],
     marks: [
