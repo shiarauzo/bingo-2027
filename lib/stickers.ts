@@ -1,4 +1,4 @@
-export type StickerPackId = "groovy" | "pixel" | "kawaii";
+export type StickerPackId = "groovy" | "kawaii";
 
 export type StickerId =
   | "gsmile"
@@ -9,12 +9,6 @@ export type StickerId =
   | "glol"
   | "gyear"
   | "gdice"
-  | "pstar"
-  | "pcursor"
-  | "phand"
-  | "pyes"
-  | "pcoin"
-  | "parrow"
   | "kface"
   | "kstar"
   | "kheart"
@@ -33,7 +27,16 @@ export type PlacedSticker = {
   x: number;
   y: number;
   tilt: number;
+  scale: number;
 };
+
+export const STICKER_SCALE_MIN = 0.5;
+export const STICKER_SCALE_MAX = 2.5;
+
+export function clampScale(value: number) {
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(STICKER_SCALE_MAX, Math.max(STICKER_SCALE_MIN, value));
+}
 
 export const STICKERS: StickerDef[] = [
   { id: "gsmile", pack: "groovy" },
@@ -44,12 +47,6 @@ export const STICKERS: StickerDef[] = [
   { id: "glol", pack: "groovy" },
   { id: "gyear", pack: "groovy" },
   { id: "gdice", pack: "groovy" },
-  { id: "pstar", pack: "pixel" },
-  { id: "pcursor", pack: "pixel" },
-  { id: "phand", pack: "pixel" },
-  { id: "pyes", pack: "pixel" },
-  { id: "pcoin", pack: "pixel" },
-  { id: "parrow", pack: "pixel" },
   { id: "kface", pack: "kawaii" },
   { id: "kstar", pack: "kawaii" },
   { id: "kheart", pack: "kawaii" },
@@ -58,7 +55,7 @@ export const STICKERS: StickerDef[] = [
   { id: "kmoon", pack: "kawaii" },
 ];
 
-export const PACKS: StickerPackId[] = ["groovy", "pixel", "kawaii"];
+export const PACKS: StickerPackId[] = ["groovy", "kawaii"];
 
 export function stickersIn(pack: StickerPackId): StickerDef[] {
   return STICKERS.filter((item) => item.pack === pack);
@@ -92,151 +89,55 @@ function n(value: number) {
   return Math.round(value * 10) / 10;
 }
 
-function isoCube(
-  x: number,
-  y: number,
-  s: number,
-  top: string,
-  left: string,
-  right: string,
-) {
-  const hx = n(s * 0.92);
-  const hy = n(s * 0.53);
-  return `<path d="M${n(x)} ${n(y)}l${hx} ${-hy} ${hx} ${hy} ${-hx} ${hy}z" fill="${top}"/>
-    <path d="M${n(x)} ${n(y)}l${hx} ${hy} 0 ${n(s)} ${-hx} ${-hy}z" fill="${left}"/>
-    <path d="M${n(x + hx)} ${n(y + hy)}l${hx} ${-hy} 0 ${n(s)} ${-hx} ${hy}z" fill="${right}"/>`;
-}
-
-function voxels(
-  ox: number,
-  oy: number,
-  s: number,
-  cells: Array<[number, number]>,
-  pal: { t: string; l: string; r: string },
-) {
-  const hx = s * 0.92;
-  const hy = s * 0.53;
-  return [...cells]
-    .sort((a, b) => a[1] + a[0] - (b[1] + b[0]) || a[0] - b[0])
-    .map(([c, row]) =>
-      isoCube(ox + (c - row) * hx, oy + (c + row) * hy, s, pal.t, pal.l, pal.r),
-    )
-    .join("");
-}
-
-function voxelSticker(
-  s: number,
-  cells: Array<[number, number]>,
-  pal: { t: string; l: string; r: string },
-  extra = "",
-) {
-  const hx = s * 0.92;
-  const hy = s * 0.53;
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const [c, row] of cells) {
-    const x = (c - row) * hx;
-    const y = (c + row) * hy;
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y - hy);
-    maxX = Math.max(maxX, x + 2 * hx);
-    maxY = Math.max(maxY, y + s + hy);
-  }
-  const k = Math.min(62 / (maxX - minX), 62 / (maxY - minY));
-  const s2 = s * k;
-  const hx2 = s2 * 0.92;
-  const hy2 = s2 * 0.53;
-  minX = Infinity;
-  minY = Infinity;
-  maxX = -Infinity;
-  maxY = -Infinity;
-  for (const [c, row] of cells) {
-    const x = (c - row) * hx2;
-    const y = (c + row) * hy2;
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y - hy2);
-    maxX = Math.max(maxX, x + 2 * hx2);
-    maxY = Math.max(maxY, y + s2 + hy2);
-  }
-  const ox = 40 - (minX + maxX) / 2;
-  const oy = 40 - (minY + maxY) / 2;
-  const halo = voxels(ox, oy, s2, cells, { t: "#fff", l: "#fff", r: "#fff" });
-  const ink = voxels(ox, oy, s2, cells, { t: "#2A241C", l: "#1A1612", r: "#111010" });
-  const body = voxels(ox, oy, s2, cells, pal);
-  return `<g transform="translate(40 40) scale(1.16) translate(-40 -40)">${halo}</g>
-    <g transform="translate(40 40) scale(1.07) translate(-40 -40)">${ink}</g>
-    ${body}${extra}`;
-}
-
-const YEL = { t: "#FFE566", l: "#E6B800", r: "#F5C400" };
-const WHT = { t: "#FFFFFF", l: "#D4D0CC", r: "#EDEAE6" };
-const PNK = { t: "#FF8AD4", l: "#E056A8", r: "#F472B6" };
-
 const INNER: Record<StickerId, string> = {
   gsmile: `
-    ${white("M40 12a28 28 0 1 1 0 56a28 28 0 1 1 0-56")}
-    <circle cx="40" cy="40" r="26" fill="#FFE14A" stroke="${INK}" stroke-width="3.2"/>
-    <ellipse cx="31" cy="35" rx="4.2" ry="7.2" fill="#4EA3FF"/>
-    <ellipse cx="49" cy="35" rx="4.2" ry="7.2" fill="#4EA3FF"/>
-    <path d="M28 50c4.6 8 19.4 8 24 0" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`,
+    ${white("M40 10a30 30 0 1 1 0 60a30 30 0 1 1 0-60")}
+    <circle cx="40" cy="40" r="27" fill="#FFE14A" stroke="${INK}" stroke-width="3.4"/>
+    <ellipse cx="30" cy="34" rx="4.6" ry="7.8" fill="#3B8CFF"/>
+    <ellipse cx="50" cy="34" rx="4.6" ry="7.8" fill="#3B8CFF"/>
+    <path d="M26 49c5.4 10 22.6 10 28 0" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`,
   gdaisy: `
-    ${white("M40 10l7 16 17 2-13 12 4 17-15-9-15 9 4-17-13-12 17-2z")}
-    <g fill="#FFF7EC" stroke="#6EC1FF" stroke-width="2.4" stroke-linejoin="round">
-      <ellipse cx="40" cy="18" rx="7" ry="12"/>
-      <ellipse cx="40" cy="62" rx="7" ry="12"/>
-      <ellipse cx="18" cy="40" rx="12" ry="7"/>
-      <ellipse cx="62" cy="40" rx="12" ry="7"/>
-      <ellipse cx="23" cy="23" rx="8" ry="11" transform="rotate(-40 23 23)"/>
-      <ellipse cx="57" cy="23" rx="8" ry="11" transform="rotate(40 57 23)"/>
-      <ellipse cx="23" cy="57" rx="8" ry="11" transform="rotate(40 23 57)"/>
-      <ellipse cx="57" cy="57" rx="8" ry="11" transform="rotate(-40 57 57)"/>
+    ${white("M40 8l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z")}
+    <g fill="#FFF7EC" stroke="#4EA3FF" stroke-width="2.6" stroke-linejoin="round">
+      <ellipse cx="40" cy="16" rx="8" ry="13"/>
+      <ellipse cx="40" cy="64" rx="8" ry="13"/>
+      <ellipse cx="16" cy="40" rx="13" ry="8"/>
+      <ellipse cx="64" cy="40" rx="13" ry="8"/>
+      <ellipse cx="22" cy="22" rx="9" ry="12" transform="rotate(-40 22 22)"/>
+      <ellipse cx="58" cy="22" rx="9" ry="12" transform="rotate(40 58 22)"/>
+      <ellipse cx="22" cy="58" rx="9" ry="12" transform="rotate(40 22 58)"/>
+      <ellipse cx="58" cy="58" rx="9" ry="12" transform="rotate(-40 58 58)"/>
     </g>
-    <circle cx="40" cy="40" r="12" fill="#FFE14A" stroke="${INK}" stroke-width="2.2"/>
-    <circle cx="36" cy="38" r="1.6" fill="${INK}"/>
-    <circle cx="44" cy="38" r="1.6" fill="${INK}"/>
-    <path d="M36 44c2.4 3.2 5.6 3.2 8 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+    <circle cx="40" cy="40" r="13" fill="#FFE14A" stroke="${INK}" stroke-width="2.4"/>
+    <circle cx="35.5" cy="38" r="2" fill="${INK}"/>
+    <circle cx="44.5" cy="38" r="2" fill="${INK}"/>
+    <path d="M35 45c2.8 3.6 7.2 3.6 10 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
   gvibes: `
     ${white("M40 8a32 32 0 1 1 0 64a32 32 0 1 1 0-64")}
-    <circle cx="40" cy="40" r="30" fill="#C9B8FF" stroke="#8B6CFF" stroke-width="3"/>
-    <circle cx="40" cy="40" r="18" fill="#FFE14A" stroke="${INK}" stroke-width="2.4"/>
-    <circle cx="34" cy="37" r="2.2" fill="${INK}"/>
-    <circle cx="46" cy="37" r="2.2" fill="${INK}"/>
-    <path d="M33 45c2.8 4.6 11.2 4.6 14 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
-    <defs><path id="gv-arc" d="M40 14.2A25.8 25.8 0 1 1 39.99 14.2" fill="none"/></defs>
-    <text fill="#5B3A9E" font-size="6.4" font-weight="800" font-family="${FONT}" letter-spacing="1.8">
-      <textPath href="#gv-arc">GOOD VIBES · GOOD VIBES ·</textPath>
-    </text>`,
+    <circle cx="40" cy="40" r="30" fill="#C9B8FF" stroke="#7A5CFF" stroke-width="3.2"/>
+    <circle cx="40" cy="36" r="16" fill="#FFE14A" stroke="${INK}" stroke-width="2.6"/>
+    <circle cx="34" cy="33" r="2.6" fill="${INK}"/>
+    <circle cx="46" cy="33" r="2.6" fill="${INK}"/>
+    <path d="M32 41c3.2 5.4 12.8 5.4 16 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="40" y="66" text-anchor="middle" fill="#4A2F9E" font-size="9" font-weight="800" font-family="${FONT}">VIBES</text>`,
   gkind: `
     ${white("M40 8a32 32 0 1 1 0 64a32 32 0 1 1 0-64")}
-    <circle cx="40" cy="40" r="30" fill="#FFE14A" stroke="#E6B800" stroke-width="3"/>
-    <path d="M40 26c3.4-6 12-5.4 14 2.4 1.8 7-14 16.6-14 16.6S24.2 35.4 26 28.4C28 20.6 36.6 20 40 26z" fill="#FF8AB5" stroke="${INK}" stroke-width="2"/>
-    <circle cx="40" cy="34" r="7" fill="#FFE14A"/>
-    <circle cx="37.4" cy="33" r="1.2" fill="${INK}"/>
-    <circle cx="42.6" cy="33" r="1.2" fill="${INK}"/>
-    <path d="M37.4 36.4c1.4 1.8 3.8 1.8 5.2 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
-    <defs><path id="gk-arc" d="M40 14.2A25.8 25.8 0 1 1 39.99 14.2" fill="none"/></defs>
-    <text fill="#C45A16" font-size="6.6" font-weight="800" font-family="${FONT}" letter-spacing="2.2">
-      <textPath href="#gk-arc">BE KIND · BE KIND · BE KIND ·</textPath>
-    </text>`,
+    <circle cx="40" cy="40" r="30" fill="#FFE14A" stroke="#E0A800" stroke-width="3.2"/>
+    <path d="M40 22c4.2-7.4 15-6.6 17.4 3 2.2 8.6-17.4 20.4-17.4 20.4S20.4 33.6 22.6 25C25 15.4 35.8 14.6 40 22z" fill="#FF7AA8" stroke="${INK}" stroke-width="2.2"/>
+    <text x="40" y="66" text-anchor="middle" fill="#C45A16" font-size="9" font-weight="800" font-family="${FONT}">KIND</text>`,
   gnice: `
     ${white(scallop(40, 40, 26, 16, 4.4))}
-    <path d="${scallop(40, 40, 26, 16, 4.4)}" fill="#7DDEC8" stroke="${INK}" stroke-width="2.8"/>
-    <circle cx="40" cy="40" r="16" fill="#FFE14A"/>
-    <text x="40" y="45" text-anchor="middle" fill="${INK}" font-size="11" font-weight="800" font-family="${FONT}">NICE</text>`,
+    <path d="${scallop(40, 40, 26, 16, 4.4)}" fill="#5ED4B8" stroke="${INK}" stroke-width="2.8"/>
+    <circle cx="40" cy="36" r="14" fill="#FFE14A"/>
+    <text x="40" y="41" text-anchor="middle" fill="${INK}" font-size="13" font-weight="800" font-family="${FONT}">NICE</text>`,
   glol: `
-    ${white("M10 24h60v32H10z")}
-    <rect x="10" y="24" width="60" height="32" rx="10" fill="#FFF4B8" stroke="#FF8A1F" stroke-width="3.4"/>
-    <text x="40" y="47" text-anchor="middle" fill="#FF8A1F" font-size="18" font-weight="800" font-family="${FONT}">LOL</text>
-    <circle cx="40" cy="40.5" r="5.4" fill="#FFE14A" stroke="${INK}" stroke-width="1.4"/>
-    <circle cx="38.4" cy="39.4" r=".9" fill="${INK}"/>
-    <circle cx="41.6" cy="39.4" r=".9" fill="${INK}"/>
-    <path d="M38.2 42c1.1 1.5 2.5 1.5 3.6 0" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`,
+    ${white("M8 22h64v36H8z")}
+    <rect x="8" y="22" width="64" height="36" rx="12" fill="#FFF1A8" stroke="#FF7A12" stroke-width="3.6"/>
+    <text x="40" y="47" text-anchor="middle" fill="#FF7A12" font-size="22" font-weight="800" font-family="${FONT}">LOL</text>`,
   gyear: `
-    ${white("M12 26h56v28H12z")}
-    <rect x="12" y="26" width="56" height="28" rx="14" fill="#FF8AB5" stroke="${INK}" stroke-width="3.2"/>
-    <text x="40" y="46.5" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" font-family="${FONT}">2027</text>`,
+    ${white("M10 24h60v32H10z")}
+    <rect x="10" y="24" width="60" height="32" rx="16" fill="#FF7AAB" stroke="${INK}" stroke-width="3.4"/>
+    <text x="40" y="47" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="${FONT}">2027</text>`,
   gdice: `
     ${white("M18 22l22-10 22 10v28L40 70 18 50z")}
     <path d="M40 14l20 10v26L40 60 20 50V24z" fill="#FF9AC8" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
@@ -247,242 +148,47 @@ const INNER: Record<StickerId, string> = {
     <circle cx="56" cy="28" r="2.1" fill="${INK}"/>
     <circle cx="52" cy="40" r="2.1" fill="#fff"/>
     <circle cx="58" cy="46" r="2.1" fill="#fff"/>`,
-  pstar: voxelSticker(
-    8.4,
-    [
-      [3, 0],
-      [2, 1],
-      [3, 1],
-      [4, 1],
-      [1, 2],
-      [2, 2],
-      [3, 2],
-      [4, 2],
-      [5, 2],
-      [0, 3],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-      [4, 3],
-      [5, 3],
-      [6, 3],
-      [2, 4],
-      [3, 4],
-      [4, 4],
-      [1, 5],
-      [3, 5],
-      [5, 5],
-      [0, 6],
-      [3, 6],
-      [6, 6],
-    ],
-    YEL,
-    `<g fill="#2A241C">
-      <rect x="33.2" y="36.2" width="3.6" height="3.6" rx="0.4"/>
-      <rect x="43.2" y="36.2" width="3.6" height="3.6" rx="0.4"/>
-    </g>
-    <rect x="33.6" y="42.2" width="4.2" height="2.4" rx="1.2" fill="#FF8AB5"/>
-    <rect x="42.2" y="42.2" width="4.2" height="2.4" rx="1.2" fill="#FF8AB5"/>`,
-  ),
-  pcursor: voxelSticker(
-    8.8,
-    [
-      [0, 0],
-      [0, 1],
-      [1, 1],
-      [0, 2],
-      [1, 2],
-      [2, 2],
-      [0, 3],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-      [0, 4],
-      [1, 4],
-      [2, 4],
-      [0, 5],
-      [1, 5],
-      [0, 6],
-      [2, 6],
-      [3, 7],
-    ],
-    WHT,
-  ),
-  phand: voxelSticker(
-    8.2,
-    [
-      [1, 0],
-      [3, 0],
-      [1, 1],
-      [2, 1],
-      [3, 1],
-      [1, 2],
-      [2, 2],
-      [3, 2],
-      [4, 2],
-      [0, 3],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-      [4, 3],
-      [0, 4],
-      [1, 4],
-      [2, 4],
-      [3, 4],
-      [0, 5],
-      [1, 5],
-      [2, 5],
-      [1, 6],
-      [2, 6],
-      [1, 7],
-    ],
-    WHT,
-  ),
-  pyes: voxelSticker(
-    7.6,
-    [
-      [1, 0],
-      [2, 0],
-      [3, 0],
-      [4, 0],
-      [5, 0],
-      [6, 0],
-      [0, 1],
-      [1, 1],
-      [2, 1],
-      [3, 1],
-      [4, 1],
-      [5, 1],
-      [6, 1],
-      [7, 1],
-      [0, 2],
-      [1, 2],
-      [2, 2],
-      [3, 2],
-      [4, 2],
-      [5, 2],
-      [6, 2],
-      [7, 2],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-      [4, 3],
-      [5, 3],
-      [6, 3],
-      [3, 4],
-      [4, 4],
-      [4, 5],
-    ],
-    WHT,
-    `<text x="40" y="44.5" text-anchor="middle" fill="${INK}" font-size="13" font-weight="800" font-family="ui-monospace, 'Courier New', monospace" letter-spacing="0.5">YES</text>`,
-  ),
-  pcoin: voxelSticker(
-    8.4,
-    [
-      [2, 0],
-      [3, 0],
-      [4, 0],
-      [1, 1],
-      [2, 1],
-      [3, 1],
-      [4, 1],
-      [5, 1],
-      [0, 2],
-      [1, 2],
-      [2, 2],
-      [3, 2],
-      [4, 2],
-      [5, 2],
-      [6, 2],
-      [0, 3],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-      [4, 3],
-      [5, 3],
-      [6, 3],
-      [1, 4],
-      [2, 4],
-      [3, 4],
-      [4, 4],
-      [5, 4],
-      [2, 5],
-      [3, 5],
-      [4, 5],
-    ],
-    WHT,
-    `<text x="40" y="46" text-anchor="middle" fill="${INK}" font-size="18" font-weight="800" font-family="ui-monospace, 'Courier New', monospace">$</text>`,
-  ),
-  parrow: voxelSticker(
-    8.6,
-    [
-      [4, 0],
-      [5, 0],
-      [3, 1],
-      [4, 1],
-      [5, 1],
-      [6, 1],
-      [2, 2],
-      [3, 2],
-      [4, 2],
-      [5, 2],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-      [4, 3],
-      [0, 4],
-      [1, 4],
-      [2, 4],
-      [3, 4],
-      [1, 5],
-      [2, 5],
-      [2, 6],
-      [3, 6],
-      [3, 7],
-      [4, 7],
-    ],
-    PNK,
-  ),
   kface: `
-    ${white("M40 12a28 28 0 1 1 0 56a28 28 0 1 1 0-56")}
-    <circle cx="40" cy="42" r="24" fill="#FFE08A" stroke="#E8C45A" stroke-width="2.4"/>
-    <circle cx="31" cy="40" r="2.6" fill="#2A241C"/>
-    <circle cx="49" cy="40" r="2.6" fill="#2A241C"/>
-    <circle cx="32.2" cy="39" r="0.8" fill="#fff"/>
-    <circle cx="50.2" cy="39" r="0.8" fill="#fff"/>
-    <path d="M31 50c4.6 5.4 13.4 5.4 18 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="24" cy="47" rx="4.4" ry="2.6" fill="#FF9AAB"/>
-    <ellipse cx="56" cy="47" rx="4.4" ry="2.6" fill="#FF9AAB"/>`,
+    ${white("M40 8a32 32 0 1 1 0 64a32 32 0 1 1 0-64")}
+    <circle cx="40" cy="40" r="28" fill="#FFE08A" stroke="#E0B84A" stroke-width="3"/>
+    <circle cx="29" cy="37" r="3.4" fill="#2A241C"/>
+    <circle cx="51" cy="37" r="3.4" fill="#2A241C"/>
+    <circle cx="30.6" cy="35.6" r="1.1" fill="#fff"/>
+    <circle cx="52.6" cy="35.6" r="1.1" fill="#fff"/>
+    <path d="M28 50c5.6 8 18.4 8 24 0" fill="none" stroke="#2A241C" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="22" cy="47" rx="5.2" ry="3.2" fill="#FF8A9E"/>
+    <ellipse cx="58" cy="47" rx="5.2" ry="3.2" fill="#FF8A9E"/>`,
   kstar: `
-    ${white("M40 10l7.2 18.4H67L51.6 40l6 18.8L40 47.6 22.4 58.8l6-18.8L13 28.4h19.8z")}
-    <path d="M40 14l6.4 16.4H64L50.4 41l5.2 16.6L40 47.2 24.4 57.6l5.2-16.6L16 30.4h17.6z" fill="#FFD24A" stroke="#E0A800" stroke-width="2.2" stroke-linejoin="round"/>
-    <circle cx="35" cy="34" r="1.7" fill="#2A241C"/>
-    <circle cx="45" cy="34" r="1.7" fill="#2A241C"/>
-    <path d="M35 40c2.6 3.2 7.4 3.2 10 0" fill="none" stroke="#2A241C" stroke-width="1.8" stroke-linecap="round"/>`,
+    ${white("M40 8l8 20.4H70L54 41.2l6.4 20.4L40 49.2 19.6 61.6 26 41.2 10 28.4h22z")}
+    <path d="M40 12l7 18H66L51.6 41.6l5.6 18.4L40 48.4 22.8 60l5.6-18.4L14 30h19z" fill="#FFD24A" stroke="#E0A800" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="34" cy="34" r="2.4" fill="#2A241C"/>
+    <circle cx="46" cy="34" r="2.4" fill="#2A241C"/>
+    <path d="M33 41c3.4 4.4 10.6 4.4 14 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>`,
   kheart: `
-    ${white("M40 62S14 44 14 28C14 18.6 21.4 12 30 12c5.4 0 8.4 2.6 10 6 1.6-3.4 4.6-6 10-6 8.6 0 16 6.6 16 16 0 16-26 34-26 34z")}
-    <path d="M40 58S18 42 18 28.5C18 20.6 24.2 15 31 15c4.4 0 7 2.2 9 5 2-2.8 4.6-5 9-5 6.8 0 13 5.6 13 13.5C62 42 40 58 40 58z" fill="#FF6B8A" stroke="#E24B6A" stroke-width="2.2"/>
-    <ellipse cx="30" cy="28" rx="5" ry="3.2" fill="#FFB3C4" opacity=".7"/>`,
+    ${white("M40 66S12 46 12 28C12 17.4 20.4 10 30 10c5.8 0 8.8 2.8 10 6.4C41.2 12.8 44.2 10 50 10c9.6 0 18 7.4 18 18 0 18-28 38-28 38z")}
+    <path d="M40 62S16 44 16 28C16 19.4 23.2 13 31 13c4.8 0 7.4 2.4 9 5.4 1.6-3 4.2-5.4 9-5.4 7.8 0 15 6.4 15 15 0 16-24 34-24 34z" fill="#FF5C82" stroke="#D63A5C" stroke-width="2.6"/>
+    <ellipse cx="28" cy="26" rx="7" ry="4.4" fill="#FFB3C4"/>`,
   kcloud: `
-    ${white("M22 52h30c7 0 12-5.2 12-11.2S58 30 52 29c-.8-8-7.4-14-15.6-14-6.2 0-11.6 3.6-14.2 8.8C20.4 22.4 18 22 16 22 9 22 4 27.4 4 34.2 4 43.4 12 52 22 52z")}
-    <path d="M22 50h28c6.4 0 11-4.8 11-10.2S56.2 30 51 29.2C50.4 22.2 44.4 17 37.2 17c-5.6 0-10.4 3.2-12.6 8C23 23.6 20.8 23 18.8 23 12.6 23 8 27.4 8 33.6 8 42 14.8 50 22 50z" fill="#F4F7FF" stroke="#B8C4E8" stroke-width="2.2"/>
-    <circle cx="32" cy="36" r="1.8" fill="#2A241C"/>
-    <circle cx="44" cy="36" r="1.8" fill="#2A241C"/>
-    <path d="M33 42c2.8 3.2 7.2 3.2 10 0" fill="none" stroke="#2A241C" stroke-width="1.8" stroke-linecap="round"/>`,
+    ${white("M20 56h36c8 0 14-6 14-13S64 30 57 29c-1-9.4-8.6-16.4-18-16.4-7 0-13.2 4-16.2 10C20.6 21.2 17.6 21 15 21 7.2 21 2 27 2 35.4 2 46.2 10.8 56 20 56z")}
+    <path d="M21 54h32c7 0 12-5.4 12-11.4S59 32 53 31.2C52.2 23.4 45.4 17 37.4 17c-6.2 0-11.6 3.6-14.2 8.8C21.4 24.2 18.8 23.6 16.6 23.6 9.8 23.6 5 28.6 5 35.4 5 45 12.2 54 21 54z" fill="#F4F7FF" stroke="#8FA0D4" stroke-width="2.6"/>
+    <circle cx="31" cy="36" r="2.6" fill="#2A241C"/>
+    <circle cx="45" cy="36" r="2.6" fill="#2A241C"/>
+    <path d="M31 43c3.6 4.2 10.4 4.2 14 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>`,
   kberry: `
-    ${white("M40 12c7 9 22 12 22 28 0 12-9.4 20-22 20S18 52 18 40C18 24 33 21 40 12z")}
-    <path d="M40 16c6.4 8.4 20 10.6 20 26 0 11-8.6 18-20 18S20 53 20 42C20 26.6 33.6 24.4 40 16z" fill="#E85D4C" stroke="#C44536" stroke-width="2.2"/>
-    <path d="M40 16c4.4 3.2 11 4.4 16 4.4-4.4 2.2-10 2.2-16 0-6 2.2-11.6 2.2-16 0 5 0 11.6-1.2 16-4.4z" fill="#3F8F5C" stroke="#2F6F46" stroke-width="1.6"/>
-    <circle cx="32" cy="36" r="1.6" fill="#F7D2C8"/>
-    <circle cx="46" cy="34" r="1.6" fill="#F7D2C8"/>
-    <circle cx="38" cy="46" r="1.6" fill="#F7D2C8"/>
-    <circle cx="48" cy="44" r="1.6" fill="#F7D2C8"/>`,
+    ${white("M40 10c8 10 24 13 24 30 0 13.4-10.2 22-24 22S16 53.4 16 40C16 23 32 20 40 10z")}
+    <path d="M40 14c7 9.2 22 11.6 22 28 0 12-9.4 20-22 20S18 54 18 42C18 25.6 33 23.2 40 14z" fill="#E85D4C" stroke="#C44536" stroke-width="2.6"/>
+    <path d="M40 14c5 3.6 12.4 5 18 5-5 2.4-11.2 2.4-18 0-6.8 2.4-13 2.4-18 0 5.6 0 13-1.4 18-5z" fill="#3F8F5C" stroke="#2F6F46" stroke-width="1.8"/>
+    <circle cx="31" cy="36" r="2.2" fill="#F7D2C8"/>
+    <circle cx="47" cy="34" r="2.2" fill="#F7D2C8"/>
+    <circle cx="37" cy="48" r="2.2" fill="#F7D2C8"/>
+    <circle cx="50" cy="46" r="2.2" fill="#F7D2C8"/>`,
   kmoon: `
-    ${white("M44 12a26 26 0 1 0 10 48A26 26 0 0 1 44 12z")}
-    <path d="M46 14a24 24 0 1 0 8 44A22 22 0 0 1 46 14z" fill="#FFE08A" stroke="#E8C45A" stroke-width="2.2"/>
-    <circle cx="38" cy="36" r="2" fill="#2A241C"/>
-    <path d="M36 44c2.4 3 6.4 3 8.8 0" fill="none" stroke="#2A241C" stroke-width="1.8" stroke-linecap="round"/>
-    <ellipse cx="32" cy="42" rx="3.2" ry="2" fill="#FF9AAB"/>`,
+    ${white("M46 10a28 28 0 1 0 10 52A28 28 0 0 1 46 10z")}
+    <path d="M48 12a26 26 0 1 0 8 48A24 24 0 0 1 48 12z" fill="#FFE08A" stroke="#E0B84A" stroke-width="2.6"/>
+    <circle cx="36" cy="36" r="2.8" fill="#2A241C"/>
+    <circle cx="37.4" cy="34.6" r="0.9" fill="#fff"/>
+    <path d="M33 45c3.2 4 8.8 4 12 0" fill="none" stroke="#2A241C" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="30" cy="42" rx="4" ry="2.4" fill="#FF8A9E"/>`,
 };
 
 export function stickerInner(id: StickerId): string {
@@ -566,7 +272,8 @@ export async function drawStickers(
     ctx.shadowColor = "rgba(20, 16, 12, 0.26)";
     ctx.shadowBlur = size * 0.16;
     ctx.shadowOffsetY = size * 0.07;
-    ctx.drawImage(sheet, -size / 2, -size / 2, size, size);
+    const draw = size * (item.scale ?? 1);
+    ctx.drawImage(sheet, -draw / 2, -draw / 2, draw, draw);
     ctx.restore();
   }
 }
