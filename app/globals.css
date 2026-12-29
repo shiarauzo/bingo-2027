@@ -83,6 +83,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-gutter: stable;
 }
 
 html,
@@ -1007,11 +1008,13 @@ span.critter {
 
 .bingo-status {
   margin: 16px 0 0;
-  min-height: 20px;
+  box-sizing: border-box;
+  min-height: 29px;
   font-size: 14px;
   font-weight: 500;
   padding: 4px 12px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .bingo-status.muted {
@@ -1273,12 +1276,13 @@ span.critter {
   background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
-.more-hint {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-  white-space: nowrap;
+.more-row:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.more-row:disabled:active {
+  background: transparent;
 }
 
 .more-danger {
@@ -1885,16 +1889,12 @@ span.critter {
   border-radius: 0;
 }
 
-.bingo-status:not(.is-blank) {
-  padding: 4px 12px;
-}
-
 .fonts button {
   min-height: 36px;
 }
 
 .bingo-status.is-blank {
-  padding: 0;
+  visibility: hidden;
   border: 0;
   background: none;
 }
@@ -1905,7 +1905,7 @@ span.critter {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .more-row:hover {
+  .more-row:hover:not(:disabled) {
     background: color-mix(in srgb, var(--text) 8%, transparent);
   }
 
