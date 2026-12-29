@@ -64,6 +64,7 @@ test("Random fills only empty cells and skips the free center", async ({
   await setCell(page, 1, "12 books");
 
   await page.locator(".random-btn").click();
+  await expect(page.locator(".random-btn")).toBeDisabled();
 
   await expect(page.locator('[data-index="0"] [data-cell-text]')).toHaveValue(
     "Mentor someone",
@@ -73,7 +74,7 @@ test("Random fills only empty cells and skips the free center", async ({
   );
 
   const snapshot = await page.evaluate(() => {
-    const cells = [...document.querySelectorAll("[data-index]")].map((cell) => {
+    const cells = [...document.querySelectorAll(".cell[data-index]")].map((cell) => {
       const index = Number(cell.getAttribute("data-index"));
       const text =
         (cell.querySelector("[data-cell-text]") as HTMLTextAreaElement | null)

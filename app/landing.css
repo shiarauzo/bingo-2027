@@ -624,13 +624,13 @@ button.lp-cell:active {
 
   .lp-slot.is-left {
     z-index: 2;
-    transform: rotate(-6deg) translate(-34%, 0);
+    transform: rotate(-6deg) translate(-38%, 0);
   }
 
   .lp-slot.is-right {
     z-index: 1;
     width: min(208px, 54vw);
-    transform: rotate(7deg) translate(36%, 4%);
+    transform: rotate(7deg) translate(52%, 4%);
   }
 
   .lp-foot {
