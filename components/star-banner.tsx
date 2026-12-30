@@ -8,7 +8,7 @@ import {
   readStarBannerDismissed,
 } from "@/lib/github";
 import { useCopy } from "@/store/use-locale";
-import { IconX } from "./icons";
+import { IconGithub, IconStar, IconX } from "./icons";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -31,6 +31,8 @@ export function StarBanner() {
 
   if (stored || closed) return null;
 
+  const label = `${copy.starBannerAsk} ${copy.starBannerCta}`;
+
   return (
     <div className="star-banner">
       <a
@@ -38,10 +40,15 @@ export function StarBanner() {
         href={GITHUB_REPO_URL}
         target="_blank"
         rel="noreferrer"
+        aria-label={label}
         onClick={() => track("github_star_clicked")}
       >
-        <span className="star-banner-full">{copy.starBanner}</span>
-        <span className="star-banner-short">{copy.starBannerShort}</span>
+        <IconGithub size={16} />
+        <span className="star-banner-ask">{copy.starBannerAsk}</span>
+        <span className="star-banner-cta">
+          <IconStar size={13} />
+          {copy.starBannerCta}
+        </span>
       </a>
       <button
         type="button"

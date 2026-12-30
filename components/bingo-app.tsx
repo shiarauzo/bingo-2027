@@ -33,7 +33,6 @@ import { Mark, Wordmark } from "./mark";
 import { ModeToggle } from "./mode-toggle";
 import { MoreMenu } from "./more-menu";
 import { ShareDialog } from "./share-dialog";
-import { StarBanner } from "./star-banner";
 import { ThemePaint } from "./theme-paint";
 
 export function BingoApp({ shared }: { shared?: BoardState } = {}) {
@@ -162,7 +161,6 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
     >
       <ThemePaint color={chrome.bg} />
       <AppBackground background={background} />
-      {readOnly ? null : <StarBanner />}
       {readOnly ? (
         <header className="share-bar">
           <Link href="/" className="brand">

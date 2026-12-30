@@ -13,45 +13,85 @@ test("landing shows a one-line GitHub star banner", async ({ page }) => {
   await expect(bar).toBeVisible({ timeout: 15_000 });
   await expect(bar.getByRole("link")).toHaveAttribute("href", REPO);
   await expect(bar.getByRole("link")).toHaveAttribute("target", "_blank");
-  await expect(bar.getByRole("link")).toHaveText(
-    /Enjoying Bingo 2027\? Leave me a ⭐ on GitHub/,
+  await expect(bar.getByRole("link")).toHaveAccessibleName(
+    "Enjoying Bingo 2027? Star on GitHub",
   );
-  const wrap = await bar.getByRole("link").evaluate((el) => {
-    const node = el as HTMLElement;
+  await expect(bar.locator(".star-banner-ask")).toHaveText("Enjoying Bingo 2027?");
+  await expect(bar.locator(".star-banner-cta")).toHaveText("Star on GitHub");
+  const wrap = await page.evaluate(() => {
+    const root = document.scrollingElement ?? document.documentElement;
+    const ask = document.querySelector(".star-banner-ask") as HTMLElement;
+    const cta = document.querySelector(".star-banner-cta") as HTMLElement;
+    const lp = document.querySelector(".lp") as HTMLElement;
     return {
-      lines: Math.round(node.scrollHeight / Number.parseFloat(getComputedStyle(node).lineHeight || "16")),
-      overflowX: (document.scrollingElement ?? document.documentElement).scrollWidth
-        - (document.scrollingElement ?? document.documentElement).clientWidth,
-      pageScroll: (document.scrollingElement ?? document.documentElement).scrollHeight
-        - (document.scrollingElement ?? document.documentElement).clientHeight,
+      askLines: ask.getClientRects().length,
+      ctaLines: cta.getClientRects().length,
+      overflowX: root.scrollWidth - root.clientWidth,
+      pageScroll: root.scrollHeight - root.clientHeight,
+      lpHeight: lp.getBoundingClientRect().height,
+      viewH: window.innerHeight,
     };
   });
-  expect(wrap.lines).toBeLessThanOrEqual(1);
+  expect(wrap.askLines).toBe(1);
+  expect(wrap.ctaLines).toBe(1);
   expect(wrap.overflowX).toBeLessThanOrEqual(1);
   expect(wrap.pageScroll).toBeLessThanOrEqual(1);
+  expect(Math.round(wrap.lpHeight)).toBe(wrap.viewH);
 });
 
-test("landing banner stays on one line at 360px", async ({ page }) => {
+test("banner content is optically centered", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const bar = await banner(page);
+  await expect(bar).toBeVisible({ timeout: 15_000 });
+  const metrics = await page.evaluate(() => {
+    const barEl = document.querySelector(".star-banner") as HTMLElement;
+    const link = document.querySelector(".star-banner-link") as HTMLElement;
+    const close = document.querySelector(".star-banner-close") as HTMLElement;
+    const barBox = barEl.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    const closeBox = close.getBoundingClientRect();
+    const mids = [...link.children].map((node) => {
+      const r = (node as HTMLElement).getBoundingClientRect();
+      return r.top + r.height / 2;
+    });
+    const avg = mids.reduce((sum, n) => sum + n, 0) / mids.length;
+    return {
+      linkCenter: linkBox.left + linkBox.width / 2,
+      barCenter: barBox.left + barBox.width / 2,
+      closeRight: closeBox.right,
+      barRight: barBox.right,
+      maxMidDelta: Math.max(...mids.map((m) => Math.abs(m - avg))),
+    };
+  });
+  expect(Math.abs(metrics.linkCenter - metrics.barCenter)).toBeLessThan(2);
+  expect(metrics.closeRight).toBeLessThanOrEqual(metrics.barRight);
+  expect(metrics.maxMidDelta).toBeLessThan(1.5);
+});
+
+test("landing banner stays on one line at 360px and keeps GitHub", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/");
   const bar = await banner(page);
   await expect(bar).toBeVisible({ timeout: 15_000 });
-  await expect(bar.getByRole("link")).toHaveText(
-    /Enjoying Bingo 2027\? Leave me a ⭐$/,
-  );
+  await expect(bar.locator(".star-banner-cta")).toHaveText(/GitHub/);
   const metrics = await page.evaluate(() => {
     const root = document.scrollingElement ?? document.documentElement;
-    const link = document.querySelector(".star-banner-link") as HTMLElement;
+    const ask = document.querySelector(".star-banner-ask") as HTMLElement;
+    const cta = document.querySelector(".star-banner-cta") as HTMLElement;
     const lp = document.querySelector(".lp") as HTMLElement;
-    const line = Number.parseFloat(getComputedStyle(link).lineHeight || "16");
     return {
-      lines: Math.round(link.getBoundingClientRect().height / line),
+      askLines: ask.getClientRects().length,
+      ctaLines: cta.getClientRects().length,
       overflowX: root.scrollWidth - root.clientWidth,
       lpHeight: lp.getBoundingClientRect().height,
       viewH: window.innerHeight,
     };
   });
-  expect(metrics.lines).toBeLessThanOrEqual(1);
+  expect(metrics.askLines).toBe(1);
+  expect(metrics.ctaLines).toBe(1);
   expect(metrics.overflowX).toBeLessThanOrEqual(1);
   expect(Math.round(metrics.lpHeight)).toBe(metrics.viewH);
 });
@@ -62,31 +102,17 @@ test("Spanish copy on the landing banner", async ({ page }) => {
   await expect(page.locator(".lp")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "ES" }).click();
   const bar = await banner(page);
-  await expect(bar.getByRole("link")).toHaveText(
-    /¿Te gusta Bingo 2027\? Déjame una ⭐/,
+  await expect(bar.locator(".star-banner-ask")).toHaveText(
+    "¿Te gusta Bingo 2027?",
   );
+  await expect(bar.locator(".star-banner-cta")).toHaveText("Star en GitHub");
 });
 
-test("editor shows the banner and download studio covers it", async ({
-  page,
-}) => {
+test("editor never shows the banner", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/crear");
-  const bar = await banner(page);
-  await expect(bar).toBeVisible();
-  await page.locator(".top .btn-primary").click();
-  const sheet = page.locator(".sheet-popup, .dialog-popup");
-  await expect(sheet).toBeVisible();
-  const stacking = await page.evaluate(() => {
-    const bannerEl = document.querySelector(".star-banner")!;
-    const overlay = document.querySelector(".sheet-popup, .dialog-popup")!;
-    const b = bannerEl.getBoundingClientRect();
-    const o = overlay.getBoundingClientRect();
-    const x = Math.min(b.right, o.right) - 8;
-    const y = Math.min(b.bottom, o.bottom) - 8;
-    return document.elementFromPoint(x, y)?.closest(".star-banner") == null;
-  });
-  expect(stacking).toBe(true);
+  await expect(page.locator(".board")).toBeVisible();
+  await expect(page.locator(".star-banner")).toHaveCount(0);
 });
 
 test("dismissed visitors do not get a layout jump", async ({ page }) => {
@@ -97,30 +123,29 @@ test("dismissed visitors do not get a layout jump", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".lp")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".star-banner")).toHaveCount(0);
-  const before = await page.evaluate(() => document.querySelector(".lp-hero")!.getBoundingClientRect().top);
+  const before = await page.evaluate(
+    () => document.querySelector(".lp-hero")!.getBoundingClientRect().top,
+  );
   await page.reload();
   await expect(page.locator(".lp")).toBeVisible({ timeout: 15_000 });
-  const after = await page.evaluate(() => document.querySelector(".lp-hero")!.getBoundingClientRect().top);
+  const after = await page.evaluate(
+    () => document.querySelector(".lp-hero")!.getBoundingClientRect().top,
+  );
   expect(after).toBe(before);
-
-  await page.goto("/crear");
-  await expect(page.locator(".star-banner")).toHaveCount(0);
-  const top = await page.locator(".top").evaluate((el) => el.getBoundingClientRect().top);
-  await page.reload();
-  await expect(page.locator(".board")).toBeVisible();
-  const topAgain = await page.locator(".top").evaluate((el) => el.getBoundingClientRect().top);
-  expect(topAgain).toBe(top);
 });
 
-test("dismiss remembers across landing and editor", async ({ page }) => {
+test("dismiss remembers on the landing", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const bar = await banner(page);
   await expect(bar).toBeVisible({ timeout: 15_000 });
-  await bar.getByRole("button", { name: /Dismiss GitHub banner|Cerrar el aviso de GitHub/ }).click();
-  await expect(page.locator(".star-banner")).toHaveCount(0);
-  await page.goto("/crear");
+  await bar
+    .getByRole("button", {
+      name: /Dismiss GitHub banner|Cerrar el aviso de GitHub/,
+    })
+    .click();
   await expect(page.locator(".star-banner")).toHaveCount(0);
   await page.reload();
+  await expect(page.locator(".lp")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".star-banner")).toHaveCount(0);
 });
