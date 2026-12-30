@@ -227,7 +227,7 @@ function Cell({
     return (
       <div className="lp-cell is-free">
         <IconStar size={14} />
-        <span>{copy.free}</span>
+        <span className="free-year">{copy.free}</span>
       </div>
     );
   }

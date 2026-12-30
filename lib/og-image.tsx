@@ -9,6 +9,7 @@ import {
   critterPixels,
 } from "./critters";
 import { approxMeasure, layoutCellText } from "./fit-text";
+import { FREE_CELL_LABEL } from "./i18n";
 import { SITE_URL } from "./site";
 import { getTheme } from "./themes";
 import { titlePieces } from "./title";
@@ -31,7 +32,7 @@ const SAMPLE_LAVANDA = [
   "A tree",
   "Speak",
   "Less sugar",
-  "Free",
+  FREE_CELL_LABEL,
   "Parents",
   "No Uber",
   "Paint",
@@ -386,7 +387,7 @@ function MiniCard({
                     borderRadius: 8,
                     background: free ? "#C4B5E8" : on ? done : "rgba(255,255,255,0.86)",
                     color: free || on ? "#fff6ee" : ink,
-                    fontSize: free ? 9 : layout.fontSize,
+                    fontSize: free ? 11 : layout.fontSize,
                     fontWeight: 700,
                     fontFamily: "Bricolage Grotesque",
                     letterSpacing: "-0.03em",
@@ -430,7 +431,7 @@ function MiniCard({
                       wordBreak: "normal",
                     }}
                   >
-                    {(free ? ["Free"] : layout.lines).map((line, li) => (
+                    {(free ? [FREE_CELL_LABEL] : layout.lines).map((line, li) => (
                       <div key={`${li}-${line}`}>{line || " "}</div>
                     ))}
                   </div>
@@ -733,7 +734,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
               {row.map((i) => {
                 const free = isCenter(i, grid);
                 const done = Boolean(board.done[i] && !free);
-                const text = free ? "Free" : (board.cells[i] ?? "");
+                const text = free ? FREE_CELL_LABEL : (board.cells[i] ?? "");
                 const layout = ogCellLayout(text, cell);
                 return (
                   <div
@@ -756,7 +757,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                         : done
                           ? theme.doneText
                           : chrome.cellText,
-                      fontSize: free ? Math.max(13, Math.round(cell * 0.14)) : layout.fontSize,
+                      fontSize: free ? Math.max(16, Math.round(cell * 0.22)) : layout.fontSize,
                       fontWeight: 700,
                       fontFamily: "Bricolage Grotesque",
                       letterSpacing: "-0.03em",
@@ -801,7 +802,7 @@ export function BoardOg({ board, id }: { board: BoardState; id?: string }) {
                         wordBreak: "normal",
                       }}
                     >
-                      {(free ? ["Free"] : layout.lines).map((line, li) => (
+                      {(free ? [FREE_CELL_LABEL] : layout.lines).map((line, li) => (
                         <div key={`${li}-${line}`}>{line || " "}</div>
                       ))}
                     </div>

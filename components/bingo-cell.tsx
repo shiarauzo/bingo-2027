@@ -156,7 +156,7 @@ export function BingoCell({
         style={delay}
       >
         <IconStar size={22} />
-        <span>{copy.free}</span>
+        <span className="free-year">{copy.free}</span>
       </div>
     );
   }
