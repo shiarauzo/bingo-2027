@@ -29,6 +29,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/crear");
+    await expect(page.locator(".app")).toHaveAttribute("data-hydrated", "true");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".board")).toBeVisible();
 

@@ -148,6 +148,7 @@ export function BingoApp({ shared }: { shared?: BoardState } = {}) {
       data-grid={grid}
       data-ink={chrome.ink}
       data-glass={chrome.glass ? "true" : "false"}
+      data-hydrated={hydrated ? "true" : "false"}
       style={
         {
           ...themeVars(themeDef),

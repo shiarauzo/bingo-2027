@@ -65,6 +65,7 @@ test("Random fills only empty cells and skips the free center", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/crear");
+  await expect(page.locator(".app")).toHaveAttribute("data-hydrated", "true");
   await page.evaluate(() => document.fonts.ready);
   await setCell(page, 0, "Mentor someone");
   await setCell(page, 1, "12 books");
@@ -103,6 +104,7 @@ test("Random fills only empty cells and skips the free center", async ({
 test("Random is disabled when every square is filled", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/crear");
+  await expect(page.locator(".app")).toHaveAttribute("data-hydrated", "true");
   await page.evaluate(() => document.fonts.ready);
   await page.locator(".random-btn").click();
   await expect(page.locator(".random-btn")).toBeDisabled();
