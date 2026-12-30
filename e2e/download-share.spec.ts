@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { wallpaperExportSize } from "../lib/wallpaper";
 
 type ShareCall = { title?: string; file?: { name: string; type: string } };
 
@@ -41,7 +42,7 @@ test("mobile download shares a PNG so it can go to Photos", async ({
     .poll(async () => img.evaluate((el) => (el as HTMLImageElement).naturalWidth), {
       timeout: 20_000,
     })
-    .toBeGreaterThan(100);
+    .toBe(wallpaperExportSize("phone").width);
   const btn = sheet.getByRole("button", { name: "Download Phone" });
   await expect(btn).toBeEnabled({ timeout: 20_000 });
   await btn.click();

@@ -13,7 +13,9 @@ test("landing and editor header controls share one height on mobile", async ({
     .evaluate((el) => el.getBoundingClientRect().height);
 
   await page.goto("/crear");
+  await expect(page.locator(".app")).toHaveAttribute("data-hydrated", "true");
   await expect(page.locator(".mode-toggle")).toBeVisible();
+  await expect(page.locator(".more-btn")).toBeVisible();
   const mode = await page
     .locator(".mode-toggle")
     .evaluate((el) => el.getBoundingClientRect().height);

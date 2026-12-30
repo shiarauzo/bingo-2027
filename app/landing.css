@@ -668,14 +668,20 @@ button.lp-cell:active {
 }
 
 .lp-cell.is-free {
-  gap: 2px;
+  flex-direction: column;
+  gap: 3px;
   background: #8a6aa8;
   border-color: rgba(255, 255, 255, 0.55);
   color: #f7f2ff;
-  font-size: 9px;
+  font-family: var(--font-clara), ui-sans-serif, sans-serif;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.04em;
   cursor: default;
+}
+
+.lp-cell.is-free .free-year {
+  line-height: 1;
 }
 
 .lp-card[data-theme="durazno"] .lp-cell.is-free {

@@ -21,6 +21,8 @@ type Props = {
   src: string;
   ratio: string;
   format: "phone" | "desktop";
+  naturalWidth?: number;
+  naturalHeight?: number;
 };
 
 type Pinch = {
@@ -37,7 +39,13 @@ type Handle = {
   dist: number;
 };
 
-export function StickerStage({ src, ratio, format }: Props) {
+export function StickerStage({
+  src,
+  ratio,
+  format,
+  naturalWidth,
+  naturalHeight,
+}: Props) {
   const copy = useCopy();
   const placed = stickersOn(
     useStickerStore((s) => s.placed),
@@ -222,7 +230,14 @@ export function StickerStage({ src, ratio, format }: Props) {
       {src ? (
         // Preview is a generated PNG of this board, not a photo asset.
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="sticker-stage-img" src={src} alt="" draggable={false} />
+        <img
+          className="sticker-stage-img"
+          src={src}
+          alt=""
+          draggable={false}
+          width={naturalWidth}
+          height={naturalHeight}
+        />
       ) : (
         <div className="sticker-stage-wait" />
       )}

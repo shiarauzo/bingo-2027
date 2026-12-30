@@ -3,6 +3,7 @@ import {
   PACKS,
   STICKER_CUT_RADIUS,
   STICKER_PREVIEW_PX,
+  STICKER_RASTER_PX,
   STICKER_STAGE_WIDTH,
   STICKERS,
   clampScale,
@@ -79,5 +80,7 @@ describe("sticker packs", () => {
     );
     expect(stickerDrawSize(1179, "phone")).toBeGreaterThan(Math.min(1179, 2556) * 0.13);
     expect(stickerDrawSize(2560, "desktop")).toBeGreaterThan(Math.min(2560, 1440) * 0.13);
+    expect(STICKER_RASTER_PX).toBeGreaterThanOrEqual(1024);
+    expect(stickerSvg("gsmile")).toContain(`width="${STICKER_RASTER_PX}"`);
   });
 });

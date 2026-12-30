@@ -61,7 +61,9 @@ async function switchMode(page: Page, mode: "edit" | "check") {
 }
 
 test("Edit and Mark use the same cell text box", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/crear");
+  await expect(page.locator(".app")).toHaveAttribute("data-hydrated", "true");
   await page.evaluate(() => document.fonts.ready);
   await setCell(page, 0, "Mentor someone");
 

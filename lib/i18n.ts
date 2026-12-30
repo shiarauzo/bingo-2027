@@ -2,6 +2,9 @@ export type Locale = "en" | "es";
 
 export const LANG_KEY = "bingo-2027-lang";
 
+/** Visible label on the 5×5 free center. Not translated. */
+export const FREE_CELL_LABEL = "2027";
+
 export const DEFAULT_TITLES: Record<Locale, string> = {
   es: "Mi Bingo 2027",
   en: "My 2027 Bingo",
@@ -158,8 +161,8 @@ export type Copy = {
 export const COPY: Record<Locale, Copy> = {
   es: {
     htmlLang: "es",
-    free: "Libre",
-    freeAria: "Libre, casilla del centro",
+    free: FREE_CELL_LABEL,
+    freeAria: "2027, casilla libre del centro",
     cta: "Crear mi bingo",
     ctaCard: "Crear mi bingo",
     seeExample: "Ver ejemplo",
@@ -199,7 +202,7 @@ export const COPY: Record<Locale, Copy> = {
     splitRows: [
       {
         title: "4×4 o 5×5",
-        body: "Tú eliges. El 4×4 respira más. El 5×5 guarda el centro Libre.",
+        body: "Tú eliges. El 4×4 respira más. El 5×5 guarda el centro libre.",
       },
       {
         title: "Aleatorio",
@@ -226,7 +229,7 @@ export const COPY: Record<Locale, Copy> = {
       },
       {
         title: "Wallpapers listos",
-        body: "Celular 1179×2556, escritorio 2560×1440, historia y post. Un PNG nítido.",
+        body: "Celular y escritorio en PNG nítido, a la resolución de la pantalla o más.",
       },
       {
         title: "Comparte con un link",
@@ -325,8 +328,8 @@ export const COPY: Record<Locale, Copy> = {
   },
   en: {
     htmlLang: "en",
-    free: "Free",
-    freeAria: "Free, center square",
+    free: FREE_CELL_LABEL,
+    freeAria: "2027, free center square",
     cta: "Make my bingo",
     ctaCard: "Make my bingo card",
     seeExample: "See an example",
@@ -393,7 +396,7 @@ export const COPY: Record<Locale, Copy> = {
       },
       {
         title: "Wallpapers, ready",
-        body: "Phone 1179×2556, desktop 2560×1440, story and post. A sharp PNG.",
+        body: "Phone and desktop as a sharp PNG, at screen resolution or higher.",
       },
       {
         title: "Share with a link",
