@@ -30,6 +30,7 @@ export type TrackProps = {
   shared_view_opened: undefined;
   make_yours_clicked: { from: "shared" };
   kofi_clicked: undefined;
+  github_star_clicked: undefined;
   lang_changed: { lang: "en" | "es" };
 };
 
