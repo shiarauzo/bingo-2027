@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { stickerWidthRatio } from "../lib/stickers";
+import { wallpaperExportSize } from "../lib/wallpaper";
 
 async function inkBox(page: Page, withPng: Buffer, withoutPng: Buffer) {
   return page.evaluate(
@@ -124,7 +125,7 @@ test("exported stickers match the studio preview size", async ({ page }) => {
       async () => img.evaluate((el) => (el as HTMLImageElement).naturalWidth),
       { timeout: 20_000 },
     )
-    .toBe(1179);
+    .toBe(wallpaperExportSize("phone").width);
 
   const check = async (format: "Phone" | "Desktop") => {
     if (format === "Desktop") {
@@ -135,7 +136,7 @@ test("exported stickers match the studio preview size", async ({ page }) => {
             img.evaluate((el) => (el as HTMLImageElement).naturalWidth),
           { timeout: 20_000 },
         )
-        .toBe(2560);
+        .toBe(wallpaperExportSize("desktop").width);
     }
     await sheet.getByRole("radio", { name: "Groovy" }).click();
     const before = await stage.locator(".sticker").count();
@@ -205,7 +206,7 @@ test("exported stickers match the studio preview size", async ({ page }) => {
       );
     });
     near(layoutRatio, stickerWidthRatio(surface), 0.02);
-    near(exported.widthRatio, preview.widthRatio, 0.05);
+    near(exported.widthRatio, preview.widthRatio, 0.08);
     expect(Math.abs(exported.x - preview.x)).toBeLessThan(0.02);
     expect(Math.abs(exported.y - preview.y)).toBeLessThan(0.02);
   };

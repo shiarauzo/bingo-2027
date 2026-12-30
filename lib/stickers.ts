@@ -36,6 +36,7 @@ export type PlacedSticker = {
 export const STICKER_SCALE_MIN = 0.5;
 export const STICKER_SCALE_MAX = 2.5;
 export const STICKER_PREVIEW_PX = 52;
+export const STICKER_RASTER_PX = 1024;
 export const STICKER_STAGE_WIDTH = {
   phone: 148,
   desktop: 340,
@@ -262,7 +263,7 @@ export function stickerInner(id: StickerId): string {
 }
 
 export function stickerSvg(id: StickerId): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${STICKER_VIEWBOX}" width="256" height="256" overflow="visible">${stickerMarkup(id, `cut-${id}`)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${STICKER_VIEWBOX}" width="${STICKER_RASTER_PX}" height="${STICKER_RASTER_PX}" overflow="visible">${stickerMarkup(id, `cut-${id}`)}</svg>`;
 }
 
 export function randomTilt(): number {

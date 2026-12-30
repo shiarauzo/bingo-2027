@@ -20,7 +20,7 @@ import {
 } from "./critters";
 import { chromeForBackground } from "./contrast";
 import { canvasMeasure, layoutCellText } from "./fit-text";
-import { COPY, defaultTitle } from "./i18n";
+import { FREE_CELL_LABEL, defaultTitle } from "./i18n";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
 import { drawStickers, type PlacedSticker } from "./stickers";
@@ -70,6 +70,33 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
 
 export function getPreset(id: WallpaperPresetId): WallpaperPreset {
   return WALLPAPER_PRESETS.find((p) => p.id === id) ?? WALLPAPER_PRESETS[0];
+}
+
+/**
+ * iOS 17 Safari blanks a canvas past 4096px or 16,777,216 pixels.
+ * iOS 18 allows 8192. Stay on the older cap so toBlob never returns null.
+ */
+export const CANVAS_MAX_DIM = 4095;
+export const CANVAS_MAX_AREA = 4096 * 4096;
+export const EXPORT_SCALE_TARGET = 2;
+
+export function canvasExportScale(width: number, height: number) {
+  const byDim = Math.min(CANVAS_MAX_DIM / width, CANVAS_MAX_DIM / height);
+  const byArea = Math.sqrt(CANVAS_MAX_AREA / (width * height));
+  return Math.max(1, Math.min(EXPORT_SCALE_TARGET, byDim, byArea));
+}
+
+export function wallpaperExportSize(presetId: WallpaperPresetId) {
+  const preset = getPreset(presetId);
+  const scale = canvasExportScale(preset.width, preset.height);
+  const width = Math.min(CANVAS_MAX_DIM, Math.round(preset.width * scale));
+  const height = Math.min(CANVAS_MAX_DIM, Math.round(preset.height * scale));
+  return {
+    width,
+    height,
+    scaleX: width / preset.width,
+    scaleY: height / preset.height,
+  };
 }
 
 function roundRect(
@@ -155,12 +182,24 @@ async function ensureFonts(familyStack: string) {
   await document.fonts.ready;
   const family = familyStack.split(",")[0]?.trim() || familyStack;
   const sizes = [24, 48, 72];
+  const weights = [500, 600, 700];
   await Promise.race([
     Promise.all(
-      sizes.map((size) => document.fonts.load(`600 ${size}px ${family}`)),
+      weights.flatMap((weight) =>
+        sizes.map((size) => document.fonts.load(`${weight} ${size}px ${family}`)),
+      ),
     ),
     new Promise<void>((resolve) => window.setTimeout(resolve, 800)),
   ]);
+}
+
+function pngBlob(canvas: HTMLCanvasElement) {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob && blob.size > 0) resolve(blob);
+      else reject(new Error("No se pudo exportar la imagen"));
+    }, "image/png");
+  });
 }
 
 type Layout = {
@@ -180,8 +219,8 @@ function layoutFor(preset: WallpaperPreset): Layout {
     case "phone":
       return {
         padX: 48,
-        safeTop: 520,
-        safeBottom: 210,
+        safeTop: 365,
+        safeBottom: 365,
         gap: 12,
         titleSize: 96,
         nameSize: 28,
@@ -192,8 +231,8 @@ function layoutFor(preset: WallpaperPreset): Layout {
     case "story":
       return {
         padX: 64,
-        safeTop: 220,
-        safeBottom: 160,
+        safeTop: 190,
+        safeBottom: 190,
         gap: 10,
         titleSize: 80,
         nameSize: 26,
@@ -204,8 +243,8 @@ function layoutFor(preset: WallpaperPreset): Layout {
     case "desktop":
       return {
         padX: 160,
-        safeTop: 148,
-        safeBottom: 128,
+        safeTop: 138,
+        safeBottom: 138,
         gap: 14,
         titleSize: 104,
         nameSize: 28,
@@ -231,6 +270,54 @@ function layoutFor(preset: WallpaperPreset): Layout {
 export function wallpaperLayout(presetId: WallpaperPresetId) {
   const preset = getPreset(presetId);
   return { ...layoutFor(preset), width: preset.width, height: preset.height };
+}
+
+export function lockupHeadHeight(
+  titleSize: number,
+  nameSize: number,
+  hasName: boolean,
+) {
+  const height = titleSize * 1.35;
+  if (!hasName) return height;
+  const padY = nameSize * 0.38;
+  const petSize = CRITTER_SIZE * Math.max(1, Math.round(nameSize / CRITTER_SIZE) || 1);
+  const tagH = Math.max(nameSize + padY * 2, petSize + padY);
+  return height + 8 + tagH;
+}
+
+export function wallpaperComposition(
+  presetId: WallpaperPresetId,
+  grid: 4 | 5,
+  hasName: boolean,
+) {
+  const preset = getPreset(presetId);
+  const L = layoutFor(preset);
+  const contentW = preset.width - L.padX * 2;
+  const availableH = preset.height - L.safeTop - L.safeBottom;
+  const head = lockupHeadHeight(L.titleSize, L.nameSize, hasName);
+  const maxBoardH = Math.max(120, availableH - head - L.boardGap);
+  const boardBox = fitBoard(
+    contentW,
+    maxBoardH * L.boardFill,
+    grid,
+    L.gap,
+    L.cellAspect,
+  );
+  const stackH = head + L.boardGap + boardBox.height;
+  const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
+  return {
+    preset,
+    L,
+    contentW,
+    availableH,
+    head,
+    boardBox,
+    stackH,
+    originY,
+    boardY: originY + head + L.boardGap,
+    top: originY,
+    bottom: preset.height - originY - stackH,
+  };
 }
 
 export function fitBoard(
@@ -392,11 +479,13 @@ export async function renderWallpaper(
   await ensureFonts(family);
   await ensureFonts(ui);
 
+  const out = wallpaperExportSize(presetId);
   const canvas = document.createElement("canvas");
-  canvas.width = preset.width;
-  canvas.height = preset.height;
-  const ctx = canvas.getContext("2d");
+  canvas.width = out.width;
+  canvas.height = out.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("No se pudo crear el lienzo");
+  ctx.setTransform(out.scaleX, 0, 0, out.scaleY, 0, 0);
 
   const chrome = chromeForBackground(board.background);
   const tone = resolvedAccent(board.background, false, {
@@ -415,23 +504,17 @@ export async function renderWallpaper(
   const titleColor = chrome.text;
   const mutedColor = chrome.muted;
 
-  const L = layoutFor(preset);
-  const contentW = preset.width - L.padX * 2;
-  const cx = preset.width / 2;
   const grid = asGrid(board.grid);
-  const availableH = preset.height - L.safeTop - L.safeBottom;
-  const headerH =
-    L.titleSize * 1.42 + (board.name.trim() ? L.nameSize + 44 : 8);
-  const maxBoardH = Math.max(120, availableH - headerH - L.boardGap);
-  let boardBox = fitBoard(
-    contentW,
-    maxBoardH * L.boardFill,
+  const packed = wallpaperComposition(
+    presetId,
     grid,
-    L.gap,
-    L.cellAspect,
+    Boolean(board.name.trim()),
   );
-  const stackH = headerH + L.boardGap + boardBox.height;
-  const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
+  const L = packed.L;
+  const contentW = packed.contentW;
+  const cx = preset.width / 2;
+  let boardBox = packed.boardBox;
+  const originY = packed.originY;
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -475,12 +558,7 @@ export async function renderWallpaper(
   }
   drawWatermark(ctx, preset.width, preset.height, chrome.ink);
 
-  return await new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error("No se pudo exportar la imagen"));
-    }, "image/png");
-  });
+  return pngBlob(canvas);
 }
 
 function drawBoard(
@@ -550,17 +628,14 @@ function drawBoard(
     const pad = cell * 0.1;
     if (free) {
       ctx.fillStyle = tone.freeText;
-      const starR = cell * 0.16;
-      drawStar(ctx, cx + cellW / 2, cy + cellH * 0.42, starR);
+      const starR = cell * 0.15;
+      drawStar(ctx, cx + cellW / 2, cy + cellH * 0.38, starR);
       ctx.fill();
-      ctx.font = `500 ${Math.floor(cell * 0.13)}px ${ui}, ui-sans-serif, sans-serif`;
+      const yearSize = Math.max(18, Math.round(cell * 0.22));
+      ctx.font = `700 ${yearSize}px ${ui}, ui-sans-serif, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(
-        COPY[useLocaleStore.getState().locale].free,
-        cx + cellW / 2,
-        cy + cellH * 0.7,
-      );
+      ctx.fillText(FREE_CELL_LABEL, cx + cellW / 2, cy + cellH * 0.72);
     } else {
       const text = board.cells[i] ?? "";
       const textPad = pad;
@@ -603,7 +678,7 @@ export async function renderBoardPreview(
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("No se pudo crear el lienzo");
 
   const chrome = chromeForBackground(board.background);
@@ -631,12 +706,7 @@ export async function renderBoardPreview(
     tone,
   );
 
-  return await new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error("No se pudo exportar la imagen"));
-    }, "image/png");
-  });
+  return pngBlob(canvas);
 }
 
 export async function stampStickersOnBlob(
@@ -648,18 +718,24 @@ export async function stampStickersOnBlob(
   const preset = getPreset(presetId);
   const bitmap = await createImageBitmap(blob);
   const canvas = document.createElement("canvas");
-  canvas.width = preset.width;
-  canvas.height = preset.height;
-  const ctx = canvas.getContext("2d");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("No se pudo exportar la imagen");
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(bitmap, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.setTransform(
+    canvas.width / preset.width,
+    0,
+    0,
+    canvas.height / preset.height,
+    0,
+    0,
+  );
   await drawStickers(ctx, preset.width, preset.height, stickers);
-  return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((next) => {
-      if (next) resolve(next);
-      else reject(new Error("No se pudo exportar la imagen"));
-    }, "image/png");
-  });
+  return pngBlob(canvas);
 }
 
 export async function downloadWallpaper(

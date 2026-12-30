@@ -15,6 +15,7 @@ import {
   getPreset,
   renderWallpaper,
   stampStickersOnBlob,
+  wallpaperExportSize,
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
@@ -31,7 +32,7 @@ type Props = {
 };
 
 const RATIO: Record<WallpaperPresetId, string> = {
-  phone: "39 / 84",
+  phone: "1179 / 2556",
   desktop: "16 / 9",
   square: "1 / 1",
   story: "9 / 16",
@@ -183,7 +184,7 @@ function SizeButton({
         disabled={!cache.ready}
         onClick={() => deliver(preset.id, cache.blob(), copy)}
       >
-        {copy[WALL_LABEL[preset.id]]} {preset.width}×{preset.height}
+        {`${copy[WALL_LABEL[preset.id]]} ${wallpaperExportSize(preset.id).width}×${wallpaperExportSize(preset.id).height}`}
       </button>
     );
   }
@@ -200,7 +201,7 @@ function SizeButton({
       />
       <span className="download-label">{copy[WALL_LABEL[preset.id]]}</span>
       <span className="download-size">
-        {preset.width} × {preset.height}
+        {wallpaperExportSize(preset.id).width} × {wallpaperExportSize(preset.id).height}
       </span>
     </button>
   );
@@ -286,6 +287,8 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
           src={preview}
           ratio={RATIO[format]}
           format={format === "desktop" ? "desktop" : "phone"}
+          naturalWidth={wallpaperExportSize(format).width}
+          naturalHeight={wallpaperExportSize(format).height}
         />
         <div className="studio-group">
           <p className="look-label">{copy.wallSize}</p>

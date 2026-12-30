@@ -1,33 +1,32 @@
 import { describe, expect, it } from "vitest";
+import { COPY, FREE_CELL_LABEL } from "./i18n";
 import {
+  CANVAS_MAX_AREA,
+  CANVAS_MAX_DIM,
   WALLPAPER_PRESETS,
+  canvasExportScale,
   fitBoard,
   getPreset,
+  wallpaperComposition,
+  wallpaperExportSize,
   wallpaperLayout,
 } from "./wallpaper";
 
 describe("wallpaper layout", () => {
-  it("fits a 5×5 desktop board with top margin and air around the title", () => {
+  it("fits a 5×5 desktop board with air around the title", () => {
     const L = wallpaperLayout("desktop");
     expect(L.width).toBe(2560);
     expect(L.height).toBe(1440);
-    expect(L.safeTop).toBeGreaterThanOrEqual(140);
+    expect(L.safeTop).toBe(L.safeBottom);
     expect(L.boardGap).toBeGreaterThanOrEqual(72);
-    const contentW = L.width - L.padX * 2;
-    const availableH = L.height - L.safeTop - L.safeBottom;
-    const headerH = L.titleSize * 1.42 + 8;
-    const box = fitBoard(
-      contentW,
-      Math.max(120, availableH - headerH - L.boardGap) * L.boardFill,
-      5,
-      L.gap,
-      L.cellAspect,
+    const packed = wallpaperComposition("desktop", 5, false);
+    expect(packed.originY).toBeGreaterThanOrEqual(L.safeTop);
+    expect(packed.originY + packed.stackH + L.safeBottom).toBeLessThanOrEqual(
+      L.height + 0.5,
     );
-    const stackH = headerH + L.boardGap + box.height;
-    const originY = L.safeTop + Math.max(0, (availableH - stackH) / 2);
-    expect(originY).toBeGreaterThanOrEqual(160);
-    expect(originY + stackH + L.safeBottom).toBeLessThanOrEqual(L.height + 0.5);
-    expect(box.height).toBeLessThan(availableH - headerH - L.boardGap);
+    expect(packed.boardBox.height).toBeLessThan(
+      packed.availableH - packed.head - L.boardGap,
+    );
   });
 
   it("makes phone cells taller than they are wide", () => {
@@ -44,5 +43,70 @@ describe("wallpaper layout", () => {
       "square",
       "story",
     ]);
+  });
+
+  it("equalizes insets without shrinking the phone board area", () => {
+    const phone = wallpaperLayout("phone");
+    const story = wallpaperLayout("story");
+    const desktop = wallpaperLayout("desktop");
+    expect(phone.safeTop).toBe(phone.safeBottom);
+    expect(phone.safeTop + phone.safeBottom).toBe(730);
+    expect(story.safeTop + story.safeBottom).toBe(380);
+    expect(desktop.safeTop + desktop.safeBottom).toBe(276);
+  });
+
+  it.each([
+    ["phone", 5, false],
+    ["phone", 5, true],
+    ["phone", 4, false],
+    ["phone", 4, true],
+    ["desktop", 5, false],
+    ["desktop", 5, true],
+    ["story", 5, false],
+    ["square", 5, true],
+  ] as const)(
+    "vertically centers %s %i-grid name=%s",
+    (preset, grid, hasName) => {
+      const packed = wallpaperComposition(preset, grid, hasName);
+      expect(Math.abs(packed.top - packed.bottom)).toBeLessThan(1);
+      expect(packed.top).toBeGreaterThanOrEqual(packed.L.safeTop - 0.5);
+      expect(packed.bottom).toBeGreaterThanOrEqual(packed.L.safeBottom - 0.5);
+      const watermark = Math.max(22, packed.preset.height * 0.024);
+      expect(packed.bottom).toBeGreaterThan(watermark + 24);
+    },
+  );
+});
+
+describe("free cell", () => {
+  it("labels the 5×5 center 2027 in every locale", () => {
+    expect(FREE_CELL_LABEL).toBe("2027");
+    expect(COPY.en.free).toBe("2027");
+    expect(COPY.es.free).toBe("2027");
+  });
+});
+
+describe("wallpaper export scale", () => {
+  it("renders above native phone pixels without passing the iOS canvas cap", () => {
+    const phone = wallpaperExportSize("phone");
+    expect(phone.width).toBeGreaterThan(1179);
+    expect(phone.height).toBeGreaterThan(2556);
+    expect(phone.width).toBeLessThanOrEqual(CANVAS_MAX_DIM);
+    expect(phone.height).toBeLessThanOrEqual(CANVAS_MAX_DIM);
+    expect(phone.width * phone.height).toBeLessThanOrEqual(CANVAS_MAX_AREA);
+    expect(phone.width / phone.height).toBeCloseTo(1179 / 2556, 3);
+  });
+
+  it("keeps every preset inside the canvas cap", () => {
+    for (const preset of WALLPAPER_PRESETS) {
+      const out = wallpaperExportSize(preset.id);
+      expect(out.width).toBeGreaterThanOrEqual(preset.width);
+      expect(out.height).toBeGreaterThanOrEqual(preset.height);
+      expect(out.width).toBeLessThanOrEqual(CANVAS_MAX_DIM);
+      expect(out.height).toBeLessThanOrEqual(CANVAS_MAX_DIM);
+      expect(out.width * out.height).toBeLessThanOrEqual(CANVAS_MAX_AREA);
+      expect(canvasExportScale(preset.width, preset.height)).toBeGreaterThanOrEqual(
+        1,
+      );
+    }
   });
 });
