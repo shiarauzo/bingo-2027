@@ -12,6 +12,7 @@ import {
 } from "next/font/google";
 import { Toaster } from "sonner";
 import { PostHogInit } from "@/components/posthog-init";
+import { STAR_BANNER_BOOT } from "@/lib/github";
 import { OG_IMAGE_URL, SITE_URL, TWITTER_IMAGE_URL } from "@/lib/site";
 import "./globals.css";
 import "./landing.css";
@@ -101,7 +102,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       className={`${inter.variable} ${tight.variable} ${jakarta.variable} ${bricolage.variable} ${grotesk.variable} ${mono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: STAR_BANNER_BOOT }}
+        />
+      </head>
       <body className="min-h-full">
         {children}
         <Toaster position="bottom-right" theme="system" />

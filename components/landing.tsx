@@ -6,6 +6,7 @@ import { LandingCard, PREVIEW_4, PREVIEW_5 } from "./landing-preview";
 import { LangToggle } from "./lang-toggle";
 import { KofiFoot } from "./kofi-foot";
 import { Mark, Wordmark } from "./mark";
+import { StarBanner } from "./star-banner";
 import { track } from "@/lib/analytics";
 import { defaultTitle } from "@/lib/i18n";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
@@ -138,6 +139,7 @@ export function Landing() {
     <div className="lp" data-lang={locale}>
       <ThemePaint color="#ffffff" />
       <EdgeGlow />
+      <StarBanner />
 
       <header className="lp-bar">
         <Link href="/" className="lp-brand">

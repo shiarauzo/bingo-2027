@@ -44,6 +44,9 @@ export type Copy = {
   ctaCard: string;
   seeExample: string;
   github: string;
+  starBanner: string;
+  starBannerShort: string;
+  starBannerClose: string;
   heroTitle: string;
   heroLine1: string;
   heroLine2: string;
@@ -161,6 +164,9 @@ export const COPY: Record<Locale, Copy> = {
     ctaCard: "Crear mi bingo",
     seeExample: "Ver ejemplo",
     github: "GitHub",
+    starBanner: "¿Te gusta Bingo 2027? Déjame una ⭐ en GitHub",
+    starBannerShort: "¿Te gusta Bingo 2027? Déjame una ⭐",
+    starBannerClose: "Cerrar el aviso de GitHub",
     heroTitle: "Tu 2027 en un tablero de bingo",
     heroLine1: "Tu 2027 en un",
     heroLine2: "tablero de bingo",
@@ -325,6 +331,9 @@ export const COPY: Record<Locale, Copy> = {
     ctaCard: "Make my bingo card",
     seeExample: "See an example",
     github: "GitHub",
+    starBanner: "Enjoying Bingo 2027? Leave me a ⭐ on GitHub",
+    starBannerShort: "Enjoying Bingo 2027? Leave me a ⭐",
+    starBannerClose: "Dismiss GitHub banner",
     heroTitle: "Your 2027 on a bingo board",
     heroLine1: "Your 2027 on a",
     heroLine2: "bingo board",
