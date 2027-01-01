@@ -6,6 +6,7 @@ import { LandingCard, PREVIEW_4, PREVIEW_5 } from "./landing-preview";
 import { LangToggle } from "./lang-toggle";
 import { KofiFoot } from "./kofi-foot";
 import { Mark, Wordmark } from "./mark";
+import { ProductHuntBadge } from "./product-hunt-badge";
 import { StarBanner } from "./star-banner";
 import { track } from "@/lib/analytics";
 import { defaultTitle } from "@/lib/i18n";
@@ -188,6 +189,7 @@ export function Landing() {
       </section>
 
       <KofiFoot variant="lp" />
+      <ProductHuntBadge />
     </div>
   );
 }

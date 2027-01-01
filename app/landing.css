@@ -283,6 +283,10 @@ html:not([data-star-banner="off"]) .lp:has(.star-banner) .lp-pair {
     color: #ffffff;
     background: rgba(255, 255, 255, 0.08);
   }
+
+  .lp-ph:hover {
+    opacity: 0.88;
+  }
 }
 
 .star-banner-link:active .star-banner-cta {
@@ -417,6 +421,48 @@ html:not([data-star-banner="off"]) .lp:has(.star-banner) .lp-pair {
 .lp-cta:active {
   transform: scale(0.97);
   transition-duration: 100ms;
+}
+
+.lp-ph {
+  position: fixed;
+  z-index: 12;
+  right: 24px;
+  bottom: 24px;
+  display: block;
+  width: 250px;
+  height: 54px;
+  line-height: 0;
+  filter: drop-shadow(0 6px 16px rgba(17, 17, 17, 0.12));
+  animation: lp-ph-in 280ms var(--ease-out) 420ms both;
+  transform-origin: 100% 100%;
+}
+
+.lp-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lp-ph:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.lp-ph:active {
+  transform: scale(0.97);
+  transition: transform 100ms var(--ease-out);
+}
+
+@keyframes lp-ph-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .lp-pair {
@@ -782,6 +828,13 @@ button.lp-cell:active {
     height: 44px;
   }
 
+  .lp-ph {
+    right: 16px;
+    bottom: calc(64px + max(20px, env(safe-area-inset-bottom, 0px)));
+    width: 168px;
+    height: calc(168px * 54 / 250);
+  }
+
   .lp-pair {
     display: grid;
     grid-template-columns: 1fr;
@@ -876,6 +929,13 @@ button.lp-cell:active {
     margin-top: 12px;
     padding-bottom: 28px;
   }
+
+  .lp-ph {
+    right: 8px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    width: 100px;
+    height: calc(100px * 54 / 250);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -891,6 +951,7 @@ button.lp-cell:active {
   .lp-hero h1,
   .lp-sub,
   .lp-cta,
+  .lp-ph,
   .lp-pair,
   .lp-caret {
     animation: none;
@@ -898,10 +959,25 @@ button.lp-cell:active {
 
   .lp-cta:hover,
   .lp-cta:active,
+  .lp-ph:active,
   button.lp-cell:active,
   .lp-cell.is-pop {
     animation: none;
     transform: none;
+  }
+
+  .lp-ph {
+    opacity: 1;
+    animation: lp-ph-fade 200ms ease both;
+  }
+
+  @keyframes lp-ph-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   .lp-cell.is-pop .cell-tick {
