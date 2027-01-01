@@ -8,6 +8,11 @@ export type SaveResult =
   | { ok: false; aborted: true }
   | { ok: false; aborted: false };
 
+export type SaveToastKey =
+  | "wallpaperSavedShare"
+  | "wallpaperSavedDownloads"
+  | "wallpaperSaved";
+
 export function isTouchDevice() {
   if (typeof navigator === "undefined" || typeof window === "undefined") {
     return false;
@@ -47,13 +52,22 @@ export function canShareFiles(file: File) {
   }
 }
 
+export function wallpaperSavedCopy(method: SaveMethod): SaveToastKey {
+  if (method === "share") return "wallpaperSavedShare";
+  if (isTouchDevice() && !isIos()) return "wallpaperSavedDownloads";
+  return "wallpaperSaved";
+}
+
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
@@ -67,16 +81,16 @@ export async function saveWallpaperBlob(
   blob: Blob,
   filename: string,
 ): Promise<SaveResult> {
-  const file = new File([blob], SHARE_FILE_NAME, { type: "image/png" });
-  if (canShareFiles(file)) {
-    try {
-      await navigator.share({ files: [file], title: SHARE_TITLE });
-      return { ok: true, method: "share" };
-    } catch (err) {
-      if (isAbortError(err)) return { ok: false, aborted: true };
-    }
-  }
   if (isIos()) {
+    const file = new File([blob], SHARE_FILE_NAME, { type: "image/png" });
+    if (canShareFiles(file)) {
+      try {
+        await navigator.share({ files: [file], title: SHARE_TITLE });
+        return { ok: true, method: "share" };
+      } catch (err) {
+        if (isAbortError(err)) return { ok: false, aborted: true };
+      }
+    }
     openBlobTab(blob);
     return { ok: true, method: "download" };
   }
