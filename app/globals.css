@@ -2166,19 +2166,23 @@ span.critter {
 .sticker-stage.is-roomy,
 .sticker-stage.is-roomy.is-phone,
 .sticker-stage.is-roomy.is-desktop {
-  width: min(100%, calc((100dvh - 11rem) * var(--stage-ratio, 0.46)));
+  width: min(100%, calc((100dvh - 12rem) * var(--stage-ratio, 0.46)));
   height: auto;
   max-width: 100%;
-  max-height: calc(100dvh - 11rem);
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
   border-radius: 18px;
 }
 
 .sticker-stage-img,
 .sticker-stage-wait {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   pointer-events: none;
   user-select: none;
 }
@@ -2205,6 +2209,7 @@ span.critter {
   background: none;
   color: inherit;
   cursor: grab;
+  transform-origin: center center;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
     scale(var(--scale, 1));
   filter: none;

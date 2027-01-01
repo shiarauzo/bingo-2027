@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -10,6 +11,7 @@ import {
 import {
   STICKER_PREVIEW_PX,
   STICKER_STAGE_WIDTH,
+  containWallpaper,
   stickersOn,
   type PlacedSticker,
 } from "@/lib/stickers";
@@ -71,9 +73,16 @@ export function StickerStage({
     new Map<number, { id: string; x: number; y: number }>(),
   );
   const pinch = useRef<Pinch | null>(null);
+  const pinched = useRef<string | null>(null);
+  const liftRef = useRef<string | null>(null);
   const handle = useRef<Handle | null>(null);
   const [lift, setLift] = useState<string | null>(null);
   const [pinchId, setPinchId] = useState<string | null>(null);
+
+  const liftTo = (id: string | null) => {
+    liftRef.current = id;
+    setLift(id);
+  };
 
   const point = (event: { clientX: number; clientY: number }) => {
     const box = stage.current?.getBoundingClientRect();
@@ -101,8 +110,9 @@ export function StickerStage({
       scale: item.scale ?? 1,
       tilt: item.tilt,
     };
+    pinched.current = id;
     setPinchId(id);
-    setLift(id);
+    liftTo(id);
   };
 
   const onDown = (
@@ -129,7 +139,7 @@ export function StickerStage({
       return;
     }
     grab.current = { dx: next.x - item.x, dy: next.y - item.y };
-    setLift(item.id);
+    liftTo(item.id);
   };
 
   const onStageDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -158,24 +168,32 @@ export function StickerStage({
       spin(id, start.tilt + ((angle - start.angle) * 180) / Math.PI);
       return;
     }
-    if (lift !== id) return;
+    if (liftRef.current !== id) return;
     const next = point(event);
     move(id, next.x - grab.current.dx, next.y - grab.current.dy);
   };
 
   const onUp = (event: PointerEvent<HTMLButtonElement>, id: string) => {
     pointers.current.delete(event.pointerId);
-    if (pinch.current?.id === id) {
-      if (pointersOn(id).length < 2) {
-        pinch.current = null;
-        setPinchId(null);
+    if (pinch.current?.id === id && pointersOn(id).length < 2) {
+      pinch.current = null;
+      setPinchId(null);
+      const leftover = pointersOn(id)[0];
+      const item = useStickerStore.getState().placed.find((p) => p.id === id);
+      if (leftover && item) {
+        grab.current = { dx: leftover.x - item.x, dy: leftover.y - item.y };
       }
-      if (pointersOn(id).length > 0) return;
     }
-    if (lift !== id) return;
+    if (pinched.current === id) {
+      if (pointersOn(id).length > 0) return;
+      pinched.current = null;
+      liftTo(null);
+      return;
+    }
+    if (liftRef.current !== id) return;
     const next = point(event);
     drop(id, next.x - grab.current.dx, next.y - grab.current.dy);
-    setLift(null);
+    liftTo(null);
   };
 
   const onHandleDown = (
@@ -225,6 +243,48 @@ export function StickerStage({
     handle.current = null;
   };
 
+  const ratioParts = ratio.split("/").map((part) => Number(part.trim()));
+  const stageRatio =
+    ratioParts.length === 2 && ratioParts[1]
+      ? ratioParts[0] / ratioParts[1]
+      : format === "desktop"
+        ? 16 / 9
+        : 1179 / 2556;
+
+  useLayoutEffect(() => {
+    if (!roomy) return;
+    const el = stage.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+
+    const fit = () => {
+      const styles = getComputedStyle(parent);
+      const padX =
+        Number.parseFloat(styles.paddingLeft) +
+        Number.parseFloat(styles.paddingRight);
+      const padY =
+        Number.parseFloat(styles.paddingTop) +
+        Number.parseFloat(styles.paddingBottom);
+      const next = containWallpaper(
+        parent.clientWidth - padX,
+        parent.clientHeight - padY,
+        stageRatio,
+      );
+      if (next.width < 2 || next.height < 2) return;
+      el.style.width = `${next.width}px`;
+      el.style.height = `${next.height}px`;
+    };
+
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(parent);
+    return () => {
+      ro.disconnect();
+      el.style.width = "";
+      el.style.height = "";
+    };
+  }, [roomy, stageRatio]);
+
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -241,14 +301,6 @@ export function StickerStage({
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
-
-  const ratioParts = ratio.split("/").map((part) => Number(part.trim()));
-  const stageRatio =
-    ratioParts.length === 2 && ratioParts[1]
-      ? ratioParts[0] / ratioParts[1]
-      : format === "desktop"
-        ? 16 / 9
-        : 1179 / 2556;
 
   return (
     <div
@@ -309,6 +361,10 @@ export function StickerStage({
                     "--scale": size,
                   } as CSSProperties
                 }
+                data-sticker-x={item.x}
+                data-sticker-y={item.y}
+                data-sticker-scale={size}
+                data-sticker-tilt={item.tilt}
                 aria-label={copy.stickerMove}
                 onPointerDown={(event) => onDown(event, item)}
                 onPointerMove={(event) => onMove(event, item.id)}

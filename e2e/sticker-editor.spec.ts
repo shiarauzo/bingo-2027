@@ -124,7 +124,9 @@ test("opens empty, edits stickers, and Done returns", async ({ page }) => {
     { steps: 8 },
   );
   await page.mouse.up();
+  await expect(placed).toHaveClass(/is-rest/);
   await pinchSticker(page);
+  await expect(placed).toHaveClass(/is-rest/);
   await page.screenshot({
     path: join(ARTIFACTS, "sticker-editor-moved-390x844.png"),
     fullPage: false,
