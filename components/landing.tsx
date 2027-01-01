@@ -153,16 +153,13 @@ export function Landing() {
       <section className="lp-hero">
         <h1>{copy.heroTitle}</h1>
         <p className="lp-sub">{copy.heroSub}</p>
-        <div className="lp-actions">
-          <Link
-            className="lp-cta"
-            href="/crear"
-            onClick={() => track("landing_cta_clicked")}
-          >
-            {copy.ctaCard}
-          </Link>
-          <ProductHuntBadge />
-        </div>
+        <Link
+          className="lp-cta"
+          href="/crear"
+          onClick={() => track("landing_cta_clicked")}
+        >
+          {copy.ctaCard}
+        </Link>
 
         <div className="lp-pair">
           <div className="lp-slot is-left">
@@ -192,6 +189,7 @@ export function Landing() {
       </section>
 
       <KofiFoot variant="lp" />
+      <ProductHuntBadge />
     </div>
   );
 }

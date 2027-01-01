@@ -20,6 +20,19 @@ function badge(page: Page) {
   return page.getByRole("link", { name: PH_BADGE_ALT });
 }
 
+function boxesOverlap(
+  a: { top: number; right: number; bottom: number; left: number },
+  b: { top: number; right: number; bottom: number; left: number },
+  pad = 0,
+) {
+  return !(
+    a.right <= b.left + pad ||
+    a.left >= b.right - pad ||
+    a.bottom <= b.top + pad ||
+    a.top >= b.bottom - pad
+  );
+}
+
 test("landing shows the official Product Hunt featured badge", async ({
   page,
 }) => {
@@ -49,57 +62,101 @@ test("editor never shows the Product Hunt badge", async ({ page }) => {
 });
 
 for (const vp of VIEWPORTS) {
-  test(`landing keeps the badge on one screen at ${vp.width}x${vp.height}`, async ({
+  test(`landing keeps the floating badge on one screen at ${vp.width}x${vp.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(vp);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(badge(page)).toBeVisible({ timeout: 15_000 });
 
     const metrics = await page.evaluate(() => {
       const root = document.scrollingElement ?? document.documentElement;
       const lp = document.querySelector(".lp") as HTMLElement;
-      const cta = document.querySelector(".lp-cta") as HTMLElement;
       const ph = document.querySelector(".lp-ph") as HTMLElement;
-      const foot = document.querySelector(".lp-foot") as HTMLElement;
-      const ctaBox = cta.getBoundingClientRect();
+      const cta = document.querySelector(".lp-cta") as HTMLElement;
+      const lang = document.querySelector(".lang-toggle") as HTMLElement;
+      const made = document.querySelector(".lp-made") as HTMLElement;
+      const kofi = document.querySelector(".lp-kofi") as HTMLElement;
       const phBox = ph.getBoundingClientRect();
-      const footBox = foot.getBoundingClientRect();
-      const slots = [...document.querySelectorAll(".lp-slot")].map((node) =>
-        node.getBoundingClientRect(),
-      );
-      const slotBottom = Math.max(...slots.map((box) => box.bottom));
+      const hit = (el: HTMLElement | null) =>
+        el ? el.getBoundingClientRect() : null;
       return {
         overflowX: root.scrollWidth - root.clientWidth,
         pageScroll: root.scrollHeight - root.clientHeight,
         lpHeight: lp.getBoundingClientRect().height,
         viewH: window.innerHeight,
         viewW: window.innerWidth,
-        ctaBottom: ctaBox.bottom,
-        badgeTop: phBox.top,
-        badgeBottom: phBox.bottom,
-        badgeLeft: phBox.left,
-        badgeRight: phBox.right,
-        badgeWidth: phBox.width,
-        badgeHeight: phBox.height,
-        gapFoot: footBox.top - slotBottom,
-        overlapFoot: slots.some((box) => box.bottom > footBox.top + 1),
+        position: getComputedStyle(ph).position,
+        badge: {
+          top: phBox.top,
+          right: phBox.right,
+          bottom: phBox.bottom,
+          left: phBox.left,
+          width: phBox.width,
+          height: phBox.height,
+        },
+        cta: hit(cta),
+        lang: hit(lang),
+        made: hit(made),
+        kofi: hit(kofi),
+        slots: [...document.querySelectorAll(".lp-slot")].map((node) => {
+          const box = node.getBoundingClientRect();
+          return {
+            top: box.top,
+            right: box.right,
+            bottom: box.bottom,
+            left: box.left,
+          };
+        }),
       };
     });
 
+    expect(metrics.position).toBe("fixed");
     expect(metrics.overflowX, `${vp.width} overflow x`).toBeLessThanOrEqual(1);
     expect(metrics.pageScroll, `${vp.width} page scroll`).toBeLessThanOrEqual(1);
     expect(Math.round(metrics.lpHeight)).toBe(metrics.viewH);
-    expect(metrics.badgeTop).toBeGreaterThan(0);
-    expect(metrics.badgeBottom).toBeLessThanOrEqual(metrics.viewH);
-    expect(metrics.ctaBottom).toBeLessThan(metrics.badgeTop);
-    expect(metrics.badgeLeft).toBeGreaterThanOrEqual(0);
-    expect(metrics.badgeRight).toBeLessThanOrEqual(metrics.viewW);
-    expect(metrics.overlapFoot).toBe(false);
-    expect(metrics.gapFoot).toBeGreaterThanOrEqual(16);
-    expect(metrics.badgeWidth / metrics.badgeHeight).toBeCloseTo(
+    expect(metrics.badge.top).toBeGreaterThan(0);
+    expect(metrics.badge.bottom).toBeLessThanOrEqual(metrics.viewH);
+    expect(metrics.badge.left).toBeGreaterThanOrEqual(0);
+    expect(metrics.badge.right).toBeLessThanOrEqual(metrics.viewW);
+    expect(metrics.badge.left).toBeGreaterThan(metrics.viewW / 2);
+    expect(metrics.badge.top).toBeGreaterThan(metrics.viewH / 2);
+    expect(metrics.badge.width / metrics.badge.height).toBeCloseTo(
       PH_BADGE_WIDTH / PH_BADGE_HEIGHT,
       1,
     );
+    if (vp.width >= 1280) {
+      expect(Math.round(metrics.badge.width)).toBe(PH_BADGE_WIDTH);
+    } else {
+      expect(metrics.badge.width).toBeLessThan(PH_BADGE_WIDTH);
+    }
+
+    expect(metrics.cta).toBeTruthy();
+    expect(metrics.lang).toBeTruthy();
+    expect(metrics.made).toBeTruthy();
+    expect(metrics.kofi).toBeTruthy();
+    expect(boxesOverlap(metrics.badge, metrics.cta!), `${vp.width} vs CTA`).toBe(
+      false,
+    );
+    expect(
+      boxesOverlap(metrics.badge, metrics.lang!),
+      `${vp.width} vs language`,
+    ).toBe(false);
+    expect(
+      boxesOverlap(metrics.badge, metrics.made!),
+      `${vp.width} vs made-with`,
+    ).toBe(false);
+    expect(
+      boxesOverlap(metrics.badge, metrics.kofi!),
+      `${vp.width} vs kofi`,
+    ).toBe(false);
+
+    for (const slot of metrics.slots) {
+      expect(
+        boxesOverlap(metrics.badge, slot),
+        `${vp.width} vs preview board`,
+      ).toBe(false);
+    }
   });
 }
