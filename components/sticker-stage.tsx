@@ -23,6 +23,9 @@ type Props = {
   format: "phone" | "desktop";
   naturalWidth?: number;
   naturalHeight?: number;
+  roomy?: boolean;
+  tools?: boolean;
+  onOpenEditor?: () => void;
 };
 
 type Pinch = {
@@ -45,6 +48,9 @@ export function StickerStage({
   format,
   naturalWidth,
   naturalHeight,
+  roomy = false,
+  tools = true,
+  onOpenEditor,
 }: Props) {
   const copy = useCopy();
   const placed = stickersOn(
@@ -105,7 +111,17 @@ export function StickerStage({
   ) => {
     if (event.button) return;
     event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    event.stopPropagation();
+    select(item.id);
+    if (onOpenEditor) {
+      onOpenEditor();
+      return;
+    }
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* synthetic pointers in tests have no capture */
+    }
     const next = point(event);
     pointers.current.set(event.pointerId, { id: item.id, ...next });
     if (pointersOn(item.id).length >= 2) {
@@ -113,8 +129,15 @@ export function StickerStage({
       return;
     }
     grab.current = { dx: next.x - item.x, dy: next.y - item.y };
-    select(item.id);
     setLift(item.id);
+  };
+
+  const onStageDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!onOpenEditor || event.button) return;
+    event.stopPropagation();
+    const target = event.target as HTMLElement;
+    if (target.closest(".sticker, .sticker-x, .sticker-scale")) return;
+    onOpenEditor();
   };
 
   const onMove = (event: PointerEvent<HTMLButtonElement>, id: string) => {
@@ -162,7 +185,11 @@ export function StickerStage({
     if (event.button) return;
     event.preventDefault();
     event.stopPropagation();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* synthetic pointers in tests have no capture */
+    }
     const box = stage.current?.getBoundingClientRect();
     if (!box) return;
     const cx = item.x * box.width;
@@ -215,17 +242,27 @@ export function StickerStage({
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
+  const ratioParts = ratio.split("/").map((part) => Number(part.trim()));
+  const stageRatio =
+    ratioParts.length === 2 && ratioParts[1]
+      ? ratioParts[0] / ratioParts[1]
+      : format === "desktop"
+        ? 16 / 9
+        : 1179 / 2556;
+
   return (
     <div
       ref={stage}
-      className={`sticker-stage is-${format}`}
+      className={`sticker-stage is-${format}${roomy ? " is-roomy" : ""}${onOpenEditor ? " is-portal" : ""}`}
       style={
         {
           aspectRatio: ratio,
           "--sticker-n": STICKER_PREVIEW_PX,
           "--sticker-d": STICKER_STAGE_WIDTH[format],
+          "--stage-ratio": stageRatio,
         } as CSSProperties
       }
+      onPointerDown={onStageDown}
     >
       {src ? (
         // Preview is a generated PNG of this board, not a photo asset.
@@ -241,6 +278,20 @@ export function StickerStage({
       ) : (
         <div className="sticker-stage-wait" />
       )}
+      {onOpenEditor ? (
+        <button
+          type="button"
+          className="sticker-stage-open"
+          aria-label={copy.stickerEditor}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenEditor();
+          }}
+        />
+      ) : null}
       {on
         ? placed.map((item) => {
             const size = item.scale ?? 1;
@@ -269,20 +320,22 @@ export function StickerStage({
             );
           })
         : null}
-      {on && selected && lift !== selected && pinchId !== selected
+      {on && tools && selected && lift !== selected && pinchId !== selected
         ? placed
             .filter((item) => item.id === selected)
             .map((item) => {
               const size = item.scale ?? 1;
-              const reach = 20 + 14 * size;
+              const reach = (roomy ? 28 : 20) + 14 * size;
+              const xReach = roomy ? 22 * size : 18 * size;
+              const yReach = roomy ? 26 * size : 22 * size;
               return (
                 <span key={`tools-${item.id}`}>
                   <button
                     type="button"
                     className="sticker-x"
                     style={{
-                      left: `calc(${item.x * 100}% + ${18 * size}px)`,
-                      top: `calc(${item.y * 100}% - ${22 * size}px)`,
+                      left: `calc(${item.x * 100}% + ${xReach}px)`,
+                      top: `calc(${item.y * 100}% - ${yReach}px)`,
                     }}
                     aria-label={copy.stickerRemove}
                     onPointerDown={(event) => event.stopPropagation()}

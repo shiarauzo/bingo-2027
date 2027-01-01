@@ -1,9 +1,11 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { stickerWidthRatio } from "../lib/stickers";
 import { wallpaperExportSize } from "../lib/wallpaper";
+
+const ARTIFACTS = "/opt/cursor/artifacts";
 
 async function inkBox(page: Page, withPng: Buffer, withoutPng: Buffer) {
   return page.evaluate(
@@ -80,6 +82,19 @@ function near(actual: number, expected: number, slack: number) {
   expect(Math.abs(actual / expected - 1)).toBeLessThan(slack);
 }
 
+async function hideChrome(stage: Locator) {
+  await stage.locator(".sticker-x, .sticker-scale").evaluateAll((els) =>
+    els.forEach((el) => {
+      (el as HTMLElement).style.visibility = "hidden";
+    }),
+  );
+  await stage.locator(".sticker-art").evaluateAll((els) =>
+    els.forEach((el) => {
+      (el as HTMLElement).style.filter = "none";
+    }),
+  );
+}
+
 test("Download opens the wallpaper studio with sticker packs", async ({
   page,
 }) => {
@@ -95,13 +110,23 @@ test("Download opens the wallpaper studio with sticker packs", async ({
   await expect(sheet.getByRole("radio", { name: "Kawaii" })).toBeVisible();
   await expect(sheet.getByText("Pixel 3D")).toHaveCount(0);
   await expect(sheet.locator(".sticker-chip")).toHaveCount(8);
+  await expect(sheet.getByText("Tap a sticker to place it on a bigger canvas.")).toBeVisible();
 
   await sheet.getByRole("radio", { name: "Kawaii" }).click();
   await expect(sheet.locator(".sticker-chip")).toHaveCount(8);
 
   await sheet.locator(".sticker-chip").first().click();
+  const editor = page.locator(".sticker-editor");
+  await expect(editor).toBeVisible();
+  await expect(editor.locator(".sticker-stage .sticker")).toHaveCount(1);
+  await expect(editor.locator(".sticker-scale")).toBeVisible();
+  const handle = editor.locator(".sticker-scale");
+  const box = await handle.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(40);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(40);
+  await editor.getByRole("button", { name: "Done" }).click();
+  await expect(editor).toHaveCount(0);
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(1);
-  await expect(sheet.locator(".sticker-scale")).toBeVisible();
 
   await sheet.getByRole("radio", { name: "None" }).click();
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(0);
@@ -110,19 +135,19 @@ test("Download opens the wallpaper studio with sticker packs", async ({
   await expect(sheet.locator(".sticker-stage .sticker")).toHaveCount(1);
 });
 
-test("exported stickers match the studio preview size", async ({ page }) => {
+test("exported stickers match the full-screen editor", async ({ page }) => {
   test.setTimeout(90_000);
+  await mkdir(ARTIFACTS, { recursive: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/crear");
   await page.locator(".dl-btn").click();
   const sheet = page.locator(".download-studio");
   await expect(sheet).toBeVisible();
-  const stage = sheet.locator(".sticker-stage");
-  const img = stage.locator(".sticker-stage-img");
-  await expect(img).toBeVisible({ timeout: 20_000 });
+  const studioImg = sheet.locator(".sticker-stage-img");
+  await expect(studioImg).toBeVisible({ timeout: 20_000 });
   await expect
     .poll(
-      async () => img.evaluate((el) => (el as HTMLImageElement).naturalWidth),
+      async () => studioImg.evaluate((el) => (el as HTMLImageElement).naturalWidth),
       { timeout: 20_000 },
     )
     .toBe(wallpaperExportSize("phone").width);
@@ -133,14 +158,17 @@ test("exported stickers match the studio preview size", async ({ page }) => {
       await expect
         .poll(
           async () =>
-            img.evaluate((el) => (el as HTMLImageElement).naturalWidth),
+            studioImg.evaluate((el) => (el as HTMLImageElement).naturalWidth),
           { timeout: 20_000 },
         )
         .toBe(wallpaperExportSize("desktop").width);
     }
     await sheet.getByRole("radio", { name: "Groovy" }).click();
-    const before = await stage.locator(".sticker").count();
+    const before = await sheet.locator(".sticker-stage .sticker").count();
     await sheet.locator(".sticker-chip").first().click();
+    const editor = page.locator(".sticker-editor");
+    await expect(editor).toBeVisible();
+    const stage = editor.locator(".sticker-stage");
     await expect(stage.locator(".sticker")).toHaveCount(before + 1);
     const placed = stage.locator(".sticker").last();
     const stageBox = await stage.boundingBox();
@@ -155,16 +183,7 @@ test("exported stickers match the studio preview size", async ({ page }) => {
       );
       await page.mouse.up();
     }
-    await sheet.locator(".sticker-x, .sticker-scale").evaluateAll((els) =>
-      els.forEach((el) => {
-        (el as HTMLElement).style.visibility = "hidden";
-      }),
-    );
-    await stage.locator(".sticker-art").evaluateAll((els) =>
-      els.forEach((el) => {
-        (el as HTMLElement).style.filter = "none";
-      }),
-    );
+    await hideChrome(stage);
 
     const stickers = stage.locator(".sticker");
     const previewWith = await stage.screenshot({ type: "png" });
@@ -182,9 +201,13 @@ test("exported stickers match the studio preview size", async ({ page }) => {
     const preview = await inkBox(page, previewWith, previewPlain);
     expect(preview.hits).toBeGreaterThan(40);
 
+    const img = stage.locator(".sticker-stage-img");
     const src = await img.getAttribute("src");
     expect(src).toBeTruthy();
     const without = await blobFromImg(page, src!);
+    await editor.getByRole("button", { name: "Done" }).click();
+    await expect(editor).toHaveCount(0);
+
     const dl = sheet.getByRole("button", { name: `Download ${format}` });
     await expect(dl).toBeEnabled({ timeout: 20_000 });
     const [download] = await Promise.all([
@@ -193,12 +216,16 @@ test("exported stickers match the studio preview size", async ({ page }) => {
     ]);
     const dest = join(tmpdir(), `bingo-sticker-${format.toLowerCase()}.png`);
     await download.saveAs(dest);
-    const exported = await inkBox(page, await readFile(dest), without);
+    const exportedBuf = await readFile(dest);
+    if (format === "Phone") {
+      await writeFile(join(ARTIFACTS, "sticker-editor-export.png"), exportedBuf);
+    }
+    const exported = await inkBox(page, exportedBuf, without);
     expect(exported.hits).toBeGreaterThan(40);
 
     const surface = format === "Desktop" ? "desktop" : "phone";
-    const layoutRatio = await stage.evaluate(() => {
-      const board = document.querySelector(".sticker-stage");
+    const layoutRatio = await sheet.locator(".sticker-stage").evaluate(() => {
+      const board = document.querySelector(".download-studio .sticker-stage");
       const mark = board?.querySelector(".sticker");
       if (!board || !mark) return 0;
       return (

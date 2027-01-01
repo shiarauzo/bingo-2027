@@ -8,9 +8,11 @@ import { useBoardStore } from "@/store/use-board";
 import { useCopy } from "@/store/use-locale";
 import { IconX } from "./icons";
 
+type OpenChangeDetails = { reason?: string };
+
 type Props = {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChange: (open: boolean, details?: OpenChangeDetails) => void;
   title: string;
   label?: string;
   children: ReactNode;

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { track } from "@/lib/analytics";
-import { saveWallpaperBlob } from "@/lib/save-wallpaper";
+import { saveWallpaperBlob, wallpaperSavedCopy } from "@/lib/save-wallpaper";
 import {
   PACKS,
   stickersIn,
@@ -22,9 +22,11 @@ import { useBoardStore } from "@/store/use-board";
 import { useCopy, useLocaleStore } from "@/store/use-locale";
 import { useStickerStore } from "@/store/use-stickers";
 import { IconCheck, IconDisplay, IconPhone } from "./icons";
-import { Sheet } from "./sheet";
+import { Sheet, useSheetEdit } from "./sheet";
 import { StickerArt } from "./sticker-art";
+import { StickerEditor } from "./sticker-editor";
 import { StickerStage } from "./sticker-stage";
+import { StickerTray } from "./sticker-tray";
 
 type Props = {
   open: boolean;
@@ -158,9 +160,7 @@ async function deliver(
     if (format === "phone" || format === "desktop") {
       track("wallpaper_downloaded", { format, method: result.method });
     }
-    toast.success(
-      result.method === "share" ? copy.wallpaperSavedShare : copy.wallpaperSaved,
-    );
+    toast.success(copy[wallpaperSavedCopy(result.method)]);
   } catch {
     toast.error(copy.wallpaperFail);
   }
@@ -237,14 +237,25 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
   const placed = useStickerStore((s) => s.placed);
   const setPack = useStickerStore((s) => s.setPack);
   const setOn = useStickerStore((s) => s.setOn);
-  const add = useStickerStore((s) => s.add);
+  const edit = useSheetEdit();
   const [format, setFormat] = useState<WallpaperPresetId>("phone");
   const [preview, setPreview] = useState("");
   const [cached, setCached] = useState<{ key: string; blob: Blob } | null>(
     null,
   );
+  const [editorOpen, setEditorOpen] = useState(false);
+  const editorOpenRef = useRef(false);
   const key = open ? exportKey(format) : "";
   const exportReady = Boolean(open && cached && cached.key === key);
+  const surface = format === "desktop" ? "desktop" : "phone";
+  const openEditor = () => {
+    editorOpenRef.current = true;
+    setEditorOpen(true);
+  };
+  const closeEditor = (next: boolean) => {
+    editorOpenRef.current = next;
+    setEditorOpen(next);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -281,14 +292,30 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={copy.downloadTitle}>
+    <>
+    <Sheet
+      open={open}
+      onOpenChange={(next, details) => {
+        if (!next) {
+          if (editorOpenRef.current) return;
+          if (details?.reason === "swipe" || details?.reason === "focusOut") {
+            return;
+          }
+          closeEditor(false);
+        }
+        onOpenChange(next);
+      }}
+      title={copy.downloadTitle}
+    >
       <div className="download-studio">
         <StickerStage
           src={preview}
           ratio={RATIO[format]}
-          format={format === "desktop" ? "desktop" : "phone"}
+          format={surface}
           naturalWidth={wallpaperExportSize(format).width}
           naturalHeight={wallpaperExportSize(format).height}
+          tools={!edit}
+          onOpenEditor={edit ? openEditor : undefined}
         />
         <div className="studio-group">
           <p className="look-label">{copy.wallSize}</p>
@@ -346,21 +373,10 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
           </div>
         </div>
         {on ? (
-          <div className="sticker-tray">
-            {stickersIn(pack).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="sticker-chip"
-                aria-label={copy.stickerAdd}
-                onClick={() =>
-                  add(item.id, format === "desktop" ? "desktop" : "phone")
-                }
-              >
-                <StickerArt id={item.id} size={56} />
-              </button>
-            ))}
-          </div>
+          <StickerTray
+            format={surface}
+            onPick={edit ? openEditor : undefined}
+          />
         ) : null}
         <div className="download-row">
           <button
@@ -372,13 +388,22 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
             {copy.download} {copy[WALL_LABEL[format]]}
           </button>
         </div>
-        {stickersOn(
-          placed,
-          format === "desktop" ? "desktop" : "phone",
-        ).length ? (
+        {edit && on ? (
+          <p className="dialog-copy sticker-hint">{copy.stickerHintMobile}</p>
+        ) : stickersOn(placed, surface).length ? (
           <p className="dialog-copy sticker-hint">{copy.stickerHint}</p>
         ) : null}
       </div>
     </Sheet>
+    {edit ? (
+      <StickerEditor
+        open={editorOpen}
+        onOpenChange={closeEditor}
+        src={preview}
+        ratio={RATIO[format]}
+        format={surface}
+      />
+    ) : null}
+    </>
   );
 }

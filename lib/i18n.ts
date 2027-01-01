@@ -134,6 +134,7 @@ export type Copy = {
   wallStory: string;
   wallpaperSaved: string;
   wallpaperSavedShare: string;
+  wallpaperSavedDownloads: string;
   wallpaperFail: string;
   theme: string;
   letter: string;
@@ -156,6 +157,8 @@ export type Copy = {
   stickerRemove: string;
   stickerScale: string;
   stickerHint: string;
+  stickerHintMobile: string;
+  stickerEditor: string;
 };
 
 export const COPY: Record<Locale, Copy> = {
@@ -302,6 +305,7 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Historia",
     wallpaperSaved: "Wallpaper descargado",
     wallpaperSavedShare: "Toca “Guardar imagen” para añadirlo a Fotos",
+    wallpaperSavedDownloads: "Guardado en Descargas",
     wallpaperFail: "No se pudo descargar",
     stickers: "Stickers",
     stickersNone: "Sin stickers",
@@ -314,6 +318,8 @@ export const COPY: Record<Locale, Copy> = {
     stickerScale: "Cambiar tamaño",
     stickerHint:
       "Arrástralo. Pellizca o usa la esquina para el tamaño. Tira afuera o toca × para quitarlo.",
+    stickerHintMobile: "Toca un sticker para moverlo en grande.",
+    stickerEditor: "Editar stickers",
     theme: "Tema",
     letter: "Letra",
     bgKind: "Fondo",
@@ -469,6 +475,7 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Story",
     wallpaperSaved: "Wallpaper saved",
     wallpaperSavedShare: "Tap “Save Image” to add it to Photos",
+    wallpaperSavedDownloads: "Saved to Downloads",
     wallpaperFail: "Couldn’t download",
     stickers: "Stickers",
     stickersNone: "None",
@@ -481,6 +488,8 @@ export const COPY: Record<Locale, Copy> = {
     stickerScale: "Resize sticker",
     stickerHint:
       "Drag it. Pinch or use the corner to resize. Throw it off or tap × to remove.",
+    stickerHintMobile: "Tap a sticker to place it on a bigger canvas.",
+    stickerEditor: "Edit stickers",
     theme: "Theme",
     letter: "Typeface",
     bgKind: "Background",
