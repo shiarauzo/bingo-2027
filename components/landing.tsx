@@ -6,6 +6,7 @@ import { LandingCard, PREVIEW_4, PREVIEW_5 } from "./landing-preview";
 import { LangToggle } from "./lang-toggle";
 import { KofiFoot } from "./kofi-foot";
 import { Mark, Wordmark } from "./mark";
+import { ProductHuntBadge } from "./product-hunt-badge";
 import { StarBanner } from "./star-banner";
 import { track } from "@/lib/analytics";
 import { defaultTitle } from "@/lib/i18n";
@@ -152,13 +153,16 @@ export function Landing() {
       <section className="lp-hero">
         <h1>{copy.heroTitle}</h1>
         <p className="lp-sub">{copy.heroSub}</p>
-        <Link
-          className="lp-cta"
-          href="/crear"
-          onClick={() => track("landing_cta_clicked")}
-        >
-          {copy.ctaCard}
-        </Link>
+        <div className="lp-actions">
+          <Link
+            className="lp-cta"
+            href="/crear"
+            onClick={() => track("landing_cta_clicked")}
+          >
+            {copy.ctaCard}
+          </Link>
+          <ProductHuntBadge />
+        </div>
 
         <div className="lp-pair">
           <div className="lp-slot is-left">

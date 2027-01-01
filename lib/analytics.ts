@@ -31,6 +31,7 @@ export type TrackProps = {
   make_yours_clicked: { from: "shared" };
   kofi_clicked: undefined;
   github_star_clicked: undefined;
+  product_hunt_badge_clicked: undefined;
   lang_changed: { lang: "en" | "es" };
 };
 
