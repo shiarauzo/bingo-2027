@@ -17,7 +17,13 @@ async function downloadPreset(page: Page, label: "Phone" | "Desktop") {
   if (label === "Desktop") {
     await sheet.getByRole("radio", { name: "Desktop" }).click();
   }
-  const btn = sheet.getByRole("button", { name: `Download ${label}` });
+  const btn = sheet.getByRole("button", {
+    name:
+      label === "Desktop"
+        ? "Download desktop wallpaper"
+        : "Download wallpaper",
+    exact: true,
+  });
   await expect(btn).toBeEnabled({ timeout: 20_000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),

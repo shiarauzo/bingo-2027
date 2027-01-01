@@ -12,10 +12,10 @@ import {
 } from "@/lib/stickers";
 import {
   WALLPAPER_PRESETS,
-  getPreset,
   renderWallpaper,
   stampStickersOnBlob,
   wallpaperExportSize,
+  wallpaperFilename,
   type WallpaperPresetId,
 } from "@/lib/wallpaper";
 import { useBoardStore } from "@/store/use-board";
@@ -152,7 +152,10 @@ async function deliver(
       format,
       extras(format),
     ));
-    const result = await saveWallpaperBlob(blob, getPreset(format).filename);
+    const result = await saveWallpaperBlob(
+      blob,
+      wallpaperFilename(format, useLocaleStore.getState().locale),
+    );
     if (!result.ok) {
       if (!result.aborted) toast.error(copy.wallpaperFail);
       return;
@@ -385,7 +388,7 @@ export function DownloadDialog({ open, onOpenChange }: Props) {
             disabled={!exportReady}
             onClick={() => save(format)}
           >
-            {copy.download} {copy[WALL_LABEL[format]]}
+            {format === "desktop" ? copy.downloadDesktop : copy.downloadPhone}
           </button>
         </div>
         {edit && on ? (
