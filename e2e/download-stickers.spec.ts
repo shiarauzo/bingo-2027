@@ -364,7 +364,13 @@ test("exported stickers match the full-screen editor", async ({ page }) => {
     expect(Math.abs(compactLayout.scale - editorLayout.scale)).toBeLessThan(0.01);
     expect(Math.abs(compactLayout.tilt - editorLayout.tilt)).toBeLessThan(0.5);
 
-    const dl = sheet.getByRole("button", { name: `Download ${format}` });
+    const dl = sheet.getByRole("button", {
+      name:
+        format === "Desktop"
+          ? "Download desktop wallpaper"
+          : "Download wallpaper",
+      exact: true,
+    });
     await expect(dl).toBeEnabled({ timeout: 20_000 });
     const [download] = await Promise.all([
       page.waitForEvent("download"),

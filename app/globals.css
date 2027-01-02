@@ -2019,6 +2019,8 @@ span.critter {
 .download-studio .download-row .btn {
   flex: 1;
   min-height: 44px;
+  padding: 0 12px;
+  white-space: nowrap;
 }
 
 .radio-cards {

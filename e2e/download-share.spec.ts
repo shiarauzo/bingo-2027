@@ -78,9 +78,29 @@ async function openPhoneDownload(page: Page) {
       timeout: 20_000,
     })
     .toBe(wallpaperExportSize("phone").width);
-  const btn = sheet.getByRole("button", { name: /Download Phone|Descargar Celular/ });
+  const btn = sheet.getByRole("button", {
+    name: /^(Download wallpaper|Descargar fondo de pantalla)$/,
+  });
   await expect(btn).toBeEnabled({ timeout: 20_000 });
   return { sheet, btn };
+}
+
+async function spyBlobTypes(page: Page) {
+  await page.addInitScript(() => {
+    const store = window as Window & {
+      __blobSaves?: { type: string; name?: string }[];
+    };
+    store.__blobSaves = [];
+    const original = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob: Blob) => {
+      store.__blobSaves = store.__blobSaves ?? [];
+      store.__blobSaves.push({
+        type: blob.type,
+        name: blob instanceof File ? blob.name : undefined,
+      });
+      return original(blob);
+    };
+  });
 }
 
 test("iPhone download shares a PNG so it can go to Photos", async ({ page }) => {
@@ -129,34 +149,65 @@ test("Spanish iPhone toast tells people to save into Fotos", async ({ page }) =>
 test("Pixel download saves a PNG file instead of sharing", async ({ page }) => {
   await spoofMobile(page, PIXEL_UA);
   await spyShare(page);
+  await spyBlobTypes(page);
   const { btn } = await openPhoneDownload(page);
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     btn.click(),
   ]);
-  expect(download.suggestedFilename()).toBe("bingo-2027-celular.png");
+  expect(download.suggestedFilename()).toBe("bingo-2027-wallpaper.png");
   const calls = await page.evaluate(
     () => (window as Window & { __shareCalls?: ShareCall[] }).__shareCalls ?? [],
   );
   expect(calls).toHaveLength(0);
-  await expect(page.getByText("Saved to Downloads")).toBeVisible();
+  const blobs = await page.evaluate(
+    () =>
+      (window as Window & { __blobSaves?: { type: string; name?: string }[] })
+        .__blobSaves ?? [],
+  );
+  expect(blobs.some((item) => item.type === "image/png")).toBe(true);
+  expect(
+    blobs.some(
+      (item) =>
+        item.type === "image/png" && item.name === "bingo-2027-wallpaper.png",
+    ),
+  ).toBe(true);
+  await expect(
+    page.getByText("Saved to Downloads. You'll see it in your gallery."),
+  ).toBeVisible();
 });
 
 test("Galaxy download saves a PNG into Descargas", async ({ page }) => {
   await spoofMobile(page, GALAXY_UA);
   await spyShare(page);
+  await spyBlobTypes(page);
   await page.addInitScript(() => {
     localStorage.setItem("bingo-2027-lang", "es");
   });
-  const { btn } = await openPhoneDownload(page);
+  const { btn, sheet } = await openPhoneDownload(page);
+  await expect(
+    sheet.getByRole("button", { name: "Descargar fondo de pantalla" }),
+  ).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     btn.click(),
   ]);
-  expect(download.suggestedFilename()).toBe("bingo-2027-celular.png");
+  expect(download.suggestedFilename()).toBe("bingo-2027-fondo.png");
   const calls = await page.evaluate(
     () => (window as Window & { __shareCalls?: ShareCall[] }).__shareCalls ?? [],
   );
   expect(calls).toHaveLength(0);
-  await expect(page.getByText("Guardado en Descargas")).toBeVisible();
+  const blobs = await page.evaluate(
+    () =>
+      (window as Window & { __blobSaves?: { type: string; name?: string }[] })
+        .__blobSaves ?? [],
+  );
+  expect(
+    blobs.some(
+      (item) => item.type === "image/png" && item.name === "bingo-2027-fondo.png",
+    ),
+  ).toBe(true);
+  await expect(
+    page.getByText("Guardado en Descargas, lo ves en tu galería"),
+  ).toBeVisible();
 });

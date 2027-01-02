@@ -9,6 +9,7 @@ import {
   getPreset,
   wallpaperComposition,
   wallpaperExportSize,
+  wallpaperFilename,
   wallpaperLayout,
 } from "./wallpaper";
 
@@ -43,6 +44,18 @@ describe("wallpaper layout", () => {
       "square",
       "story",
     ]);
+  });
+
+  it("names the PNG like a wallpaper, in English and Spanish", () => {
+    expect(wallpaperFilename("phone", "en")).toBe("bingo-2027-wallpaper.png");
+    expect(wallpaperFilename("phone", "es")).toBe("bingo-2027-fondo.png");
+    expect(wallpaperFilename("desktop", "en")).toBe(
+      "bingo-2027-desktop-wallpaper.png",
+    );
+    expect(wallpaperFilename("desktop", "es")).toBe(
+      "bingo-2027-fondo-escritorio.png",
+    );
+    expect(getPreset("phone").filename).toBe("bingo-2027-wallpaper.png");
   });
 
   it("equalizes insets without shrinking the phone board area", () => {

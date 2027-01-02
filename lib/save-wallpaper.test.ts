@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SHARE_FILE_NAME,
   SHARE_TITLE,
+  asPngFile,
   canShareFiles,
   isAbortError,
   isIos,
@@ -18,14 +19,21 @@ function file() {
   return new File([png()], SHARE_FILE_NAME, { type: "image/png" });
 }
 
+const objectUrls: Blob[] = [];
+
 function stubNav(nav: Record<string, unknown>, win: Record<string, unknown> = {}) {
+  objectUrls.length = 0;
+  vi.spyOn(URL, "createObjectURL").mockImplementation((obj) => {
+    if (typeof Blob !== "undefined" && obj instanceof Blob) {
+      objectUrls.push(obj);
+    }
+    return "blob:test";
+  });
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
   vi.stubGlobal("navigator", nav);
   vi.stubGlobal("window", {
     matchMedia: () => ({ matches: false }),
-    URL: {
-      createObjectURL: () => "blob:test",
-      revokeObjectURL: vi.fn(),
-    },
+    URL,
     setTimeout: vi.fn(),
     open: vi.fn(),
     ...win,
@@ -37,6 +45,7 @@ function stubDownload() {
   const el = {
     href: "",
     download: "",
+    type: "",
     rel: "",
     style: { display: "" },
     click,
@@ -128,7 +137,7 @@ describe("save wallpaper", () => {
       },
       { matchMedia: () => ({ matches: true }) },
     );
-    const result = await saveWallpaperBlob(png(), "bingo-2027-celular.png");
+    const result = await saveWallpaperBlob(png(), "bingo-2027-fondo.png");
     expect(result).toEqual({ ok: true, method: "share" });
     expect(share).toHaveBeenCalledTimes(1);
     const payload = share.mock.calls[0][0] as ShareData;
@@ -147,7 +156,7 @@ describe("save wallpaper", () => {
       userAgent:
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
     });
-    const result = await saveWallpaperBlob(png(), "bingo-2027-celular.png");
+    const result = await saveWallpaperBlob(png(), "bingo-2027-fondo.png");
     expect(result).toEqual({ ok: true, method: "share" });
     expect(share).toHaveBeenCalledTimes(1);
   });
@@ -164,7 +173,7 @@ describe("save wallpaper", () => {
       userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
       platform: "iPhone",
     });
-    const result = await saveWallpaperBlob(png(), "bingo-2027-celular.png");
+    const result = await saveWallpaperBlob(png(), "bingo-2027-fondo.png");
     expect(result).toEqual({ ok: false, aborted: true });
   });
 
@@ -177,11 +186,14 @@ describe("save wallpaper", () => {
       userAgent: "Mozilla/5.0 Chrome",
       platform: "MacIntel",
     });
-    const result = await saveWallpaperBlob(png(), "bingo-2027-celular.png");
+    const result = await saveWallpaperBlob(png(), "bingo-2027-wallpaper.png");
     expect(result).toEqual({ ok: true, method: "download" });
-    expect(el.download).toBe("bingo-2027-celular.png");
+    expect(el.download).toBe("bingo-2027-wallpaper.png");
+    expect(el.type).toBe("image/png");
     expect(appendChild).toHaveBeenCalled();
     expect(click).toHaveBeenCalled();
+    expect(objectUrls[0]?.type).toBe("image/png");
+    expect((objectUrls[0] as File).name).toBe("bingo-2027-wallpaper.png");
   });
 
   it("saves with <a download> on Android even when Web Share is available", async () => {
@@ -199,7 +211,10 @@ describe("save wallpaper", () => {
     expect(result).toEqual({ ok: true, method: "download" });
     expect(share).not.toHaveBeenCalled();
     expect(el.download).toBe("bingo-2027-wallpaper.png");
+    expect(el.type).toBe("image/png");
     expect(click).toHaveBeenCalled();
+    expect(objectUrls[0]?.type).toBe("image/png");
+    expect((objectUrls[0] as File).name).toBe("bingo-2027-wallpaper.png");
   });
 
   it("opens a tab on iOS when file share is missing", async () => {
@@ -212,9 +227,17 @@ describe("save wallpaper", () => {
       },
       { open },
     );
-    const result = await saveWallpaperBlob(png(), "bingo-2027-celular.png");
+    const result = await saveWallpaperBlob(png(), "bingo-2027-fondo.png");
     expect(result).toEqual({ ok: true, method: "download" });
     expect(open).toHaveBeenCalled();
+  });
+
+  it("turns any blob into an image/png file with a .png name", () => {
+    const raw = new Blob(["png"], { type: "application/octet-stream" });
+    const file = asPngFile(raw, "bingo-2027-fondo");
+    expect(file).toBeInstanceOf(File);
+    expect(file.type).toBe("image/png");
+    expect(file.name).toBe("bingo-2027-fondo.png");
   });
 
   it("picks the Android Downloads toast and the iOS Photos toast", () => {

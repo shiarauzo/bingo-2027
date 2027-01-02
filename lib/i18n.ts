@@ -87,6 +87,8 @@ export type Copy = {
   bingo: string;
   lines: (n: number) => string;
   downloadWallpaper: string;
+  downloadPhone: string;
+  downloadDesktop: string;
   shareError: string;
   dismissShare: string;
   sharedBanner: string;
@@ -187,8 +189,8 @@ export const COPY: Record<Locale, Copy> = {
       "4×4 y 5×5",
       "150+ ideas",
       "Degradados fluidos",
-      "Wallpaper de celular",
-      "Wallpaper de escritorio",
+      "Fondos de pantalla",
+      "Fondos de escritorio",
       "Historia 9:16",
       "Link para compartir",
       "Open source",
@@ -217,7 +219,7 @@ export const COPY: Record<Locale, Copy> = {
       },
       {
         title: "Wallpapers",
-        body: "Celular, escritorio, historia y post. Un PNG nítido.",
+        body: "Pantalla, escritorio, historia y post. Un PNG nítido.",
       },
     ],
     bentoLabel: "Qué incluye",
@@ -232,7 +234,7 @@ export const COPY: Record<Locale, Copy> = {
       },
       {
         title: "Wallpapers listos",
-        body: "Celular y escritorio en PNG nítido, a la resolución de la pantalla o más.",
+        body: "Pantalla y escritorio en PNG nítido, a la resolución de la pantalla o más.",
       },
       {
         title: "Comparte con un link",
@@ -258,6 +260,8 @@ export const COPY: Record<Locale, Copy> = {
     bingo: "¡Bingo!",
     lines: (n) => `${n} líneas`,
     downloadWallpaper: "Descargar fondo",
+    downloadPhone: "Descargar fondo de pantalla",
+    downloadDesktop: "Descargar fondo de escritorio",
     shareError: "Este enlace no se pudo abrir. Empieza de cero o sigue con el tuyo.",
     dismissShare: "Quitar el enlace",
     sharedBanner: "Estás viendo un bingo compartido",
@@ -299,13 +303,13 @@ export const COPY: Record<Locale, Copy> = {
     copyByHand: "Copia el enlace a mano",
     downloadTitle: "Descargar",
     downloadBody: "Elige el tamaño. Sale un PNG nítido.",
-    wallPhone: "Celular",
+    wallPhone: "Pantalla",
     wallDesktop: "Escritorio",
     wallPost: "Post",
     wallStory: "Historia",
     wallpaperSaved: "Wallpaper descargado",
     wallpaperSavedShare: "Toca “Guardar imagen” para añadirlo a Fotos",
-    wallpaperSavedDownloads: "Guardado en Descargas",
+    wallpaperSavedDownloads: "Guardado en Descargas, lo ves en tu galería",
     wallpaperFail: "No se pudo descargar",
     stickers: "Stickers",
     stickersNone: "Sin stickers",
@@ -428,6 +432,8 @@ export const COPY: Record<Locale, Copy> = {
     bingo: "Bingo!",
     lines: (n) => `${n} lines`,
     downloadWallpaper: "Download wallpaper",
+    downloadPhone: "Download wallpaper",
+    downloadDesktop: "Download desktop wallpaper",
     shareError: "This link didn’t open. Start over or keep yours.",
     dismissShare: "Drop the link",
     sharedBanner: "You’re looking at a shared bingo",
@@ -475,7 +481,7 @@ export const COPY: Record<Locale, Copy> = {
     wallStory: "Story",
     wallpaperSaved: "Wallpaper saved",
     wallpaperSavedShare: "Tap “Save Image” to add it to Photos",
-    wallpaperSavedDownloads: "Saved to Downloads",
+    wallpaperSavedDownloads: "Saved to Downloads. You'll see it in your gallery.",
     wallpaperFail: "Couldn’t download",
     stickers: "Stickers",
     stickersNone: "None",

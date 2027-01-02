@@ -58,11 +58,22 @@ export function wallpaperSavedCopy(method: SaveMethod): SaveToastKey {
   return "wallpaperSaved";
 }
 
+export function asPngFile(blob: Blob, filename: string) {
+  const name = filename.toLowerCase().endsWith(".png")
+    ? filename
+    : `${filename}.png`;
+  const type = "image/png";
+  const body = blob.type === type ? blob : new Blob([blob], { type });
+  return new File([body], name, { type });
+}
+
 export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
+  const file = asPngFile(blob, filename);
+  const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = file.name;
+  a.type = "image/png";
   a.rel = "noopener";
   a.style.display = "none";
   document.body.appendChild(a);

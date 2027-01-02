@@ -20,7 +20,8 @@ import {
 } from "./critters";
 import { chromeForBackground } from "./contrast";
 import { canvasMeasure, layoutCellText } from "./fit-text";
-import { FREE_CELL_LABEL, defaultTitle } from "./i18n";
+import { FREE_CELL_LABEL, defaultTitle, type Locale } from "./i18n";
+import { downloadBlob } from "./save-wallpaper";
 import { getFont, getTheme, type Theme } from "./themes";
 import { titlePieces } from "./title";
 import { drawStickers, type PlacedSticker } from "./stickers";
@@ -40,17 +41,17 @@ export type WallpaperPreset = {
 export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   {
     id: "phone",
-    label: "Celular",
+    label: "Pantalla",
     width: 1179,
     height: 2556,
-    filename: "bingo-2027-celular.png",
+    filename: "bingo-2027-wallpaper.png",
   },
   {
     id: "desktop",
     label: "Escritorio",
     width: 2560,
     height: 1440,
-    filename: "bingo-2027-escritorio.png",
+    filename: "bingo-2027-desktop-wallpaper.png",
   },
   {
     id: "square",
@@ -64,12 +65,38 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
     label: "Historia",
     width: 1080,
     height: 1920,
-    filename: "bingo-2027-historia.png",
+    filename: "bingo-2027-story.png",
   },
 ];
 
 export function getPreset(id: WallpaperPresetId): WallpaperPreset {
   return WALLPAPER_PRESETS.find((p) => p.id === id) ?? WALLPAPER_PRESETS[0];
+}
+
+const WALLPAPER_FILES: Record<WallpaperPresetId, Record<Locale, string>> = {
+  phone: {
+    en: "bingo-2027-wallpaper.png",
+    es: "bingo-2027-fondo.png",
+  },
+  desktop: {
+    en: "bingo-2027-desktop-wallpaper.png",
+    es: "bingo-2027-fondo-escritorio.png",
+  },
+  square: {
+    en: "bingo-2027-post.png",
+    es: "bingo-2027-post.png",
+  },
+  story: {
+    en: "bingo-2027-story.png",
+    es: "bingo-2027-historia.png",
+  },
+};
+
+export function wallpaperFilename(
+  id: WallpaperPresetId,
+  locale: Locale = "en",
+) {
+  return WALLPAPER_FILES[id][locale];
 }
 
 /**
@@ -744,12 +771,9 @@ export async function downloadWallpaper(
   extras: { stickers?: PlacedSticker[] } = {},
 ) {
   const blob = await renderWallpaper(board, presetId, extras);
-  const preset = getPreset(presetId);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = preset.filename;
-  a.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  downloadBlob(
+    blob,
+    wallpaperFilename(presetId, useLocaleStore.getState().locale),
+  );
   return blob;
 }
