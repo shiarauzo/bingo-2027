@@ -7,6 +7,7 @@ import {
   STICKER_STAGE_WIDTH,
   STICKERS,
   clampScale,
+  containWallpaper,
   spawnPoint,
   stickerDrawSize,
   stickersIn,
@@ -82,5 +83,18 @@ describe("sticker packs", () => {
     expect(stickerDrawSize(2560, "desktop")).toBeGreaterThan(Math.min(2560, 1440) * 0.13);
     expect(STICKER_RASTER_PX).toBeGreaterThanOrEqual(1024);
     expect(stickerSvg("gsmile")).toContain(`width="${STICKER_RASTER_PX}"`);
+  });
+
+  it("fits the wallpaper into a parent without changing its aspect", () => {
+    const phone = containWallpaper(358, 668, 1179 / 2556);
+    expect(phone.height).toBeCloseTo(668, 8);
+    expect(phone.width / phone.height).toBeCloseTo(1179 / 2556, 8);
+    const wide = containWallpaper(800, 200, 16 / 9);
+    expect(wide.height).toBeCloseTo(200, 8);
+    expect(wide.width / wide.height).toBeCloseTo(16 / 9, 8);
+    const tall = containWallpaper(300, 900, 1179 / 2556);
+    expect(tall.width).toBe(300);
+    expect(tall.width / tall.height).toBeCloseTo(1179 / 2556, 8);
+    expect(containWallpaper(0, 100, 0.5)).toEqual({ width: 0, height: 0 });
   });
 });

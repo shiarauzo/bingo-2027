@@ -13,7 +13,7 @@ export default defineConfig({
     colorScheme: "light",
   },
   webServer: {
-    command: `npx next dev -p ${port}`,
+    command: `NEXT_DISABLE_DEV_INDICATOR=1 npx next dev -p ${port}`,
     url: `${baseURL}/crear`,
     reuseExistingServer: true,
     timeout: 120_000,

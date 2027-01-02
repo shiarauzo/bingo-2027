@@ -55,6 +55,25 @@ export function stickerDrawSize(
   return stickerWidthRatio(surface) * exportWidth * safe;
 }
 
+export function containWallpaper(
+  parentWidth: number,
+  parentHeight: number,
+  ratio: number,
+) {
+  if (
+    !(parentWidth > 0) ||
+    !(parentHeight > 0) ||
+    !(ratio > 0) ||
+    !Number.isFinite(parentWidth) ||
+    !Number.isFinite(parentHeight) ||
+    !Number.isFinite(ratio)
+  ) {
+    return { width: 0, height: 0 };
+  }
+  const width = Math.min(parentWidth, parentHeight * ratio);
+  return { width, height: width / ratio };
+}
+
 export function clampScale(value: number) {
   if (!Number.isFinite(value)) return 1;
   return Math.min(STICKER_SCALE_MAX, Math.max(STICKER_SCALE_MIN, value));
@@ -313,7 +332,6 @@ export async function drawStickers(
 ) {
   for (const item of placed) {
     const surface = item.surface ?? "phone";
-    const size = stickerDrawSize(width, surface, 1);
     const draw = stickerDrawSize(width, surface, item.scale ?? 1);
     const sheet = await stickerImage(item.sticker);
     const x = item.x * width;
@@ -321,10 +339,6 @@ export async function drawStickers(
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate((item.tilt * Math.PI) / 180);
-    ctx.shadowColor = "rgba(20, 16, 12, 0.16)";
-    ctx.shadowBlur = size * 0.1;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = size * 0.028;
     ctx.drawImage(sheet, -draw / 2, -draw / 2, draw, draw);
     ctx.restore();
   }

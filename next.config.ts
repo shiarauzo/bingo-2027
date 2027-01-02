@@ -9,6 +9,7 @@ const POSTHOG_ASSETS = POSTHOG_HOST.includes("eu.i.posthog.com")
 const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: ["127.0.0.1"],
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   skipTrailingSlashRedirect: true,

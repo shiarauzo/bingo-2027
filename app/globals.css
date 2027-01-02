@@ -1709,7 +1709,9 @@ span.critter {
 }
 
 .dialog-popup[data-ink="light"],
-.sheet-popup[data-ink="light"] {
+.sheet-popup[data-ink="light"],
+.sticker-editor[data-ink="light"],
+.sticker-editor-backdrop[data-ink="light"] {
   --sheet: #16151c;
   --text: #f4efe6;
   --muted: #c8c2b8;
@@ -2144,12 +2146,43 @@ span.critter {
   width: min(100%, 340px);
 }
 
+.sticker-stage.is-portal {
+  cursor: pointer;
+}
+
+.sticker-stage-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.sticker-stage.is-roomy,
+.sticker-stage.is-roomy.is-phone,
+.sticker-stage.is-roomy.is-desktop {
+  width: min(100%, calc((100dvh - 12rem) * var(--stage-ratio, 0.46)));
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 18px;
+}
+
 .sticker-stage-img,
 .sticker-stage-wait {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   pointer-events: none;
   user-select: none;
 }
@@ -2176,6 +2209,7 @@ span.critter {
   background: none;
   color: inherit;
   cursor: grab;
+  transform-origin: center center;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
     scale(var(--scale, 1));
   filter: none;
@@ -2239,6 +2273,20 @@ span.critter {
   height: 7px;
   border-right: 2px solid #fffbf4;
   border-bottom: 2px solid #fffbf4;
+}
+
+.sticker-stage.is-roomy .sticker-x,
+.sticker-stage.is-roomy .sticker-scale {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.sticker-stage.is-roomy .sticker-scale::after {
+  width: 10px;
+  height: 10px;
 }
 
 .sticker-bar {
@@ -2306,6 +2354,116 @@ span.critter {
 .sticker-hint {
   margin: 0;
   font-size: 12px;
+}
+
+html.is-sticker-editing,
+html.is-sticker-editing body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.sticker-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 199;
+  background: var(--sheet, #fffbf4);
+}
+
+.sticker-editor {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--sheet, #fffbf4);
+  color: var(--text);
+  box-shadow: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  transform: none !important;
+  transform-origin: center;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.sticker-editor[data-starting-style],
+.sticker-editor[data-ending-style] {
+  opacity: 0;
+}
+
+.sticker-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  padding: calc(6px + env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px)) 4px
+    max(12px, env(safe-area-inset-left, 0px));
+}
+
+.sticker-editor-done {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 140ms var(--ease-out);
+}
+
+.sticker-editor-done:active {
+  transform: scale(0.97);
+}
+
+.sticker-editor-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px max(16px, env(safe-area-inset-right, 0px)) 8px
+    max(16px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sticker-editor-dock {
+  flex: 0 0 auto;
+  padding: 4px max(8px, env(safe-area-inset-right, 0px))
+    calc(10px + env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+  overscroll-behavior: none;
+}
+
+.sticker-editor-dock .sticker-tray {
+  margin: 0;
+  padding: 4px 8px 2px;
 }
 
 .dialog-note {
@@ -2533,6 +2691,9 @@ span.critter {
   .dialog-backdrop,
   .sheet-popup,
   .sheet-backdrop,
+  .sticker-editor,
+  .sticker-editor-backdrop,
+  .sticker-editor-done,
   .more-pop,
   .scene-layer {
     transition: none;
@@ -2544,6 +2705,11 @@ span.critter {
     transform: translate(-50%, -50%) rotate(var(--tilt, 0deg))
       scale(var(--scale, 1));
     filter: none;
+  }
+
+  .sticker-editor[data-starting-style],
+  .sticker-editor[data-ending-style] {
+    opacity: 0;
   }
 
   .scene-layer,
@@ -2581,6 +2747,7 @@ span.critter {
   .cell:active,
   .download-card:active,
   .sticker-chip:active,
+  .sticker-editor-done:active,
   .swatch:active {
     transform: none;
   }
